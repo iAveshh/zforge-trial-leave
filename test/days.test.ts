@@ -23,7 +23,7 @@ describe('countLeaveDays', () => {
     });
 
     it.each([
-      ['Europe/London', '2027-03-26', '2027-03-29'],
+      ['Europe/London', '2028-03-24', '2028-03-27'],
       ['Europe/London', '2027-10-29', '2027-11-01'],
       ['America/New_York', '2027-03-12', '2027-03-15'],
       ['America/New_York', '2027-11-05', '2027-11-08'],
