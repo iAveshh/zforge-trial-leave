@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-23T22:27:48.637Z",
+    "advisorError": "advisor tool is not available in this harness run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. Applied: stated the order of the validation rules, noted that restoring a backup loses newer requests, noted the effect of renumbering the migration. For the plan: update the existing checkRequest test in test/rules.test.ts that expects exactly three fields, and test one broken-rule overlap.",
+    "at": "2026-12-23T22:28:14.986Z"
+  }
+]
