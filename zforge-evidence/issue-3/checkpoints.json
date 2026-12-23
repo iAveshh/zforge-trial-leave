@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-23T22:26:34.812Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE, no blockers. Added to the spec: 40rem breakpoint, grid overflow rules, heading built without locale date formatting, name order by localeCompare en, and acceptance criteria 12-14 for range-end links, repeated month values and the 400 page.",
+    "at": "2026-12-23T22:26:59.077Z"
+  }
+]
