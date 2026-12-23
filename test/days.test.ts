@@ -1,0 +1,45 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { countLeaveDays, isIsoDate } from '../src/leave/days.js';
+
+describe('countLeaveDays', () => {
+  it.each([
+    ['2027-01-04', '2027-01-08', 5],
+    ['2027-01-08', '2027-01-11', 2],
+    ['2027-01-09', '2027-01-10', 0],
+    ['2027-01-06', '2027-01-06', 1],
+  ])('counts Monday to Friday from %s to %s', (start, end, days) => {
+    expect(countLeaveDays(start, end)).toBe(days);
+  });
+
+  it('crosses a year end', () => {
+    expect(countLeaveDays('2027-12-30', '2028-01-04')).toBe(4);
+  });
+
+  describe('across a daylight-saving change', () => {
+    const original = process.env.TZ;
+    afterEach(() => {
+      if (original === undefined) delete process.env.TZ;
+      else process.env.TZ = original;
+    });
+
+    it.each([
+      ['Europe/London', '2027-03-26', '2027-03-29'],
+      ['Europe/London', '2027-10-29', '2027-11-01'],
+      ['America/New_York', '2027-03-12', '2027-03-15'],
+      ['America/New_York', '2027-11-05', '2027-11-08'],
+    ])('is not moved by %s, %s to %s', (zone, start, end) => {
+      process.env.TZ = zone;
+      expect(countLeaveDays(start, end)).toBe(2);
+    });
+  });
+});
+
+describe('isIsoDate', () => {
+  it('accepts a real date', () => {
+    expect(isIsoDate('2027-02-28')).toBe(true);
+  });
+
+  it.each(['2027-02-30', 'tomorrow', '2027-2-3', ''])('refuses %j', (value) => {
+    expect(isIsoDate(value)).toBe(false);
+  });
+});

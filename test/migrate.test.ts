@@ -1,0 +1,102 @@
+import { existsSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { describe, expect, it } from 'vitest';
+import { migrate } from '../src/db/migrate.js';
+import { openDatabase } from '../src/db/open.js';
+import { migrations, tempFolder } from './helpers.js';
+
+const tables = (db: DatabaseSync) =>
+  db
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+    .all()
+    .map((row) => row.name);
+
+describe('migrate', () => {
+  it('applies once and does nothing the second time', () => {
+    const db = new DatabaseSync(':memory:');
+    const folder = tempFolder({ '001_a.sql': 'CREATE TABLE a (x);' });
+    expect(migrate(db, folder)).toEqual(['001_a.sql']);
+    expect(migrate(db, folder)).toEqual([]);
+  });
+
+  it('runs in number order', () => {
+    const db = new DatabaseSync(':memory:');
+    const folder = tempFolder({
+      '010_c.sql': 'INSERT INTO log VALUES (10);',
+      '002_b.sql': 'INSERT INTO log VALUES (2);',
+      '001_a.sql': 'CREATE TABLE log (n);',
+    });
+    expect(migrate(db, folder)).toEqual(['001_a.sql', '002_b.sql', '010_c.sql']);
+    expect(db.prepare('SELECT n FROM log ORDER BY rowid').all().map((row) => row.n)).toEqual([2, 10]);
+  });
+
+  it('throws on two files with one number and leaves the database as it was', () => {
+    const db = new DatabaseSync(':memory:');
+    const folder = tempFolder({ '001_a.sql': 'CREATE TABLE a (x);' });
+    migrate(db, folder);
+    writeFileSync(join(folder, '002_b.sql'), 'CREATE TABLE b (x);');
+    writeFileSync(join(folder, '002_c.sql'), 'CREATE TABLE c (x);');
+
+    expect(() => migrate(db, folder)).toThrow(/number 002: 002_b\.sql and 002_c\.sql/);
+    expect(tables(db)).toEqual(['a', 'schema_migrations']);
+    expect(db.prepare('SELECT name FROM schema_migrations').all()).toHaveLength(1);
+  });
+
+  it('rolls a failing file back wholly, and keeps the ones before it', () => {
+    const db = new DatabaseSync(':memory:');
+    const folder = tempFolder({
+      '001_a.sql': 'CREATE TABLE a (x);',
+      '002_b.sql': 'CREATE TABLE b (x); INSERT INTO nowhere VALUES (1);',
+    });
+    expect(() => migrate(db, folder)).toThrow(/002_b\.sql/);
+    expect(tables(db)).toEqual(['a', 'schema_migrations']);
+    expect(db.prepare('SELECT name FROM schema_migrations').all().map((row) => row.name)).toEqual(['001_a.sql']);
+  });
+
+  it('leaves an empty database empty when the first file fails', () => {
+    const db = new DatabaseSync(':memory:');
+    expect(() => migrate(db, tempFolder({ '001_a.sql': 'nonsense' }))).toThrow(/001_a\.sql/);
+    expect(tables(db)).toEqual([]);
+  });
+
+  it.each(['1_a.sql', '001-a.sql', '001_a.txt', 'notes.md'])('throws on the file name %s', (name) => {
+    const db = new DatabaseSync(':memory:');
+    const folder = tempFolder({ '001_ok.sql': 'CREATE TABLE a (x);', [name]: '' });
+    expect(() => migrate(db, folder)).toThrow(name);
+    expect(tables(db)).toEqual([]);
+  });
+
+  it('throws when an applied file is missing, before running anything', () => {
+    const db = new DatabaseSync(':memory:');
+    const folder = tempFolder({ '001_a.sql': 'CREATE TABLE a (x);' });
+    migrate(db, folder);
+    rmSync(join(folder, '001_a.sql'));
+    writeFileSync(join(folder, '002_b.sql'), 'CREATE TABLE b (x);');
+
+    expect(() => migrate(db, folder)).toThrow(/001_a\.sql/);
+    expect(tables(db)).toEqual(['a', 'schema_migrations']);
+  });
+});
+
+describe('openDatabase', () => {
+  it('makes the folder of the database file', () => {
+    const file = join(tempFolder(), 'not', 'yet', 'leave.db');
+    const { db } = openDatabase(file, migrations);
+    db.close();
+    expect(existsSync(file)).toBe(true);
+  });
+
+  it('keeps the data and runs no migration twice when opened again', () => {
+    const file = join(tempFolder(), 'leave.db');
+    const first = openDatabase(file, migrations);
+    expect(first.applied).toEqual(['001_first.sql']);
+    first.db.exec("INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (1, '2027-01-04', '2027-01-08')");
+    first.db.close();
+
+    const second = openDatabase(file, migrations);
+    expect(second.applied).toEqual([]);
+    expect(second.db.prepare('SELECT id FROM leave_requests').all()).toHaveLength(1);
+    second.db.close();
+  });
+});
