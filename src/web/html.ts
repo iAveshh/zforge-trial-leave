@@ -1,0 +1,62 @@
+import type { Person } from '../db/store.js';
+
+export function escapeHtml(value: string | number): string {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+const STYLES = `
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1f2933; background: #fff; }
+  header, main { max-width: 40rem; margin: 0 auto; padding: 0.75rem; }
+  header { border-bottom: 1px solid #d9e0e6; }
+  h1 { font-size: 1.4rem; }
+  a { color: #0b5cad; }
+  nav { display: flex; gap: 1rem; }
+  form.picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+  input, select, button { font: inherit; max-width: 100%; padding: 0.35rem 0.5rem; }
+  .field { display: flex; flex-direction: column; margin-bottom: 0.75rem; }
+  .error { border-left: 4px solid #b42318; padding: 0.5rem 0.75rem; background: #fef3f2; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.3rem; border-bottom: 1px solid #d9e0e6; }
+  td:first-child { overflow-wrap: anywhere; }
+  .date { white-space: nowrap; }
+`;
+
+/** A whole page. The title and the people are escaped here; the body must already be safe HTML. */
+export function page(title: string, body: string, people: Person[], currentPersonId: number): string {
+  const options = people
+    .map((person) => {
+      const selected = person.id === currentPersonId ? ' selected' : '';
+      return `<option value="${person.id}"${selected}>${escapeHtml(person.name)} (${escapeHtml(person.role)})</option>`;
+    })
+    .join('');
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)} - Leave planner</title>
+<style>${STYLES}</style>
+</head>
+<body>
+<header>
+<nav><a href="/">Requests</a> <a href="/requests/new">New request</a></nav>
+<form class="picker" method="post" action="/act-as">
+<label for="person">Acting as</label>
+<select id="person" name="personId">${options}</select>
+<button type="submit">Switch</button>
+</form>
+</header>
+<main>
+<h1>${escapeHtml(title)}</h1>
+${body}
+</main>
+</body>
+</html>
+`;
+}

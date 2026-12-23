@@ -7,7 +7,10 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "predev": "npm run build",
+    "dev": "node --watch dist/server.js"
   },
   "engines": {
     "node": ">=22.13"
