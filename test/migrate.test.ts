@@ -60,6 +60,43 @@ describe('migrate', () => {
     expect(tables(db)).toEqual([]);
   });
 
+  it('names the file and keeps the real error when the rollback fails too', () => {
+    const db = new DatabaseSync(':memory:');
+    // OR ROLLBACK ends the transaction itself, so the ROLLBACK after it fails.
+    const folder = tempFolder({
+      '001_a.sql': 'CREATE TABLE a (x UNIQUE); INSERT INTO a VALUES (1); INSERT OR ROLLBACK INTO a VALUES (1);',
+    });
+    expect(() => migrate(db, folder)).toThrow(/001_a\.sql failed: UNIQUE constraint failed/);
+  });
+
+  it.each([
+    'BEGIN; CREATE TABLE b (x);',
+    'CREATE TABLE b (x); COMMIT;',
+    'rollback',
+    'CREATE TABLE b (x);\n-- done\nEND TRANSACTION;',
+    'CREATE TRIGGER t AFTER INSERT ON log BEGIN SELECT 1; END; /* then */ COMMIT;',
+  ])('refuses %j before anything runs', (sql) => {
+    const db = new DatabaseSync(':memory:');
+    const folder = tempFolder({ '001_a.sql': 'CREATE TABLE log (n);', '002_b.sql': sql });
+    expect(() => migrate(db, folder)).toThrow(/002_b\.sql.*BEGIN, COMMIT or ROLLBACK/);
+    expect(tables(db)).toEqual([]);
+  });
+
+  it('allows those words in comments, strings, quoted names and trigger bodies', () => {
+    const db = new DatabaseSync(':memory:');
+    const folder = tempFolder({
+      '001_a.sql': `-- ; BEGIN
+        /* ; COMMIT; */
+        CREATE TABLE log ("; rollback" TEXT);
+        INSERT INTO log VALUES ('it''s; COMMIT; -- not a comment');
+        CREATE TEMP TRIGGER t AFTER INSERT ON log BEGIN
+          SELECT CASE WHEN 1 THEN 2 END;
+          SELECT RAISE(ROLLBACK, 'no') WHERE 0;
+        END;`,
+    });
+    expect(migrate(db, folder)).toEqual(['001_a.sql']);
+  });
+
   it.each(['1_a.sql', '001-a.sql', '001_a.txt', 'notes.md'])('throws on the file name %s', (name) => {
     const db = new DatabaseSync(':memory:');
     const folder = tempFolder({ '001_ok.sql': 'CREATE TABLE a (x);', [name]: '' });

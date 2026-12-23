@@ -1,10 +1,10 @@
 // The built app as its own process. Each test works on a copy of the project,
 // so the repository's dist/ and .sandbox-deploy/ are never touched.
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, symlinkSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it, onTestFinished } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { tempFolder } from './helpers.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -85,6 +85,58 @@ describe('sandbox deploy', { timeout: 60_000 }, () => {
     }
     expect(existsSync(join(project, '.sandbox-deploy', 'staging', 'data'))).toBe(false);
   });
+
+  it('copies no file left over from an earlier build', () => {
+    const project = copyProject();
+    mkdirSync(join(project, 'dist'));
+    writeFileSync(join(project, 'dist', 'stale.js'), '');
+    const result = deploy(project);
+    expect(result.status, result.stderr).toBe(0);
+    expect(existsSync(join(project, '.sandbox-deploy', 'staging', 'dist', 'stale.js'))).toBe(false);
+  });
+
+  // Windows has no signals to send to another process.
+  it.skipIf(process.platform === 'win32').each(['SIGTERM', 'SIGINT', 'SIGHUP'] as const)(
+    'stops the server and removes the scratch folder on %s',
+    async (signal) => {
+      const project = copyProject();
+      const marker = join(tempFolder(), 'started.json');
+      // A server that says it started and never answers, so the deploy is still waiting.
+      writeFileSync(
+        join(project, 'src', 'server.ts'),
+        `import { renameSync, writeFileSync } from 'node:fs';
+        writeFileSync(process.env.MARKER + '.tmp', JSON.stringify({ pid: process.pid, file: process.env.DATABASE_FILE }));
+        renameSync(process.env.MARKER + '.tmp', process.env.MARKER!);
+        setInterval(() => {}, 1000);`,
+      );
+      const child = spawn(process.execPath, ['scripts/deploy-sandbox.mjs'], {
+        cwd: project,
+        env: { ...process.env, ZFORGE_ENVIRONMENT: '', MARKER: marker },
+        stdio: 'ignore',
+      });
+      onTestFinished(() => void child.kill('SIGKILL'));
+      const exited = new Promise((resolve) => child.once('exit', resolve));
+      await vi.waitUntil(() => existsSync(marker), { timeout: 30_000 });
+      const server = JSON.parse(readFileSync(marker, 'utf8'));
+      const running = () => {
+        try {
+          return process.kill(server.pid, 0);
+        } catch {
+          return false;
+        }
+      };
+      onTestFinished(() => {
+        if (running()) process.kill(server.pid, 'SIGKILL');
+        rmSync(dirname(server.file), { recursive: true, force: true });
+      });
+
+      child.kill(signal);
+      await exited;
+      expect(existsSync(dirname(server.file))).toBe(false);
+      // A dead process still answers until its new parent collects it, which can take a while.
+      await vi.waitUntil(() => !running(), { timeout: 10_000 });
+    },
+  );
 
   it('exits with an error when the app cannot start', () => {
     const project = copyProject();

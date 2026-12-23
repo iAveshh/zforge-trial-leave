@@ -29,8 +29,26 @@ function appliedNames(db: DatabaseSync): Set<string> {
   return new Set(db.prepare('SELECT name FROM schema_migrations').all().map((row) => String(row.name)));
 }
 
-function apply(db: DatabaseSync, folder: string, name: string): void {
-  const sql = readFileSync(join(folder, name), 'utf8');
+// Comments, strings and quoted names, in which the words below mean nothing.
+const NOT_CODE = /--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|'[^']*'|"[^"]*"|`[^`]*`|\[[^\]]*\]/g;
+
+/** Throws on a statement that would end or restart the transaction a migration runs in. */
+function refuseTransactionStatements(name: string, sql: string): void {
+  let inTrigger = false;
+  for (const statement of sql.replace(NOT_CODE, ' ').split(';').map((part) => part.trim())) {
+    if (inTrigger) {
+      // The body's own statements end with ";", so the trigger closes at an END that stands alone.
+      inTrigger = !/^END$/i.test(statement);
+    } else if (/^CREATE\s+(?:(?:TEMP|TEMPORARY)\s+)?TRIGGER\b/i.test(statement)) {
+      inTrigger = true;
+    } else if (/^(?:BEGIN|COMMIT|ROLLBACK|END)\b/i.test(statement)) {
+      // END is SQLite's other word for COMMIT.
+      throw new Error(`Migration ${name} must not have its own BEGIN, COMMIT or ROLLBACK`);
+    }
+  }
+}
+
+function apply(db: DatabaseSync, name: string, sql: string): void {
   db.exec('BEGIN');
   try {
     db.exec('CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)');
@@ -38,7 +56,11 @@ function apply(db: DatabaseSync, folder: string, name: string): void {
     db.prepare("INSERT INTO schema_migrations (name, applied_at) VALUES (?, datetime('now'))").run(name);
     db.exec('COMMIT');
   } catch (error) {
-    db.exec('ROLLBACK');
+    try {
+      db.exec('ROLLBACK');
+    } catch {
+      // SQLite may have ended the transaction itself. The first error is the one to report.
+    }
     throw new Error(`Migration ${name} failed: ${(error as Error).message}`, { cause: error });
   }
 }
@@ -52,6 +74,8 @@ export function migrate(db: DatabaseSync, folder: string): string[] {
     throw new Error(`Applied migrations are missing from ${folder}: ${missing.join(', ')}`);
   }
   const pending = files.filter((name) => !applied.has(name));
-  for (const name of pending) apply(db, folder, name);
+  const scripts = pending.map((name) => ({ name, sql: readFileSync(join(folder, name), 'utf8') }));
+  for (const { name, sql } of scripts) refuseTransactionStatements(name, sql);
+  for (const { name, sql } of scripts) apply(db, name, sql);
   return pending;
 }

@@ -31,6 +31,12 @@ describe('countLeaveDays', () => {
       process.env.TZ = zone;
       expect(countLeaveDays(start, end)).toBe(2);
     });
+
+    // UTC midnight is still Sunday evening in New York, so a local weekday would count 0.
+    it('counts the UTC weekday west of UTC', () => {
+      process.env.TZ = 'America/New_York';
+      expect(countLeaveDays('2027-03-15', '2027-03-15')).toBe(1);
+    });
   });
 });
 

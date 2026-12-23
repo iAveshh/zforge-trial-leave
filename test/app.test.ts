@@ -82,9 +82,11 @@ describe('pages', () => {
   });
 
   it('escapes what was typed when it shows it again', async () => {
-    const html = await (await postForm('/requests', { startDate: '"><script>', endDate: '' })).text();
+    const html = await (await postForm('/requests', { startDate: '"><script>', endDate: '"><img>' })).text();
     expect(html).not.toContain('<script>');
+    expect(html).not.toContain('<img>');
     expect(html).toContain('value="&quot;&gt;&lt;script&gt;"');
+    expect(html).toContain('value="&quot;&gt;&lt;img&gt;"');
   });
 
   it('shows a name holding <script> as text', async () => {

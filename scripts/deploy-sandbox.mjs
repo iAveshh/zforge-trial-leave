@@ -16,15 +16,20 @@ if (!/^[A-Za-z0-9._-]{1,40}$/.test(env) || env === '.' || env === '..') {
 }
 
 let child;
-function cleanup() {
+let scratch;
+function stopServer() {
   if (child && child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
 }
-process.on('exit', cleanup);
-for (const signal of ['SIGINT', 'SIGTERM']) {
-  process.on(signal, () => {
-    cleanup();
-    process.exit(130);
-  });
+function removeScratch() {
+  // Retries, because Windows holds the database until the server is gone.
+  if (scratch) rmSync(scratch, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+}
+process.on('exit', () => {
+  stopServer();
+  removeScratch();
+});
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+  process.on(signal, () => process.exit(130));
 }
 
 function freePort() {
@@ -37,6 +42,9 @@ function freePort() {
     });
   });
 }
+
+// The build does not remove files whose source is gone.
+rmSync(join(root, 'dist'), { recursive: true, force: true });
 
 // One command string, so that npm is also found on Windows.
 const build = spawnSync('npm run build', { cwd: root, stdio: 'inherit', shell: true });
@@ -53,7 +61,7 @@ for (const name of ['dist', 'db', 'package.json']) {
 }
 
 const port = await freePort();
-const scratch = mkdtempSync(join(tmpdir(), 'leave-deploy-'));
+scratch = mkdtempSync(join(tmpdir(), 'leave-deploy-'));
 child = spawn(process.execPath, ['dist/server.js'], {
   cwd: target,
   env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', DATABASE_FILE: join(scratch, 'leave.db') },
@@ -82,9 +90,9 @@ while (Date.now() < deadline && !exited) {
 
 const exitedEarly = exited;
 // Windows cannot remove the database while the server still has it open.
-cleanup();
+stopServer();
 await closed;
-rmSync(scratch, { recursive: true, force: true });
+removeScratch();
 
 if (!ok) {
   console.error(`health check failed for ${env} on port ${port}: ${exitedEarly ? 'process exited early' : last}`);
