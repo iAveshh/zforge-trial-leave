@@ -4,8 +4,6 @@ on:
   pull_request:
   push:
     branches: [main]
-  # zforge's own pushes start no other workflow, so a person starts the checks on its branch.
-  workflow_dispatch:
 
 permissions:
   contents: read

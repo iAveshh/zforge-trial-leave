@@ -1,4 +1,4 @@
-import { existsSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
@@ -127,7 +127,7 @@ describe('openDatabase', () => {
   it('keeps the data and runs no migration twice when opened again', () => {
     const file = join(tempFolder(), 'leave.db');
     const first = openDatabase(file, migrations);
-    expect(first.applied).toEqual(['001_first.sql']);
+    expect(first.applied).toEqual(readdirSync(migrations).sort());
     first.db.exec("INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (1, '2027-01-04', '2027-01-08')");
     first.db.close();
 

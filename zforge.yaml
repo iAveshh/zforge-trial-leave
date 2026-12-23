@@ -29,7 +29,7 @@ reviewers: [iAveshh]
 tiers:
   default: medium
   rules:
-    # db/migrations is left at medium on purpose: this trial has two changes that each add a migration.
+    # db/migrations is left at medium on purpose: the trial wants to see two changes that each add one.
     - tier: high
       labels:
         - "risk:high"
@@ -42,6 +42,9 @@ aiReview:
     start: npm run build && npm start
     ready: http://127.0.0.1:3000/health
     use: [api, browser]
+  rules:
+    - paths: ["src/**"]
+      check: "Forms are read as application/x-www-form-urlencoded only: post them with --data-file and that Content-Type, not --form. A query with two parameters and a 375 pixel wide page cannot be tried with the review tools: judge them from the tests that name them and from the CSS."
 # Network limits (docs/onboarding.md, "Network limits"): report logs the calls the limit would refuse and refuses no host, but the agent, install, tests, build and format already run as separate accounts without sudo or Docker (Docker-based tests can fail); enforce refuses; off is no limit. Claude Code only.
 network:
   mode: report
