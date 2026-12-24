@@ -39,16 +39,29 @@
     "at": "2026-12-24T00:46:15.838Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:35:29.523Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: code, migration, README and docs/api.md match the spec, criteria have tests, security notes agree with the code. The recorded test output predates the merge of main; tests and build passed again in this run and the workflow records them again. /code-review and /simplify were not rerun after the merge.",
+    "at": "2026-12-24T01:35:45.145Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T00:46:19.932Z",
+    "at": "2026-12-24T01:36:11.141Z",
     "advisorError": "no advisor tool is available in this harness"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence complete; the sandbox deploy runs locally with an empty temporary database, so nothing irreversible; the migration only adds a nullable column. Note for the approver: after merge, a plain revert on a database that ran 002 stops the server, so keep the migration file; the security review was manual, with no dependency audit or browser check.",
-    "at": "2026-12-24T00:46:41.474Z"
+    "summary": "APPROVE: evidence complete; the sandbox deploy runs locally on a temporary database, so nothing lasting or irreversible. Note for the approver: recorded test output predates the merge of main; /code-review, /simplify and the end-to-end run were not repeated after it; after the migration runs on a lasting database, keep the migration file when reverting.",
+    "at": "2026-12-24T01:36:12.092Z"
   }
 ]

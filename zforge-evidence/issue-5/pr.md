@@ -11,11 +11,12 @@ A leave request covers whole days only, so someone who needs a morning or an aft
 - The request form has a "Part of the day" field, which keeps its choice when the form is refused.
 - A new database migration adds the column. Stored requests stay whole days.
 - API responses carry the new field dayPart.
-- The list page shows a half day's date once with its part, and the README describes it.
+- The list page shows a half day's date once with its part.
+- The README and the API description in docs/api.md describe half days.
 
 ## How verified
 
-npm test passed (139 tests) and npm run build passed. Code review and a manual security review found no bugs or security issues. Not verified: the pages were not looked at in a browser, and no dependency audit was run. Upgrading a filled database is covered by a test only.
+After main was merged into the branch, npm test passed (139 tests) and npm run build passed. The diff was reviewed by hand, including a security review; the one finding, an outdated API description, is fixed. The automated code review ran before the merge. The AI reviewer's end-to-end run on the running app passed its 8 checks before the merge. Not verified: no dependency audit was run. Upgrading a filled database is covered by a test only.
 
 - AC1: test/app.test.ts "adds half a day in the %s" - passed
 - AC2: test/app.test.ts "offers the whole day first and by default" and "saves half a day in the %s from the form" - passed
@@ -29,7 +30,7 @@ npm test passed (139 tests) and npm run build passed. Code review and a manual s
 
 ## Risk and rollback
 
-The migration only adds a nullable column. After it has run, a plain revert stops the server from starting: keep the migration file when reverting, or restore an earlier copy of the database, which loses requests made since that copy. Old code counts a stored half day as a whole day. Another change adding a migration with the same number must be renumbered before merge. A client that rejects unknown response fields would be affected.
+The migration only adds a nullable column. After it has run, a plain revert stops the server from starting: keep the migration file when reverting, or restore an earlier copy of the database, which loses requests made since that copy. Old code counts a stored half day as a whole day. Another change adding a migration with the same number must be renumbered before merge. A client that rejects unknown response fields would be affected. Anyone who can reach the app can see which half of the day a person is off, which was accepted for this demo.
 
 ## Out of scope
 
