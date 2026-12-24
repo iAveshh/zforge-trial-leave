@@ -1,0 +1,60 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:41:15.998Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE, no blockers. Applied: added AC4 for the startup failure on a missing version; noted the health test update, a different working directory for the copy test, and that the historical plan in docs stays unchanged.",
+    "at": "2026-12-24T00:41:36.276Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:48:32.373Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all four acceptance criteria covered, new tests fail before implementation, tree stays green (from reading, tests not run). One wording fix applied: the expected red status of the does-not-start cases.",
+    "at": "2026-12-24T00:49:31.036Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:58:03.486Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all four acceptance criteria met and tested, 111 of 111 tests and the build passed, no open review or security finding. Limits: footer not viewed in a browser, security review done by hand without a scanner.",
+    "at": "2026-12-24T00:58:35.528Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:34:35.221Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all four acceptance criteria met and tested, 111 of 111 tests and the build passed after merging main, the stale health section in docs/api.md is fixed, no open review or security finding. Limits: security review done by hand without a scanner; the reviewer read the files and did not rerun tests.",
+    "at": "2026-12-24T01:34:57.482Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete; the sandbox deploy starts on localhost with a temporary database, only checks health and copies package.json, so the new run-time need is met and nothing is irreversible. The deploy check looks at status only; the version value is covered by the copied-app tests.",
+    "at": "2026-12-24T01:35:04.785Z"
+  }
+]

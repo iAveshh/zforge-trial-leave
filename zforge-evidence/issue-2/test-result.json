@@ -1,0 +1,6 @@
+{
+  "command": "npm test && npm run build",
+  "exitCode": 0,
+  "durationMs": 4767,
+  "at": "2026-12-24T01:46:34.704Z"
+}

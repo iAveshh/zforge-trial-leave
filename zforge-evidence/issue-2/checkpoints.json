@@ -1,0 +1,80 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-23T22:28:03.706Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE, nothing blocking. Suggested criteria for the empty-holidays message and the error re-render; added both to acceptance criterion 5.",
+    "at": "2026-12-23T22:28:23.428Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:38:29.524Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the three tasks meet all six criteria, existing counts are unaffected, red/green expectations and types hold (static check). No changes to the plan.",
+    "at": "2026-12-24T00:38:55.193Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:54:10.929Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Diff covers AC1-6; npm test 121/121 and build pass; no review or security findings. Disclosed gaps: no 375px browser check, test files not type-checked here, security review was manual.",
+    "at": "2026-12-24T00:54:34.012Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:31:57.295Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. AC1-6 covered; docs/api.md corrected after the merge of main; npm test 121/121 and build pass; no open findings. Disclosed gaps: no 375px browser check, test files not type-checked, security review was manual.",
+    "at": "2026-12-24T01:32:22.511Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:36:26.901Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. AC1-6 met and tested; heading fix d628b00 covered by a test; npm test 122/122 and build pass; no open findings. Disclosed gaps: no 375px or heading browser check, test files not type-checked, security review was manual.",
+    "at": "2026-12-24T01:36:57.768Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:37:01.293Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. No migration or stored-data change; sandbox deploy with health check; revert restores old counts. Saved requests with a listed holiday will show fewer days, as the spec accepts. Stored test output predates d628b00 until the workflow reruns it.",
+    "at": "2026-12-24T01:37:02.059Z"
+  }
+]

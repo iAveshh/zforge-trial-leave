@@ -1,0 +1,80 @@
+{
+  "round": 2,
+  "codeSig": "58fc01829f8d8d96b416a9a430a295c981b7edda0dbd037b0dd9a0d92a86ecae",
+  "at": "2026-12-24T01:37:17.807Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-wrong-method",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should a wrong method on a known API path get the JSON 404?",
+      "body": "Open question in zforge-evidence/issue-29/spec.md: should a wrong method on a known API path (such as DELETE /api/requests) get the JSON 404 as proposed, or keep its present plain-text answer? The code does the former (src/web/app.ts:112). The plan says this was approved as proposed, but ai-review-decisions.json holds no answer. Options: (a) keep the JSON 404, as built; (b) keep plain text for a wrong method on a known path, which needs the code to know the known paths.",
+      "status": "open",
+      "evidence": "DELETE /api/requests returned 404, content-type application/json; charset=utf-8, body {\"error\":\"Not found\"}.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 5,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "61fe95377f96056911fd1a2b78f15ae7b78a3bfb0930d00fa0c10f6d9123911f",
+      "at": "2026-12-24T01:10:06.207Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "58fc01829f8d8d96b416a9a430a295c981b7edda0dbd037b0dd9a0d92a86ecae",
+      "at": "2026-12-24T01:37:17.807Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /api/nothing, /api/, /api/requests/1 and /api/nothing?x=1 each returned 404, application/json; charset=utf-8, {\"error\":\"Not found\"} (src/web/app.ts:112)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "POST, PUT and DELETE /api/nothing returned 404 with the same type and body; HEAD returned 404, application/json; charset=utf-8, no body. Tests at test/app.test.ts:174-195."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "DELETE /api/requests returned 404, application/json; charset=utf-8, {\"error\":\"Not found\"}; test/app.test.ts:182."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "GET /nothing, /api, /apix, /API/x and POST / returned 404, text/plain; charset=utf-8, Not found. //api/x is covered by the test at test/app.test.ts:202."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "GET /api/people 200, POST /api/requests 201, GET ?personId=1 200, ?personId=abc 400, GET /health 200. Trusted run: 119/119 tests and build passed; the diff only adds tests."
+    }
+  ]
+}
