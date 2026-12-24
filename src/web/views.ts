@@ -31,9 +31,10 @@ export function requestListPage(
 </tr>`,
     )
     .join('\n');
+  const none = filtered ? `${escapeHtml(filtered.name)} has no leave requests.` : 'No leave requests yet.';
   const body =
     requests.length === 0
-      ? '<p>No leave requests yet.</p>'
+      ? `<p>${none}</p>`
       : `<table>
 <thead><tr><th>Name</th><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
 <tbody>

@@ -174,6 +174,15 @@ describe('the list filtered by person', () => {
     expect(options).toContain('<option value="2" selected>Ben Okafor</option>');
     expect(options?.match(/selected/g)).toHaveLength(1);
   });
+
+  it('says by name that the person has no requests', async () => {
+    db.prepare("INSERT INTO people (id, name, role) VALUES (7, ?, 'employee')").run('<script>alert(1)</script>');
+    store.addRequest({ personId: 1, ...week });
+    const html = await (await request('/?personId=7')).text();
+    expect(html).toContain('<p>&lt;script&gt;alert(1)&lt;/script&gt; has no leave requests.</p>');
+    expect(html).not.toContain('<script>');
+    expect(html).not.toContain('No leave requests yet.');
+  });
 });
 
 describe('API', () => {
