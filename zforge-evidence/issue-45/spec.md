@@ -25,9 +25,9 @@ People want to see leave in their own calendar program. The planner only shows i
   - `DTSTAMP`: the request's creation time in the form `YYYYMMDDTHHMMSSZ`.
   - `DTSTART;VALUE=DATE`: the first day of leave, `YYYYMMDD`.
   - `DTEND;VALUE=DATE`: the day after the last day of leave, computed in UTC.
-  - `SUMMARY`: the person's name, escaped.
+  - `SUMMARY`: the person's name, followed for half a day by `, morning` or `, afternoon`, escaped. The event stays all-day.
   - No `STATUS`.
-- Escaping of the name: backslash becomes `\\`, semicolon `\;`, comma `\,`, and each line break (CRLF, CR or LF) becomes the two characters `\n`. Backslash is handled first so that it is not escaped twice. Other control characters except tab are removed, as iCalendar text may not hold them.
+- Escaping of the title: backslash becomes `\\`, semicolon `\;`, comma `\,`, and each line break (CRLF, CR or LF) becomes the two characters `\n`. Backslash is handled first so that it is not escaped twice. Other control characters except tab are removed, as iCalendar text may not hold them.
 - Folding: a content line longer than 75 octets of UTF-8, not counting CRLF, is split into lines of at most 75 octets. Each continuation line starts with one space, which counts towards the 75. A split never falls inside a multi-byte character.
 - The last date the app accepts, `9999-12-31`, has no next day in the four-digit date form. An event ending on it carries `DURATION:P<n>D` (n calendar days, both ends counted) instead of `DTEND`.
 - Documentation: add the route to the table in `README.md` and describe it in `docs/api.md`, including that its success body is not JSON.
@@ -43,7 +43,7 @@ People want to see leave in their own calendar program. The planner only shows i
 
 1. `GET /leave.ics` answers 200 with `Content-Type: text/calendar; charset=utf-8`, and the body starts with `BEGIN:VCALENDAR`, holds `VERSION:2.0` and a `PRODID`, ends with `END:VCALENDAR`, and uses CRLF for every line ending.
 2. The body holds exactly one `VEVENT` for each stored pending or approved request, of all people, and none for a declined or cancelled one, each with a `UID` unique among the events and unchanged between two reads, and a `DTSTAMP` equal to the request's creation time. No event has a `STATUS`.
-3. Each event is all-day, its `DTSTART;VALUE=DATE` is the request's start date and its `SUMMARY` is the person's name (after unfolding and unescaping).
+3. Each event is all-day, its `DTSTART;VALUE=DATE` is the request's start date and its `SUMMARY` (after unfolding and unescaping) is the person's name, followed for half a day by `, morning` or `, afternoon`.
 4. `DTEND;VALUE=DATE` is the day after the request's end date, also across a month end, a year end and 29 February.
 5. Commas, semicolons and backslashes in a name are escaped with a backslash, and CRLF, CR and LF in a name are written as `\n`, and other control characters except tab are removed, so a name cannot add a property or an event.
 6. No physical line is longer than 75 octets without CRLF; longer content lines are folded with a leading space, no multi-byte character is split, and unfolding restores the original line.
@@ -63,11 +63,11 @@ People want to see leave in their own calendar program. The planner only shows i
 ## Assumptions
 
 - The feed holds pending and approved requests, past ones included. Declined and cancelled requests are left out (decided on the pull request).
-- The event title is the name alone, without the status or the word "leave".
+- The event title is the name, without the status or the word "leave". For half a day the part follows it, as on the calendar page, for example "Carla Mendes, morning" (decided on the pull request).
 - One request is one continuous event, weekends inside it included.
 - "Calendar feed" means a file at a fixed URL that can be imported or subscribed to as a whole.
 - RFC 5545 expects at least one component in a calendar. With no requests the feed still returns an empty calendar, not an error.
 
 ## Open questions
 
-- None. Pending requests get no `STATUS`, and declined and cancelled ones are left out (decided on the pull request).
+- None. Pending requests get no `STATUS`, declined and cancelled ones are left out, and a half day is named in the title (decided on the pull request).

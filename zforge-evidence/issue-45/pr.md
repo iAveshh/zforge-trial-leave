@@ -6,17 +6,15 @@ People want to see leave in their own calendar program.
 
 ## What changed
 
-A new route, GET /leave.ics, returns the pending and approved leave requests of all people as an iCalendar file, one all-day event each, titled with the person's name. Declined and cancelled requests are left out, and no event has a status line. The end date is the day after the last day of leave; a request ending on 9999-12-31 carries a duration instead. Names are escaped and long lines are folded without splitting a character. The text is built by a pure function in src/leave/feed.ts. The README and docs/api.md describe the route. No schema change and no new dependency.
-
-Not done yet: the owner decided (d-2) that a half day stays an all-day event with the part added to the title, as on the calendar page, for example "Carla Mendes, morning". Today the title is the name alone. Do not merge before this is applied.
+A new route, GET /leave.ics, returns the pending and approved leave requests of all people as an iCalendar file, one all-day event each, titled with the person's name, followed for half a day by the part, as on the calendar page (for example "Carla Mendes, morning"). Declined and cancelled requests are left out, and no event has a status line. The end date is the day after the last day of leave; a request ending on 9999-12-31 carries a duration instead. Titles are escaped and long lines are folded without splitting a character. The text is built by a pure function in src/leave/feed.ts. The README and docs/api.md describe the route. No schema change and no new dependency.
 
 ## How verified
 
-npm test (910 tests passed) and npm run build passed on the head of the branch, with main merged in.
+npm test (913 tests passed) and npm run build passed on the head of the branch, with main merged in.
 
 - AC1: test/app.test.ts "serves the requests of everyone as a calendar"; test/feed.test.ts "writes one all-day event inside the calendar, every line ending with CRLF" - passed
 - AC2: test/app.test.ts "serves the requests of everyone as a calendar" and "keeps pending and approved requests and leaves out declined and cancelled ones"; test/feed.test.ts "keeps one event per request, in the order of the list" - passed
-- AC3: test/feed.test.ts "writes one all-day event inside the calendar, every line ending with CRLF" - passed
+- AC3: test/feed.test.ts "writes one all-day event inside the calendar, every line ending with CRLF" and "adds the %s to the title of an all-day event for half a day"; test/app.test.ts "says in the title which half of a day is taken" - passed
 - AC4: test/feed.test.ts "ends the day after the last day across %s" (month end, year end, 29 February) - passed
 - AC5: test/feed.test.ts "escapes backslashes, semicolons, commas and every kind of line break in a name", "removes other control characters but keeps tabs", "does not let a name add a property or an event" - passed
 - AC6: test/feed.test.ts "leaves a line of 75 octets whole", "folds a longer line into lines of at most 75 octets, the space included", "never splits the character %s" - passed
