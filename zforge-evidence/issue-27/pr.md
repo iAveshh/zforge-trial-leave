@@ -10,10 +10,11 @@ All people are in one list, and nothing says which team a person belongs to.
 - GET /api/people returns each person's team.
 - The request list has a Team column after Name.
 - The README and docs/api.md describe the team field.
+- After the pull request was merged, one more commit (66afe79) was added to the branch only: the README's migration example no longer names a taken number, a test guards that, and a test name no longer claims a fit at 375 px. It is not in main.
 
 ## How verified
 
-npm test and npm run build were run on the merged code (commit 00c9b81): both passed, 486 of 486 tests.
+npm test and npm run build were run on the branch with that commit: both passed, 487 of 487 tests.
 
 - AC1: test/store.test.ts "puts three people in Maple and three in Cedar" - passed
 - AC2: test/migrate.test.ts "gives the people of a database with only 001 their teams and keeps its request" - passed
@@ -22,11 +23,11 @@ npm test and npm run build were run on the merged code (commit 00c9b81): both pa
 - AC5: test/app.test.ts "shows the team of each request next to the name" - passed
 - AC6: test/app.test.ts "shows a team holding HTML as text" - passed
 
-The code and security reviews were done by reading the change and found no correctness or security defect. No automated scanner or dependency audit was run.
+The code and security reviews were done by reading the change and found no security defect. No automated scanner or dependency audit was run.
 
 Not verified: the list page, now six columns wide, was not viewed at 375 px after the merge. The sandbox deploy on record ran before the merge.
 
-Open: the README's migration example still names number 003, which is taken. It should be 005.
+Open: main still has the README migration example with number 003, which is taken. A follow-up pull request is needed to bring the fix over.
 
 ## Risk and rollback
 

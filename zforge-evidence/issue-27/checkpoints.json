@@ -78,16 +78,22 @@
     "at": "2026-12-24T02:07:13.686Z"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T02:07:16.875Z",
+    "at": "2026-12-24T02:11:25.221Z",
     "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, none blocking: the follow-up commit 66afe79 is sound and safe for human review; 487 of 487 tests and the build pass (run by the verifying agent). Open: 66afe79 is not in main because PR 70 was already merged, so a follow-up pull request is needed; 375 px layout with six columns not viewed; a missing space in one test line.",
+    "at": "2026-12-24T02:11:58.488Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, none blocking: the sandbox deploy uses a temporary database on localhost and is neither risky nor irreversible. Recorded test output predates the merge (486 of 486 on 00c9b81 is stated in review.md); 375 px layout not viewed; README migration example still names 003. A persistent database that applied 002_add_team.sql before the merge must be restored or recreated; a real upgrade is rolled back by keeping 004_add_team.sql or restoring a backup.",
-    "at": "2026-12-24T02:07:34.035Z"
+    "summary": "CONCERNS, not STOP: the sandbox deploy is low risk and temporary. Recorded test output and deploy predate the latest code; the workflow rerun must pass first. A persistent database that ran 002_add_team.sql before the merge will not work with this code. A deploy from this branch does not put 66afe79 into main.",
+    "at": "2026-12-24T02:11:59.535Z"
   }
 ]
