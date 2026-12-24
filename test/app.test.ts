@@ -45,6 +45,8 @@ const postJson = (body: string) =>
 const week = { startDate: '2027-01-04', endDate: '2027-01-08' };
 const tooLate = { startDate: '2029-01-04', endDate: '2029-01-05' };
 const tooLateMessage = 'Start date must be no later than 2029-01-03 (730 days after today)';
+const tooLong = { startDate: '2027-01-01', endDate: '2027-04-01' };
+const tooLongMessage = 'A request can cover at most 90 calendar days';
 
 // The header also links to the form, so look only inside <main>.
 const mainOf = (html: string) => /<main\b[^>]*>([\s\S]*)<\/main>/.exec(html)?.[1] ?? '';
@@ -264,6 +266,13 @@ describe('pages', () => {
     expect(html).toContain(tooLateMessage);
     expect(html).toContain('value="2029-01-04"');
     expect(html).toContain('value="2029-01-05"');
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('refuses 91 days in the form and stores nothing', async () => {
+    const response = await postForm('/requests', tooLong);
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain(tooLongMessage);
     expect(store.listRequests()).toEqual([]);
   });
 
@@ -1100,6 +1109,13 @@ describe('API', () => {
     expect(await response.json()).toEqual({ error: tooLateMessage });
     expect(store.listRequests()).toEqual([]);
   });
+
+  it('refuses 91 days and stores nothing', async () => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...tooLong }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: tooLongMessage });
+    expect(store.listRequests()).toEqual([]);
+  });
 });
 
 describe('public holidays', () => {
@@ -1922,5 +1938,27 @@ describe('favicon', () => {
       const head = /<head>([\s\S]*?)<\/head>/.exec(await response.text())?.[1];
       expect(head).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml">');
     }
+  });
+});
+
+describe('a stored request longer than the limit', () => {
+  it('still shows everywhere', async () => {
+    const dates = { startDate: '2027-01-01', endDate: '2027-06-30' };
+    const { lastInsertRowid } = db
+      .prepare('INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (2, ?, ?)')
+      .run(dates.startDate, dates.endDate);
+    const id = Number(lastInsertRowid);
+
+    for (const path of ['/', '/people/2']) {
+      const html = mainOf(await listPage(path));
+      expect(html).toContain('datetime="2027-01-01"');
+      expect(html).toContain('datetime="2027-06-30"');
+    }
+    expect(await listPage('/calendar?month=2027-05')).toContain('<li>Ben Okafor</li>');
+    expect(await listPage('/export.csv')).toContain('"Ben Okafor",2027-01-01,2027-06-30,');
+    expect(await (await request('/api/requests')).json()).toMatchObject([{ id, ...dates }]);
+    const one = await request(`/api/requests/${id}`);
+    expect(one.status).toBe(200);
+    expect(await one.json()).toMatchObject({ id, ...dates });
   });
 });
