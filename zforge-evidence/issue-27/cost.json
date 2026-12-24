@@ -1,1 +1,1 @@
-{"costUsd":0.368272,"runs":[{"stage":"draft-spec","model":"claude-sonnet-5-6","costUsd":0.3682719}]}
+{"costUsd":0.780063,"runs":[{"stage":"draft-spec","model":"claude-sonnet-5-6","costUsd":0.3682719},{"stage":"draft-plan","model":"claude-sonnet-5-6","costUsd":0.4117905}]}
