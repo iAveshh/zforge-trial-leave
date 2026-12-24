@@ -36,6 +36,9 @@ const postJson = (body: string) =>
 
 const week = { startDate: '2027-01-04', endDate: '2027-01-08' };
 
+// The header also links to the form, so look only inside <main>.
+const mainOf = (html: string) => /<main>([\s\S]*)<\/main>/.exec(html)?.[1] ?? '';
+
 describe('pages', () => {
   it('lists requests with name, dates, days and status', async () => {
     store.addRequest({ personId: 2, ...week });
@@ -46,6 +49,22 @@ describe('pages', () => {
     for (const text of ['Ben Okafor', '2027-01-04', '2027-01-08', '<td>5</td>', 'pending']) {
       expect(html).toContain(text);
     }
+  });
+
+  it('says there are no requests and links to the new request form', async () => {
+    const response = await request('/');
+    expect(response.status).toBe(200);
+    const main = mainOf(await response.text());
+    expect(main).toContain('<p>No leave requests yet. <a href="/requests/new">Add a new request</a>.</p>');
+    expect(main).not.toContain('<table');
+  });
+
+  it('shows the table and no empty-state text when there is a request', async () => {
+    store.addRequest({ personId: 2, ...week });
+    const main = mainOf(await (await request('/')).text());
+    expect(main).toContain('<table>');
+    expect(main).not.toContain('No leave requests yet.');
+    expect(main).not.toContain('href="/requests/new"');
   });
 
   it('shows a form with a label on every field', async () => {

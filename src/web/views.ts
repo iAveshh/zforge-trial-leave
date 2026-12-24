@@ -14,7 +14,7 @@ export function requestListPage(requests: LeaveRequest[], people: Person[], curr
     .join('\n');
   const body =
     requests.length === 0
-      ? '<p>No leave requests yet.</p>'
+      ? '<p>No leave requests yet. <a href="/requests/new">Add a new request</a>.</p>'
       : `<table>
 <thead><tr><th>Name</th><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
 <tbody>
