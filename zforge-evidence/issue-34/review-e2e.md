@@ -1,16 +1,16 @@
-# End to end checks, issue-34
+# End to end, issue-34
 
-Requests were sent with `review http` to the running app. The database was empty at the start.
+The app zforge started at http://127.0.0.1:3000 began with no requests; app.log shows migrations 001 and 002 applied.
 
-1. Pass. The app log shows 001 then 002 applied. Keeping existing rows is covered by test/migrate.test.ts, which passed; the running app started on a new database.
-2. Pass. POST with sick, other and holiday answered 201; GET returned the same values.
-3. Pass. POST without type answered 201 with holiday.
-4. Pass. null, "", "Sick" and 7 answered 400 with the type error; the list stayed empty.
-5. Pass. Labelled select, holiday selected (review-e2e-2.png).
-6. Pass. Form with sick stored sick; form without type stored holiday (303 both).
-7. Pass. type=vacation answered 400, kept the dates, stored nothing.
-8. Pass. Date error with type=other kept other selected.
-9. Pass. Type column shown (review-e2e-1.png).
-10. Pass. Checked in docs/api.md and README.md.
-11. Pass. Date error comes before the type error; type error comes before the unknown person error.
-12. Pass, judged from CSS and markup. The screenshot tool does not offer a 375 pixel width.
+1. AC1 pass: not reproducible on the running app (new database). Checked from the migration and the trusted test run (test/migrate.test.ts, in test-output.txt).
+2. AC2 pass: POST with sick, other, holiday answered 201; GET /api/requests returned the same types.
+3. AC3 pass: POST without type answered 201 with holiday.
+4. AC4 pass: null, "", "Sick", 7 answered 400 with the type error; the list stayed empty.
+5. AC5 pass: GET /requests/new; review-e2e-2.png.
+6. AC6 pass: form posts with type=sick and with no type answered 303 and stored sick and holiday.
+7. AC7 pass: form post with type=vacation answered 400, dates kept, nothing stored.
+8. AC8 pass: form post with a date error and type=other kept other selected.
+9. AC9 pass: review-e2e-1.png.
+10. AC10 pass: read from docs/api.md and README.md (no app route serves them).
+11. AC11 pass: bad type with bad date gave the date error; bad type with personId 99 gave the type error.
+12. AC12 pass: judged from the CSS and table markup; screenshots are desktop width, so no 375 pixel browser check.

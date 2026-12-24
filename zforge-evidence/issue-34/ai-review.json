@@ -1,7 +1,7 @@
 {
-  "round": 2,
+  "round": 3,
   "codeSig": "b28919d18033ac222eeb9f2d3b7063834024d44a3465e7422ca826e5f6a42757",
-  "at": "2026-12-24T01:50:59.697Z",
+  "at": "2026-12-24T03:38:10.640Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -35,7 +35,7 @@
     "passed": 12,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -64,13 +64,26 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "b28919d18033ac222eeb9f2d3b7063834024d44a3465e7422ca826e5f6a42757",
+      "at": "2026-12-24T03:38:10.640Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Existing rows must become holiday, otherwise unchanged: 002_add_leave_type.sql only adds the column with DEFAULT 'holiday'; test/migrate.test.ts compares whole rows, and migrate tests passed (20) in test-output.txt."
+      "evidence": "Old rows become holiday, else unchanged: 002_add_leave_type.sql only adds the column with DEFAULT 'holiday'; test/migrate.test.ts:139 test compares whole rows; migrate tests passed (20) in test-output.txt."
     },
     {
       "criterion": 2,
@@ -80,7 +93,7 @@
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "POST /api/requests without type (personId 4) answered 201 with \"type\":\"holiday\"."
+      "evidence": "POST /api/requests without type answered 201 with \"type\":\"holiday\" (id 4)."
     },
     {
       "criterion": 4,
@@ -115,7 +128,7 @@
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "docs/api.md has the response field, the optional request field and the new error between the working-day and person errors (test/docs.test.ts, 2 passed); README.md:48 names the optional type and its values."
+      "evidence": "docs/api.md has the response field, the optional request field and the new error (line 154) between the working-day and person errors; test/docs.test.ts 2 passed; README.md:48 names the optional type and its values."
     },
     {
       "criterion": 11,
@@ -125,7 +138,7 @@
     {
       "criterion": 12,
       "verdict": "met",
-      "evidence": "Judged from CSS and markup, as the criterion allows (no 375px browser here): table width 100%, 14px below 30rem (html.ts:28), names wrap anywhere, only single dates are nowrap, so five columns fit in 351px."
+      "evidence": "Judged from CSS and markup, as the criterion allows (no 375px browser here): table width 100%, 14px below 30rem (html.ts:28), names wrap anywhere, only single dates are nowrap, so five columns fit."
     }
   ]
 }
