@@ -3258,7 +3258,6 @@ jobs:
           fi
           if [ -e "$EVH/fe" ] || [ -L "$EVH/fe" ]; then mv -T -- "$EVH/fe" zforge-evidence; fi
           rmdir -- "$EVH"
-          net_report "${STAGE:-run}" deps proxy
           exit "$rc"
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
       - id: deploy
@@ -3354,6 +3353,7 @@ jobs:
             [ -n "$COMMENTED" ] || comment "Zforge stopped: the code to deploy differs from the verified commit (a change after verification, or a dirty work tree); nothing was deployed."
             exit 1
           fi
+          net_report "${STAGE:-run}" deps proxy
           UNSET_FOR_TESTS=""
           if ! trusted_tests; then
             persist_evidence deploy "" || echo "::error::could not persist the failed test result"
