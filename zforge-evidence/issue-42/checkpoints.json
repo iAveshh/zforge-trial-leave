@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:04:32.175Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE, no blockers. Applied its notes: the error page reuses the single clock read; the spec states how tests prove UTC (time zone ahead of UTC), the weekend case and today-only marking; the names shift on the narrow today row is accepted.",
+    "at": "2026-12-24T02:04:54.713Z"
+  }
+]
