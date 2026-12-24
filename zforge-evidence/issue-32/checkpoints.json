@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:51:57.233Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Design matches ticket and code. Gate note: the picker shows the first person while none of their rows are marked until Switch (already under Risks and Assumptions). Test notes for the plan: assert class and CSS background, exact markup after the name, same-name person. No spec change needed.",
+    "at": "2026-12-24T00:52:13.204Z"
+  }
+]
