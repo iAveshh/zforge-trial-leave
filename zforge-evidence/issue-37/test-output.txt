@@ -6,164 +6,62 @@ $ npm test
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-leave/zforge-trial-leave[39m
 
- [32m✓[39m test/migrate.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 53[2mms[22m[39m
 [90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mruns as many statements for 5,000 requests as for none, one of them reading the requests
-[22m[39m2026-12-24T03:31:45.603Z GET / 200 4ms
-
-[90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mruns as many statements for 5,000 requests as for none, one of them reading the requests
-[22m[39m2026-12-24T03:31:45.626Z GET / 200 2ms
+[22m[39m2026-12-24T03:45:47.905Z GET / 200 6ms
 
 [90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mruns as many statements for 5,000 requests as for none, one of them reading the requests
-[22m[39m2026-12-24T03:31:45.641Z GET / 200 50ms
-
-[90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mcounts the days of each request once and gives it one row
-[22m[39m2026-12-24T03:31:45.728Z GET / 200 29ms
-
- [31m❯[39m test/start-page.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 182[2mms[22m[39m
-   [31m❯[39m the start page [2m(2)[22m
-     [32m✓[39m runs as many statements for 5,000 requests as for none, one of them reading the requests[32m 119[2mms[22m[39m
-[31m     [31m×[31m counts the days of each request once and gives it one row[39m[32m 61[2mms[22m[39m
- [32m✓[39m test/store.test.ts [2m([22m[2m47 tests[22m[2m)[22m[32m 85[2mms[22m[39m
- [32m✓[39m test/calendar-page.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 148[2mms[22m[39m
- [32m✓[39m test/calendar.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 13[2mms[22m[39m
- [32m✓[39m test/app.test.ts [2m([22m[2m277 tests[22m[2m)[22m[33m 1215[2mms[22m[39m
- [32m✓[39m test/days.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 7[2mms[22m[39m
- [32m✓[39m test/dates.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 7[2mms[22m[39m
- [32m✓[39m test/rules.test.ts [2m([22m[2m66 tests[22m[2m)[22m[32m 14[2mms[22m[39m
- [32m✓[39m test/csv.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m test/count-statements.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m test/holidays.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m test/sort.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m test/server.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 4517[2mms[22m[39m
-   [32m✓[39m copied app [2m(4)[22m
-     [33m[2m✓[22m[39m shows the version of its own package.json from any working directory[33m 497[2mms[22m[39m
-     [33m[2m✓[22m[39m does not start when the version is undefined[33m 326[2mms[22m[39m
-     [33m[2m✓[22m[39m does not start when the version is ""[33m 355[2mms[22m[39m
-     [33m[2m✓[22m[39m does not start when the version is 1[33m 363[2mms[22m[39m
-   [32m✓[39m server [2m(2)[22m
-     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 416[2mms[22m[39m
-     [33m[2m✓[22m[39m keeps requests over a stop with SIGINT[33m 354[2mms[22m[39m
-   [32m✓[39m sandbox deploy [2m(10)[22m
-     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 443[2mms[22m[39m
-     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 453[2mms[22m[39m
-     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 426[2mms[22m[39m
-
-[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m13 passed[39m[22m[90m (14)[39m
-[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m535 passed[39m[22m[90m (536)[39m
-[2m   Start at [22m 03:31:45
-[2m   Duration [22m 4.73s[2m (tests 89%, transform 5%, import 5%, worker 1%)[22m
-
-[2m    Isolate [22m [33m14 workers spawned[39m[2m · ~101ms startup each (spawn + environment, per file)[22m
-[2m            [22m [2mat least ~370ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
-
-
-[stderr]
-
-[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
-
-[41m[1m FAIL [22m[49m test/start-page.test.ts[2m > [22mthe start page[2m > [22mcounts the days of each request once and gives it one row
-[31m[1mAssertionError[22m: expected [ '<tr>', '<tr>', '<tr>', …(47) ] to have a length of 5000 but got 50[39m
-
-[32m- Expected[39m
-[31m+ Received[39m
-
-[32m- 5000[39m
-[31m+ 50[39m
-
-[36m [2m❯[22m test/start-page.test.ts:[2m69:33[22m[39m
-    [90m 67|[39m     [34mexpect[39m(dayCounts)[33m.[39m[34mtoBe[39m([34m5000[39m)[33m;[39m
-    [90m 68|[39m     [35mconst[39m rows [33m=[39m html[33m.[39m[34msplit[39m([32m'<tbody>'[39m)[[34m1[39m][33m?.[39m[34msplit[39m([32m'</tbody>'[39m)[[34m0[39m] [33m??[39m [32m''[39m[33m;[39m
-    [90m 69|[39m     [34mexpect[39m(rows[33m.[39m[34mmatch[39m([36m/<tr>/g[39m))[33m.[39m[34mtoHaveLength[39m([34m5000[39m)[33m;[39m
-    [90m   |[39m                                 [31m^[39m
-    [90m 70|[39m   })[33m;[39m
-    [90m 71|[39m })[33m;[39m
-
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
-
-
-[exit 1]
-[the test command failed; running it once more (stack.testRetries)]
-$ npm test
-
-> leave-planner@0.1.0 test
-> vitest run
-
-
-[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-leave/zforge-trial-leave[39m
+[22m[39m2026-12-24T03:45:47.934Z GET / 200 2ms
 
 [90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mruns as many statements for 5,000 requests as for none, one of them reading the requests
-[22m[39m2026-12-24T03:31:50.361Z GET / 200 4ms
+[22m[39m2026-12-24T03:45:47.969Z GET / 200 118ms
 
-[90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mruns as many statements for 5,000 requests as for none, one of them reading the requests
-[22m[39m2026-12-24T03:31:50.381Z GET / 200 1ms
+[90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mcounts the days of each request once and shows one page of rows
+[22m[39m2026-12-24T03:45:48.139Z GET / 200 64ms
 
-[90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mruns as many statements for 5,000 requests as for none, one of them reading the requests
-[22m[39m2026-12-24T03:31:50.408Z GET / 200 80ms
-
-[90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mcounts the days of each request once and gives it one row
-[22m[39m2026-12-24T03:31:50.528Z GET / 200 43ms
-
- [31m❯[39m test/start-page.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 241[2mms[22m[39m
-   [31m❯[39m the start page [2m(2)[22m
-     [32m✓[39m runs as many statements for 5,000 requests as for none, one of them reading the requests[32m 159[2mms[22m[39m
-[31m     [31m×[31m counts the days of each request once and gives it one row[39m[32m 81[2mms[22m[39m
- [32m✓[39m test/calendar-page.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 119[2mms[22m[39m
- [32m✓[39m test/store.test.ts [2m([22m[2m47 tests[22m[2m)[22m[32m 74[2mms[22m[39m
- [32m✓[39m test/migrate.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 45[2mms[22m[39m
- [32m✓[39m test/rules.test.ts [2m([22m[2m66 tests[22m[2m)[22m[32m 19[2mms[22m[39m
- [32m✓[39m test/app.test.ts [2m([22m[2m277 tests[22m[2m)[22m[33m 1131[2mms[22m[39m
- [32m✓[39m test/calendar.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m test/start-page.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 337[2mms[22m[39m
+ [32m✓[39m test/calendar-page.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 171[2mms[22m[39m
+ [32m✓[39m test/migrate.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 87[2mms[22m[39m
+ [32m✓[39m test/store.test.ts [2m([22m[2m47 tests[22m[2m)[22m[32m 118[2mms[22m[39m
+ [32m✓[39m test/rules.test.ts [2m([22m[2m66 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32m✓[39m test/app.test.ts [2m([22m[2m277 tests[22m[2m)[22m[33m 1827[2mms[22m[39m
+ [32m✓[39m test/calendar.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m test/dates.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 10[2mms[22m[39m
  [32m✓[39m test/days.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 9[2mms[22m[39m
- [32m✓[39m test/dates.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m test/csv.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m test/count-statements.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/csv.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m test/count-statements.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m test/holidays.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
  [32m✓[39m test/sort.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m test/holidays.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 3[2mms[22m[39m
- [32m✓[39m test/server.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 4469[2mms[22m[39m
+ [32m✓[39m test/server.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 6609[2mms[22m[39m
    [32m✓[39m copied app [2m(4)[22m
-     [33m[2m✓[22m[39m shows the version of its own package.json from any working directory[33m 475[2mms[22m[39m
-     [33m[2m✓[22m[39m does not start when the version is undefined[33m 416[2mms[22m[39m
-     [33m[2m✓[22m[39m does not start when the version is ""[33m 310[2mms[22m[39m
-     [33m[2m✓[22m[39m does not start when the version is 1[33m 318[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the version of its own package.json from any working directory[33m 900[2mms[22m[39m
+     [33m[2m✓[22m[39m does not start when the version is undefined[33m 620[2mms[22m[39m
+     [33m[2m✓[22m[39m does not start when the version is ""[33m 551[2mms[22m[39m
+     [33m[2m✓[22m[39m does not start when the version is 1[33m 533[2mms[22m[39m
    [32m✓[39m server [2m(2)[22m
-     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 386[2mms[22m[39m
-     [33m[2m✓[22m[39m keeps requests over a stop with SIGINT[33m 358[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 522[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGINT[33m 516[2mms[22m[39m
    [32m✓[39m sandbox deploy [2m(10)[22m
-     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 444[2mms[22m[39m
-     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 447[2mms[22m[39m
-     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 426[2mms[22m[39m
+     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 577[2mms[22m[39m
+     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 578[2mms[22m[39m
+     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGTERM[33m 367[2mms[22m[39m
+     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGINT[33m 363[2mms[22m[39m
+     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGHUP[33m 365[2mms[22m[39m
+     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 555[2mms[22m[39m
 
-[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m13 passed[39m[22m[90m (14)[39m
-[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m535 passed[39m[22m[90m (536)[39m
-[2m   Start at [22m 03:31:50
-[2m   Duration [22m 4.61s[2m (tests 94%, import 5%, transform 1%, worker 1%)[22m
+[2m Test Files [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[2m      Tests [22m [1m[32m536 passed[39m[22m[90m (536)[39m
+[2m   Start at [22m 03:45:47
+[2m   Duration [22m 6.94s[2m (tests 89%, transform 6%, import 5%, worker 1%)[22m
 
-[2m    Isolate [22m [33m14 workers spawned[39m[2m · ~101ms startup each (spawn + environment, per file)[22m
-[2m            [22m [2mat least ~370ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
-
-
-[stderr]
-
-[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
-
-[41m[1m FAIL [22m[49m test/start-page.test.ts[2m > [22mthe start page[2m > [22mcounts the days of each request once and gives it one row
-[31m[1mAssertionError[22m: expected [ '<tr>', '<tr>', '<tr>', …(47) ] to have a length of 5000 but got 50[39m
-
-[32m- Expected[39m
-[31m+ Received[39m
-
-[32m- 5000[39m
-[31m+ 50[39m
-
-[36m [2m❯[22m test/start-page.test.ts:[2m69:33[22m[39m
-    [90m 67|[39m     [34mexpect[39m(dayCounts)[33m.[39m[34mtoBe[39m([34m5000[39m)[33m;[39m
-    [90m 68|[39m     [35mconst[39m rows [33m=[39m html[33m.[39m[34msplit[39m([32m'<tbody>'[39m)[[34m1[39m][33m?.[39m[34msplit[39m([32m'</tbody>'[39m)[[34m0[39m] [33m??[39m [32m''[39m[33m;[39m
-    [90m 69|[39m     [34mexpect[39m(rows[33m.[39m[34mmatch[39m([36m/<tr>/g[39m))[33m.[39m[34mtoHaveLength[39m([34m5000[39m)[33m;[39m
-    [90m   |[39m                                 [31m^[39m
-    [90m 70|[39m   })[33m;[39m
-    [90m 71|[39m })[33m;[39m
-
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+[2m    Isolate [22m [33m14 workers spawned[39m[2m · ~155ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~568ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
 
 
-[exit 1]
+[exit 0]
+$ npm run build
+
+> leave-planner@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+[exit 0]

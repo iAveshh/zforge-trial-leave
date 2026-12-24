@@ -50,5 +50,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: all six criteria met, 127 tests and build pass, test-only change with no security findings. Note for the reviewer: the page is not made faster and the spec's open questions stay open.",
     "at": "2026-12-24T01:54:08.684Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:44:48.879Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-4 covered by the tests, security.md matches the files, test-only change. The recorded test failure is from the old 5,000-row assertion; tests pass on current HEAD per this run. spec.md and plan.md are partly out of date after paging, disclosed in review.md.",
+    "at": "2026-12-24T03:45:17.704Z"
   }
 ]

@@ -1,6 +1,6 @@
 # Security review of issue-37
 
-Scan performed by reading the diff `origin/main...HEAD` (manual review; `/security-review` was not permitted in this run). No dependency vulnerability scanner was run.
+Scan performed by reading the diff `origin/main...HEAD`, after main was merged in (manual review). No dependency vulnerability scanner was run.
 
 ## Examined
 
