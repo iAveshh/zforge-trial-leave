@@ -1,0 +1,64 @@
+{
+  "round": 2,
+  "codeSig": "8f34c81f761fd0e0cc479d4d132a259db3c678d97998001e6331a05a1da20158",
+  "at": "2026-12-24T01:35:35.034Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 4,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "c65b37e54a7b00da7fb0c615dabfaaf50364771c1ab36a8d2e0501cac4a168ee",
+      "at": "2026-12-24T00:57:45.362Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "8f34c81f761fd0e0cc479d4d132a259db3c678d97998001e6331a05a1da20158",
+      "at": "2026-12-24T01:35:35.034Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires an 'Asked on' column. GET / (200) shows &lt;th>Asked on&lt;/th> as the last header (src/web/views.ts:20), seen in review-e2e-1.png. test/app.test.ts 'shows in the last column the UTC date...' is in the passed run (106/106)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires the UTC creation date, no time. POST /api/requests (201) returned createdAt 2026-12-24T01:35:06Z; GET / shows 2026-12-24 in that row (views.ts:12 slice(0, 10)). The test with 2026-11-30T23:59:58Z passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Judged from CSS and tests as the review rule directs, not measured at 375px: html.ts:28-32 gives 12px text and 4px side padding; estimated minimum about 323px of 351px; no overflow or text-overflow rule."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Judged from CSS and tests, not measured at 375px: all dates use .date (nowrap, html.ts:27; views.ts:9,12); html.ts:31 keeps Name at least 4.5em (54px), above the estimated width of the longest seeded word, Sokolov (about 48px)."
+    }
+  ]
+}

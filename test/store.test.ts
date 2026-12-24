@@ -4,7 +4,8 @@ import { LeaveStore } from '../src/db/store.js';
 import { ValidationError } from '../src/leave/rules.js';
 import { migrations } from './helpers.js';
 
-const newStore = () => new LeaveStore(openDatabase(':memory:', migrations).db);
+const today = () => new Date('2027-01-04T12:00:00Z');
+const newStore = () => new LeaveStore(openDatabase(':memory:', migrations).db, today);
 
 describe('LeaveStore', () => {
   it('has six people, one of them a manager', () => {
@@ -17,6 +18,14 @@ describe('LeaveStore', () => {
     const store = newStore();
     expect(store.getPerson(1)).toEqual(store.listPeople().find((person) => person.id === 1));
     expect(store.getPerson(99)).toBeUndefined();
+  });
+
+  it('finds a request, or nothing', () => {
+    const store = newStore();
+    const added = store.addRequest({ personId: 2, startDate: '2027-01-04', endDate: '2027-01-08' });
+    expect(store.getRequest(added.id)).toEqual(added);
+    expect(store.getRequest(added.id + 1)).toBeUndefined();
+    expect(store.getRequest(Number('123456789012345678901'))).toBeUndefined();
   });
 
   it('adds a pending request with its leave days', () => {
@@ -54,6 +63,26 @@ describe('LeaveStore', () => {
     expect(() => newStore().addRequest({ personId: 1, startDate: '2027-01-08', endDate: '2027-01-04' })).toThrow(
       ValidationError,
     );
+  });
+
+  it('keeps and lists a saved request that now has no leave day', () => {
+    const { db } = openDatabase(':memory:', migrations);
+    db.prepare('INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (?, ?, ?)').run(
+      1,
+      '2027-01-01',
+      '2027-01-03',
+    );
+    expect(new LeaveStore(db).listRequests()).toMatchObject([{ startDate: '2027-01-01', days: 0 }]);
+  });
+
+  it('reads its clock for each request', () => {
+    let now = new Date('2027-01-04T23:59:59Z');
+    const store = new LeaveStore(openDatabase(':memory:', migrations).db, () => now);
+    const request = { personId: 1, startDate: '2029-01-04', endDate: '2029-01-04' };
+    expect(() => store.addRequest(request)).toThrow('730 days after today');
+    expect(store.listRequests()).toEqual([]);
+    now = new Date('2027-01-05T00:00:00Z');
+    expect(store.addRequest(request)).toMatchObject(request);
   });
 
   const taken = 'This person already has a request from 2027-01-11 to 2027-01-15 that shares a day with this one';

@@ -1,0 +1,67 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:40:08.696Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. 375px fit is plausible but tight: added 0.8rem-or-less font size, a distinct creation date in the date test, and a note that the layout is not checked automatically.",
+    "at": "2026-12-24T00:40:30.931Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:49:19.880Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the plan meets all four acceptance criteria and both tests fail first. The CSS minimum width and 351px width estimate are sound by code reading; layout not measured in a browser. No changes made.",
+    "at": "2026-12-24T00:49:45.869Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:56:08.340Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: 106 of 106 tests and the build pass, code matches the spec, no security problem. The 375 px layout (AC3, AC4) is not verified and the person reviewing should look at it. Security review was manual only.",
+    "at": "2026-12-24T00:56:29.786Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:33:43.674Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: 106 of 106 tests and the build pass on the merged branch, code matches the spec, no security problem. The 375 px layout (AC3, AC4) is not measured and the person reviewing should look at it. Security review was manual only.",
+    "at": "2026-12-24T01:34:08.670Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:34:11.076Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete and states its gaps. Display-only change with no data or dependency change, reverted by reverting the pull request; the deploy is a local sandbox and nothing is irreversible. The health check says nothing about the 375 px layout.",
+    "at": "2026-12-24T01:34:11.669Z"
+  }
+]
