@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "ed3cfb4dcf9691c31a9074efa9ea74e074df8efadd8086fd9f49377d7eb75329",
-  "at": "2026-12-24T01:10:18.210Z",
+  "round": 2,
+  "codeSig": "9ced41a5e427ae77dddb1bdfbb990a64c54b120fca616caa6fce7b2862cb4c6c",
+  "at": "2026-12-24T01:35:34.559Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -22,12 +22,25 @@
     "passed": 6,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "ed3cfb4dcf9691c31a9074efa9ea74e074df8efadd8086fd9f49377d7eb75329",
       "at": "2026-12-24T01:10:18.210Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "9ced41a5e427ae77dddb1bdfbb990a64c54b120fca616caa6fce7b2862cb4c6c",
+      "at": "2026-12-24T01:35:34.559Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -47,7 +60,7 @@
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "002_allowance.sql only adds a column with DEFAULT 25 to people. test/migrate.test.ts:140 upgrades a 001-only database holding a request and asserts requests unchanged and six values of 25; trusted run passed."
+      "evidence": "002_allowance.sql:3 only adds a column with DEFAULT 25. test/migrate.test.ts:140 upgrades a 001-only database with a request, asserts requests unchanged and six values of 25; trusted run passed."
     },
     {
       "criterion": 3,
@@ -57,12 +70,12 @@
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "002_allowance.sql:4 CHECK allowance_days >= 0; test/store.test.ts:93 refuses -1 on insert and update; trusted run passed. No app route writes allowances (PATCH /api/people is 404)."
+      "evidence": "CHECK allowance_days >= 0 (002_allowance.sql:4); test/store.test.ts:93 refuses -1 on insert and update; trusted run passed. No app route writes allowances (PATCH /api/people is 404)."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "CHECK allows 0 (>= 0); test/store.test.ts:86 'may be 0, on insert and on update' passed in the trusted run. No app route writes allowances, so checked by test and SQL."
+      "evidence": "CHECK allows 0 (002_allowance.sql:4); test/store.test.ts:86 'may be 0, on insert and on update' passed in the trusted run. No app route writes allowances."
     },
     {
       "criterion": 6,

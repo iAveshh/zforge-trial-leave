@@ -1,12 +1,12 @@
 # End to end checks (issue-25)
 
-The app ran at http://127.0.0.1:3000 on a new database (app.log: 001_first.sql and 002_allowance.sql applied).
+Requests sent: `GET /api/people` (200), `PATCH /api/people` (404), screenshot of `/` (`review-e2e-1.png`). App log: `app.log`.
 
-1. AC1: pass. `GET /api/people` answered 200 with `allowanceDays` 25 for all six people.
-2. AC2: pass. An upgrade of an existing database cannot be done through the app; checked by the test in `test/migrate.test.ts` (passed in the trusted run). On the running app, `POST /api/requests` answered 201, `GET /api/requests` returned that request, and `GET /api/people` still showed 25.
-3. AC3: pass. `GET /api/people` answered 200; `allowanceDays` is a number, 25, for each person.
-4. AC4: pass. No route writes an allowance (`PATCH /api/people` answered 404); checked by the SQL constraint and `test/store.test.ts`.
-5. AC5: pass. Same as AC4: checked by the constraint and test, not through the app.
-6. AC6: pass. Same as AC4: checked by the constraint and test, not through the app.
+- AC1: pass. New database, migrations 001 and 002 applied (app.log); all six people have 25.
+- AC2: pass. Checked by the migration test in the trusted run; the running app starts from a new database.
+- AC3: pass. `GET /api/people` answered 200 with numeric `allowanceDays` 25 for each person.
+- AC4: pass. Checked by the store test in the trusted run; no route writes allowances (`PATCH /api/people` is 404).
+- AC5: pass. Checked by the store test in the trusted run.
+- AC6: pass. Checked by the store test in the trusted run.
 
-Also: the home page renders (`review-e2e-1.png`) and shows no allowance, as the spec's non-goals require.
+The home page shows no allowance (`review-e2e-1.png`), as the spec's non-goals require.
