@@ -7,8 +7,8 @@ The requester reports that the start page (`GET /`) is slow with 5,000 leave req
 Reading the code shows that the first two already hold:
 
 - `LeaveStore.listRequests` (`src/db/store.ts`) reads all requests and their names with one joined query.
-- Each row is turned into a request once (`toRequest`, which calls `countLeaveDays` once) and rendered into one table row once (`requestListPage` in `src/web/views.ts`).
-- `GET /` runs three statements whatever the number of requests: the list once and the list of people twice (`src/web/app.ts`).
+- Each row is turned into a request once (`toRequest`, which calls `countLeaveDays` once). The requests on the shown page, at most 50, are each rendered into one table row (`requestListPage` in `src/web/views.ts`).
+- `GET /` runs two statements whatever the number of requests: the list once and the list of people once (`src/web/app.ts`).
 
 No test protects this. **Meeting the stated goal therefore adds a test and is not expected to make the page any faster.** Nothing was timed for this spec, so the cause of the slowness is not known.
 
@@ -23,7 +23,7 @@ No test protects this. **Meeting the stated goal therefore adds a test and is no
 - Changing `countLeaveDays`; the requester asked to leave it as it is.
 - Making the start page measurably faster, or promising a response time.
 - Paging, filtering or limiting the list.
-- Reading the list of people once instead of twice, and any change to other pages or the API.
+- Any change to other pages or the API.
 - Database indexes or other migrations, caching, hosting changes and new dependencies.
 
 ## Design
@@ -39,9 +39,8 @@ No schema, API, page markup or configuration changes, so the README and `docs/ap
 
 ## Alternatives
 
-- **Page the list.** Likely to help most with 5,000 requests, because every row is read, computed and sent on each visit. It changes what users see and was not asked for.
+- **Read only the shown page from the database.** The list has pages (ticket 33), but every stored request is still read and has its days counted on each visit. Changing that was not asked for.
 - **Speed up the day count.** It walks each day of each request, so it may be a large share of the time when requests are long. The requester excluded it.
-- **Also read the people once.** Takes `GET /` from three statements to two. The saving is fixed and very small, and it is outside the stated goal.
 - **Add a timing test.** Timings differ between machines and would make the test unreliable.
 
 ## Acceptance criteria
@@ -63,7 +62,7 @@ No schema, API, page markup or configuration changes, so the README and `docs/ap
 ## Assumptions
 
 - "One query" means one statement for the request list. Reading the people is separate and may stay as it is.
-- "Formats each request once" means one day count and one table row per request.
+- "Formats each request once" means one day count per stored request and one table row per shown request.
 - A change that only adds tests is acceptable, since the behaviour asked for already exists.
 - The tier stays medium.
 
