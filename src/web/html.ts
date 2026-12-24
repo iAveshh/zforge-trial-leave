@@ -19,6 +19,7 @@ const STYLES = `
   h1 { font-size: 1.4rem; overflow-wrap: anywhere; }
   h2 { font-size: 1.15rem; }
   a { color: #0b5cad; }
+  .skip:not(:focus) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
   nav { display: flex; flex-wrap: wrap; gap: 1rem; }
   form.picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
   form.decide { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.25rem; }
@@ -85,6 +86,7 @@ export function page(title: string, body: string, people: Person[], currentPerso
 <style>${STYLES}</style>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <header>
 <nav><a href="/">Requests</a> <a href="/requests/new">New request</a> <a href="/calendar">Calendar</a></nav>
 <form class="picker" method="post" action="/act-as">
@@ -93,7 +95,7 @@ export function page(title: string, body: string, people: Person[], currentPerso
 <button type="submit">Switch</button>
 </form>
 </header>
-<main>
+<main id="content" tabindex="-1">
 <h1>${escapeHtml(title)}</h1>
 ${body}
 </main>
