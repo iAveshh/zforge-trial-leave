@@ -31,5 +31,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: all six acceptance criteria covered, each task leaves the tree green, no wrong snippet found (static review). No change to the plan; the reviewer's note on npm ci needs none, npm ci is an allowed command.",
     "at": "2026-12-24T03:32:10.071Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:45:03.475Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: spec met, tests cover the behaviour, the refactor in 69594b7 is disclosed in review.md, one minor test duplication open. The security review was manual because the security-review skill was denied; the schema number on the open /health route is an accepted risk.",
+    "at": "2026-12-24T03:45:04.421Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:45:11.512Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: nothing risky or irreversible. No migration; the sandbox deploy uses a temporary database and reverting rolls back fully. It checks only the status, not the schema value, which tests cover. The recorded test output predates 69594b7, so the workflow rerun of the tests must pass before deploy.",
+    "at": "2026-12-24T03:45:12.321Z"
   }
 ]
