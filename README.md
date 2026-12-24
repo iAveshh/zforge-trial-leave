@@ -56,7 +56,6 @@ Set them as environment variables.
 | `POST /api/requests/<id>/decision` | the same as JSON: `{"decision": "approved", "actorId": 6}`, sent as `application/json` |
 | `POST /api/requests/<id>/cancel` | the same as JSON: `{"actorId": 1}`, sent as `application/json` |
 | `GET /health` | `{"ok": true, "version": "0.1.0", "schema": 7}`, with the version from `package.json` and the number of the newest migration that ran on the database |
-| `GET /health` | `{"ok": true, "version": "0.1.0", "schema": 4}`, with the version from `package.json` and the number of the newest migration that ran on the database |
 | `GET /leave.ics` | every pending and approved request as an iCalendar file |
 | `GET /favicon.svg` | the icon of the browser tab, as SVG |
 | `GET /favicon.ico` | redirects (303) to `/favicon.svg` |
