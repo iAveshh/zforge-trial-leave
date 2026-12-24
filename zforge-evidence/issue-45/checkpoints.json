@@ -65,16 +65,29 @@
     "at": "2026-12-24T05:28:34.135Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T05:48:08.703Z",
+    "advisorError": "no advisor tool on this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: matches the spec including decisions d-1 and d-2; 913 tests and the build pass; no blocking review or security finding. Limits disclosed: no calendar program tried, empty feed has no component, security review was manual.",
+    "at": "2026-12-24T05:48:42.742Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T05:28:36.358Z",
+    "at": "2026-12-24T05:48:45.344Z",
     "advisorError": "no advisor tool on this harness"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE for the sandbox deploy: it runs on 127.0.0.1 with a temporary database that is deleted, and the change has no schema, migration or dependency change. The deploy only checks /health, not the feed. Not ready to merge: the owner's d-2 answer on half-day titles is not applied, and applying it needs verification and this check again.",
-    "at": "2026-12-24T05:28:37.374Z"
+    "summary": "APPROVE: one read-only route, no migration or new dependency, revert removes it. Once deployed, anyone who can reach the server can fetch names and leave dates, and copies taken by calendar programs cannot be recalled (accepted by the spec). The recorded test output predates the half-day fix until the workflow records it again.",
+    "at": "2026-12-24T05:48:45.961Z"
   }
 ]

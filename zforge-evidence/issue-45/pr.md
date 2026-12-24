@@ -10,7 +10,7 @@ A new route, GET /leave.ics, returns the pending and approved leave requests of 
 
 ## How verified
 
-npm test (913 tests passed) and npm run build passed on the head of the branch, with main merged in.
+npm test (913 tests passed) and npm run build passed on the head of the branch.
 
 - AC1: test/app.test.ts "serves the requests of everyone as a calendar"; test/feed.test.ts "writes one all-day event inside the calendar, every line ending with CRLF" - passed
 - AC2: test/app.test.ts "serves the requests of everyone as a calendar" and "keeps pending and approved requests and leaves out declined and cancelled ones"; test/feed.test.ts "keeps one event per request, in the order of the list" - passed
