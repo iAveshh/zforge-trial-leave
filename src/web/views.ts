@@ -35,7 +35,7 @@ function pageLink(to: number, text: string, { sort, filtered }: ListView): strin
 const pagingNav = (links: string[]) =>
   links.length === 0 ? '' : `\n<nav aria-label="Pages">${links.join(' ')}</nav>`;
 
-function filterForm(people: Person[], sort: SortKey = 'start', filteredId?: number): string {
+function filterForm(people: Person[], sort: SortKey, filteredId?: number): string {
   const options = people
     .map((person) => {
       const selected = person.id === filteredId ? ' selected' : '';
