@@ -11,6 +11,8 @@ import {
   filterErrorPage,
   newRequestPage,
   PAGE_SIZE,
+  personNotFoundPage,
+  personPage,
   requestListPage,
 } from './views.js';
 
@@ -265,9 +267,17 @@ async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, 
     case 'GET /health':
       return sendJson(res, 200, { ok: true, version: VERSION });
 
-    default:
+    default: {
+      const segment = req.method === 'GET' ? /^\/people\/([^/]+)$/.exec(path)?.[1] : undefined;
       if (path.startsWith('/api/')) return sendJson(res, 404, { error: 'Not found' });
-      return sendText(res, 404, 'Not found');
+      if (segment === undefined) return sendText(res, 404, 'Not found');
+      const person = store.getPerson(toId(segment));
+      const people = store.listPeople();
+      const actingAs = currentPersonId(req, people);
+      if (!person) return sendHtml(res, 404, personNotFoundPage(people, actingAs));
+      const requests = store.listRequests({ personId: person.id });
+      return sendHtml(res, 200, personPage(person, requests, people, actingAs));
+    }
   }
 }
 
