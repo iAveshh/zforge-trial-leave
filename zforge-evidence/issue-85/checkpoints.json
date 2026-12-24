@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE. Added to the spec: no line under each value, and the existing 'no table' test assertions must be updated too. For the plan: switch off the first-child spacer in .requests; check hidden heading positions against labels; glance at about 481px in the manual check.",
     "at": "2026-12-24T02:11:34.541Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:31:33.060Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: tests fail first then pass, build unaffected, CSS specificity and scoping hold, 360 px layout sound by reading; manual check at 360 and 900 px still needed. No change to the plan.",
+    "at": "2026-12-24T03:32:05.489Z"
   }
 ]
