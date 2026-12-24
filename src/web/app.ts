@@ -39,6 +39,9 @@ function redirect(res: ServerResponse, location: string, headers: Record<string,
 /** A positive whole number written in digits, or NaN. */
 const toId = (text: string) => (/^[1-9]\d*$/.test(text) ? Number(text) : NaN);
 
+/** Today's ISO date in UTC. */
+const todayUtc = () => new Date().toISOString().slice(0, 10);
+
 /** The person named by the act_as cookie, or else the first one. This is a demo sign-in, not security. */
 function currentPersonId(req: IncomingMessage, store: LeaveStore): number {
   const cookie = /(?:^|;\s*)act_as=(\d+)(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
@@ -54,7 +57,7 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
       return sendHtml(res, 200, requestListPage(store.listRequests(), store.listPeople(), currentPersonId(req, store)));
 
     case 'GET /requests/new':
-      return sendHtml(res, 200, newRequestPage(store.listPeople(), currentPersonId(req, store)));
+      return sendHtml(res, 200, newRequestPage(store.listPeople(), currentPersonId(req, store), todayUtc()));
 
     case 'POST /requests': {
       const form = await readForm(req);
@@ -66,7 +69,7 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
       } catch (error) {
         if (!(error instanceof ValidationError)) throw error;
         const filled = { startDate, endDate, error: error.message };
-        return sendHtml(res, 400, newRequestPage(store.listPeople(), personId, filled));
+        return sendHtml(res, 400, newRequestPage(store.listPeople(), personId, todayUtc(), filled));
       }
       return redirect(res, '/');
     }

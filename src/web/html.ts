@@ -25,6 +25,7 @@ const STYLES = `
   th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.3rem; border-bottom: 1px solid #d9e0e6; }
   td:first-child { overflow-wrap: anywhere; }
   .date { white-space: nowrap; }
+  .holidays li { overflow-wrap: anywhere; }
 `;
 
 /** A whole page. The title and the people are escaped here; the body must already be safe HTML. */
