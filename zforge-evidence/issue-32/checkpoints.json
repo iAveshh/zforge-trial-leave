@@ -24,5 +24,31 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer: CONCERNS. The same-name test inserted a duplicate name, which the UNIQUE constraint on people.name rejects. Fixed: HTTP tests use different people and the same-name case is tested by rendering the list page from hand-built requests. No other concerns.",
     "at": "2026-12-24T00:58:12.994Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:06:54.161Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Complete and safe for human review: 111 of 111 tests and the build pass, AC1 to AC6 met. Limits: page not viewed in a browser, security review was manual, one minor open finding on repeated people reads. Reviewer read the changed files but could not run git diff.",
+    "at": "2026-12-24T01:07:21.413Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:07:28.636Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Nothing risky or irreversible: no migration, schema, dependency or API change, rollback is a revert, and the sandbox deploy only runs a temporary local app and health check.",
+    "at": "2026-12-24T01:07:29.285Z"
   }
 ]
