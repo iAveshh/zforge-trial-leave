@@ -21,12 +21,26 @@ async function readBody(req: IncomingMessage): Promise<string> {
 
 const readForm = async (req: IncomingMessage) => new URLSearchParams(await readBody(req));
 
-function send(res: ServerResponse, status: number, type: string, body: string): void {
-  res.writeHead(status, { 'content-type': `${type}; charset=utf-8` });
+/** Sent with every HTML page, and only with those. */
+const HTML_HEADERS = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'same-origin',
+};
+
+function send(
+  res: ServerResponse,
+  status: number,
+  type: string,
+  body: string,
+  headers: Record<string, string> = {},
+): void {
+  res.writeHead(status, { 'content-type': `${type}; charset=utf-8`, ...headers });
   res.end(body);
 }
 
-const sendHtml = (res: ServerResponse, status: number, html: string) => send(res, status, 'text/html', html);
+const sendHtml = (res: ServerResponse, status: number, html: string) =>
+  send(res, status, 'text/html', html, HTML_HEADERS);
 const sendText = (res: ServerResponse, status: number, text: string) => send(res, status, 'text/plain', text);
 const sendJson = (res: ServerResponse, status: number, value: unknown) =>
   send(res, status, 'application/json', JSON.stringify(value));

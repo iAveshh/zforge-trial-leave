@@ -115,6 +115,38 @@ describe('pages', () => {
   });
 });
 
+const htmlResponses: [string, () => Promise<Response>, number][] = [
+  ['GET /', () => request('/'), 200],
+  ['GET /requests/new', () => request('/requests/new'), 200],
+  ['a rejected POST /requests', () => postForm('/requests', { startDate: '2027-01-08', endDate: '2027-01-04' }), 400],
+];
+
+describe('security headers', () => {
+  it.each(htmlResponses)('are sent with %s', async (_name, get, status) => {
+    const response = await get();
+    expect(response.status).toBe(status);
+    expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(response.headers.get('x-frame-options')).toBe('DENY');
+    expect(response.headers.get('referrer-policy')).toBe('same-origin');
+  });
+
+  it.each(['/api/people', '/health', '/nothing'])('are not added to %s', async (path) => {
+    const response = await request(path);
+    for (const name of ['content-security-policy', 'x-content-type-options', 'x-frame-options', 'referrer-policy']) {
+      expect(response.headers.get(name)).toBeNull();
+    }
+  });
+
+  it('are not added to a redirect', async () => {
+    const response = await postForm('/act-as', { personId: '2' });
+    expect(response.status).toBe(303);
+    for (const name of ['content-security-policy', 'x-content-type-options', 'x-frame-options', 'referrer-policy']) {
+      expect(response.headers.get(name)).toBeNull();
+    }
+  });
+});
+
 describe('API', () => {
   it('lists people', async () => {
     const response = await request('/api/people');
