@@ -104,6 +104,7 @@ describe('server', { timeout: 60_000 }, () => {
       body: JSON.stringify({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-08' }),
     });
     expect(added.status).toBe(201);
+    await vi.waitFor(() => expect(first.output()).toMatch(/Z POST \/api\/requests 201 \d+ms\n/));
     const code = await first.stop(signal);
     // Windows ends a process at once on kill, so there is no clean exit to see there.
     if (process.platform !== 'win32') expect(code).toBe(0);

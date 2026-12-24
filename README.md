@@ -55,6 +55,16 @@ An unmatched request under `/api/` (an unknown path or an unsupported method) ge
 
 The JSON routes, with their fields, examples and errors, are described in [docs/api.md](docs/api.md).
 
+## Request log
+
+The server writes one line to standard output for each request: the time it arrived (UTC), method, path, status and duration.
+
+    2027-01-04T09:00:00.000Z GET /api/requests 200 3ms
+
+The status is `-` if the connection closed before a response was started. `GET /health` is not logged.
+
+The query, headers, cookies and body are not logged. The path is logged as sent, so text typed into a URL appears in the log.
+
 ## Folders
 
 | Folder | Holds |
