@@ -43,7 +43,7 @@ Set them as environment variables.
 | `GET /` | list of requests |
 | `GET /requests/new`, `POST /requests` | form for a new request |
 | `POST /act-as` | choose who you act as (form field `personId`) |
-| `GET /api/people` | the people |
+| `GET /api/people` | the people, each with `allowanceDays`, the days of leave per year |
 | `GET /api/requests?personId=` | requests, all or one person's |
 | `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08"}` |
 | `GET /health` | `{"ok": true}` |
