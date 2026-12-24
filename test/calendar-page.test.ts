@@ -30,16 +30,40 @@ async function get(path: string) {
   return { status: response.status, type: response.headers.get('content-type'), html: await response.text() };
 }
 
-/** The day items of a calendar page: label, names and whether it is marked as a weekend. */
+/** The day items of a calendar page: label, names, the marks of a weekend and of today, and the word Today. */
 const daysIn = (html: string) =>
   html
     .split('<li class="day')
     .slice(1)
-    .map((item) => ({
-      weekend: item.slice(0, item.indexOf('"')).includes('weekend'),
-      label: /<span class="day-label">([^<]*)<\/span>/.exec(item)?.[1],
-      names: [...item.matchAll(/<li>(.*?)<\/li>/g)].map((match) => match[1]),
-    }));
+    .map((item) => {
+      const classes = item.slice(0, item.indexOf('"')).split(' ');
+      return {
+        weekend: classes.includes('weekend'),
+        today: classes.includes('today'),
+        word: item.includes('<span class="today-mark">Today</span>'),
+        label: /<span class="day-label">([^<]*)<\/span>/.exec(item)?.[1],
+        names: [...item.matchAll(/<li>(.*?)<\/li>/g)].map((match) => match[1]),
+      };
+    });
+
+/** The labels of the days carrying the class and of the days carrying the word. */
+const marked = (html: string) => ({
+  today: daysIn(html).filter((day) => day.today).map((day) => day.label),
+  word: daysIn(html).filter((day) => day.word).map((day) => day.label),
+});
+
+/** A page from a second server with its own clock. */
+async function getWithClock(now: () => Date, path: string) {
+  const other = createApp(store, () => {}, now);
+  await new Promise<void>((resolve) => other.listen(0, '127.0.0.1', resolve));
+  try {
+    const response = await fetch(`http://127.0.0.1:${(other.address() as AddressInfo).port}${path}`);
+    return await response.text();
+  } finally {
+    other.closeAllConnections();
+    await new Promise((resolve) => other.close(resolve));
+  }
+}
 
 describe('calendar page', () => {
   it('shows the current month in UTC', async () => {
@@ -145,5 +169,55 @@ describe('calendar page', () => {
     expect(good.status).toBe(200);
     expect(good.html).toContain('<h1>January 2027</h1>');
     expect((await get('/calendar?month=bad&month=2027-01')).status).toBe(400);
+  });
+
+  it.each(['/calendar', '/calendar?month=2027-03'])('marks only today on %s', async (path) => {
+    const { html } = await get(path);
+    expect(marked(html)).toEqual({ today: ['Wed 31'], word: ['Wed 31'] });
+    expect(html.match(/>Today</g)).toHaveLength(1);
+    expect(html).toContain('<span class="day-label">Wed 31</span><span class="today-mark">Today</span>');
+  });
+
+  it.each(['2027-02', '2027-04', '2026-03', '2028-03'])('marks nothing in %s', async (month) => {
+    const { html } = await get(`/calendar?month=${month}`);
+    expect(marked(html)).toEqual({ today: [], word: [] });
+    expect(html).not.toContain('>Today<');
+  });
+
+  it('takes today in UTC, whatever the time zone of the server', async () => {
+    const zone = process.env.TZ;
+    process.env.TZ = 'Pacific/Kiritimati';
+    try {
+      // Fourteen hours ahead: the local date is already 1 April.
+      expect(new Date('2027-03-31T23:30:00Z').getDate()).toBe(1);
+      const { html } = await get('/calendar');
+      expect(html).toContain('<h1>March 2027</h1>');
+      expect(marked(html)).toEqual({ today: ['Wed 31'], word: ['Wed 31'] });
+    } finally {
+      if (zone === undefined) delete process.env.TZ;
+      else process.env.TZ = zone;
+    }
+  });
+
+  it('marks a weekend day that is today and keeps it a weekend', async () => {
+    const html = await getWithClock(() => new Date('2027-04-03T12:00:00Z'), '/calendar');
+    expect(marked(html)).toEqual({ today: ['Sat 3'], word: ['Sat 3'] });
+    expect(daysIn(html)[2]).toMatchObject({ weekend: true, today: true });
+  });
+
+  it('reads the clock once, so the month and the mark agree at midnight', async () => {
+    const times = ['2027-03-31T23:59:59.999Z', '2027-04-01T00:00:00.000Z'];
+    const html = await getWithClock(() => new Date(times.shift() ?? '2027-04-01T00:00:00.000Z'), '/calendar');
+    expect(html).toContain('<h1>March 2027</h1>');
+    expect(marked(html)).toEqual({ today: ['Wed 31'], word: ['Wed 31'] });
+  });
+
+  it('gives today a border that the wide grid does not override', async () => {
+    const { html } = await get('/calendar');
+    const styles = /<style>([\s\S]*)<\/style>/.exec(html)![1]!;
+    const [narrow = '', wide = ''] = styles.split('@media (min-width: 40rem)');
+    // Two classes outrank the .day border inside the media query, so one rule serves both widths.
+    expect(narrow).toContain('.day.today { border: 2px solid #0b5cad; }');
+    expect(wide).not.toContain('today');
   });
 });

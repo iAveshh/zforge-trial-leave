@@ -228,14 +228,17 @@ function monthLink(month: Month | undefined, text: string): string {
   return month ? `<a href="/calendar?month=${formatMonth(month)}">${text}</a>` : '';
 }
 
-function dayItem(day: CalendarDay, index: number): string {
+function dayItem(day: CalendarDay, index: number, today: string): string {
   const classes = ['day'];
   if (isWeekend(day.weekday)) classes.push('weekend');
   // The column of the first day in a week that starts on Monday: 1 to 7.
   if (index === 0) classes.push(`starts-${((day.weekday + 6) % 7) + 1}`);
+  const isToday = day.date === today;
+  if (isToday) classes.push('today');
+  const mark = isToday ? '<span class="today-mark">Today</span>' : '';
   const names = day.names.map((name) => `<li>${escapeHtml(name)}</li>`).join('');
   const list = names ? `<ul class="names">${names}</ul>` : '';
-  return `<li class="${classes.join(' ')}"><span class="day-label">${WEEKDAY_NAMES[day.weekday]} ${day.day}</span>${list}</li>`;
+  return `<li class="${classes.join(' ')}"><span class="day-label">${WEEKDAY_NAMES[day.weekday]} ${day.day}</span>${mark}${list}</li>`;
 }
 
 export function calendarPage(
@@ -243,11 +246,12 @@ export function calendarPage(
   days: CalendarDay[],
   people: Person[],
   currentPersonId: number,
+  today: string,
 ): string {
   const title = `${MONTH_NAMES[month.month - 1]} ${formatMonth(month).slice(0, 4)}`;
   const body = `<p class="months">${monthLink(previousMonth(month), 'Previous month')} ${monthLink(nextMonth(month), 'Next month')}</p>
 <ol class="calendar">
-${days.map(dayItem).join('\n')}
+${days.map((day, index) => dayItem(day, index, today)).join('\n')}
 </ol>`;
   return page(title, body, people, currentPersonId);
 }
