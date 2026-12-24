@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "CONCERNS: design correct; test plan missed the 88-day request in test/store.test.ts and did not cover form, API and every display of a stored longer request. Spec now names all of these and says the old plan document keeps 366.",
     "at": "2026-12-24T02:07:14.538Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:31:08.383Z",
+    "advisorError": "no advisor tool available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: redrafted spec (90 days, 91 refused) answers the ticket; code, test and doc claims confirmed; criteria testable. No changes needed.",
+    "at": "2026-12-24T03:31:32.895Z"
   }
 ]
