@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE. Noted: the holiday CSS rule must beat .day in the wide layout; say how a weekend holiday is tested and use one holiday lookup; CSS tests cannot prove the visual result. All added to the spec Design section.",
     "at": "2026-12-24T02:04:09.589Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:13:47.927Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all six criteria covered, red steps and test data match the source. One non-blocking gap: CI also type-checks tests. Changed: the test table is explicitly typed and the plan notes the type check is left to CI.",
+    "at": "2026-12-24T02:14:50.425Z"
   }
 ]
