@@ -43,7 +43,7 @@ Set them as environment variables.
 | `GET /?sort=&personId=&page=` | list of requests, 50 per page, all or one person's, ordered by `start` (the default), `name` or `days`, ascending; any other order gets 400 |
 | `GET /calendar?month=` | who is away, one month as `YYYY-MM`; without `month`, the current month in UTC. Half a day shows as the name with `morning` or `afternoon`; declined and cancelled requests are left out |
 | `GET /report?year=` | days of holiday, sick and other leave and their total for each person in one year, as four digits; without `year`, the current year in UTC. Pending and approved requests are counted, declined and cancelled ones are not; only the days inside the year count; any other `year` gets 400 |
-| `GET /people/<id>` | one person's name, role and requests, newest start date first |
+| `GET /people/<id>` | one person's name, role, three figures for the current year (UTC) and requests, newest start date first. The figures are the allowance, the holiday days asked for and the days left, marked when below zero. For the allowance only holiday counts, not sick or other leave; pending and approved requests count, only with their days in that year |
 | `GET /requests/new`, `POST /requests` | form for a new request |
 | `POST /act-as` | choose who you act as (form field `personId`) |
 | `POST /requests/<id>/decision` | a manager approves or declines (form field `decision`; the actor is the person acted as) |

@@ -69,6 +69,7 @@ const STYLES = `
   .status-approved { color: #14532d; background: #dcfce7; }
   .status-declined { color: #8a1c13; background: #fde2e0; }
   .status-unknown { color: #364152; background: #e4e7eb; }
+  .over { color: #8a1c13; font-weight: 600; }
   @media (max-width: 30rem) {
     table { font-size: 0.75rem; }
     th, td { padding: 0.4rem 0.25rem; }
