@@ -39,16 +39,29 @@
     "at": "2026-12-24T01:03:29.449Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:33:09.107Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all 10 acceptance criteria implemented and tested, npm test (122 passed) and build exit 0 in this verify run, security conclusions match the code. Notes: security review was manual only; a bad personId on GET / now answers 400 or 404; 375 px width not tried; the reviewer had no shell, so it did not confirm the changed-file list from the diff.",
+    "at": "2026-12-24T01:33:37.795Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T01:03:40.026Z",
+    "at": "2026-12-24T01:33:44.078Z",
     "advisorError": "No advisor tool is available in this harness run"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence complete, 122 tests and build passed; the sandbox deploy runs on localhost with a temporary database, so nothing is irreversible; no schema, store or dependency change. Notes: page not checked in a browser, manual security review, health check does not exercise the filter.",
-    "at": "2026-12-24T01:04:02.748Z"
+    "summary": "APPROVE: evidence complete, 122 tests and build passed in this verify run; the sandbox deploy uses a temporary database, so nothing is irreversible; no schema, store or dependency change. Notes: 375 px width not tried, manual security review, the health check has not run yet.",
+    "at": "2026-12-24T01:33:44.914Z"
   }
 ]

@@ -7,7 +7,7 @@ The list page always shows everybody, so a reader cannot look at one person's le
 The list page accepts a personId query parameter, for example /?personId=2, and has a form to choose one person or everybody. An unknown person gets a 404 page, and a value that is not a positive whole number gets a 400 page. Both keep the form. A filtered person with no requests is named on the page. The filter does not change who the reader acts as. The README route table is updated.
 
 ## How verified
-The workflow ran npm test (122 tests passed) and npm run build, both exit 0. Tests are in test/app.test.ts, in "the list filtered by person". Not verified: the page was not looked at in a browser. The security review was manual, with no automated scanner.
+In the verify run npm test (122 tests passed) and npm run build both passed. Tests are in test/app.test.ts, in "the list filtered by person". The earlier AI review ran 10 end-to-end checks, all passed, with screenshots. Not verified: the layout at 375 pixels width. The security review was manual, with no automated scanner.
 
 - AC1: test/app.test.ts "lists the requests of that person only" - passed
 - AC2: test/app.test.ts "lists everybody on %s" - passed
