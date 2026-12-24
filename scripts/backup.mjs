@@ -17,6 +17,8 @@ function backup(source, target) {
   // Read only, so a missing source is an error and is not created.
   const db = new DatabaseSync(source, { readOnly: true });
   try {
+    // Wait for a write of the server to finish. The constructor's timeout option is newer than Node 22.13.
+    db.exec('PRAGMA busy_timeout = 5000');
     claim(target);
     try {
       db.prepare('VACUUM INTO ?').run(target);

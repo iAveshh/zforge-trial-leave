@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { openDatabase } from '../src/db/open.js';
 import { LeaveStore } from '../src/db/store.js';
-import { migrations, tempFolder } from './helpers.js';
+import { holdLock, migrations, tempFolder } from './helpers.js';
 
 const script = fileURLToPath(new URL('../scripts/backup.mjs', import.meta.url));
 
@@ -144,5 +144,14 @@ describe('backup script', { timeout: 60_000 }, () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('not a database');
     expect(existsSync(target)).toBe(false);
+  });
+
+  it('waits while another process holds an exclusive lock', async () => {
+    const { file } = serverDatabase();
+    const target = join(tempFolder(), 'copy.db');
+    await holdLock(file, 'BEGIN EXCLUSIVE', 1500);
+    const result = backup([target], file);
+    expect(result.status, result.stderr).toBe(0);
+    expect(contents(target).rows.leave_requests).toHaveLength(1);
   });
 });
