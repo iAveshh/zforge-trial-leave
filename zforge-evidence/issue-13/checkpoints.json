@@ -39,9 +39,22 @@
     "at": "2026-12-24T00:58:35.528Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:34:35.221Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all four acceptance criteria met and tested, 111 of 111 tests and the build passed after merging main, the stale health section in docs/api.md is fixed, no open review or security finding. Limits: security review done by hand without a scanner; the reviewer read the files and did not rerun tests.",
+    "at": "2026-12-24T01:34:57.482Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence is complete; the sandbox deploy starts on localhost with a temporary database and only checks health, so nothing is irreversible. The deploy check looks at status only; the version value is covered by the copied-app tests.",
-    "at": "2026-12-24T00:58:37.628Z"
+    "summary": "APPROVE: evidence is complete; the sandbox deploy starts on localhost with a temporary database, only checks health and copies package.json, so the new run-time need is met and nothing is irreversible. The deploy check looks at status only; the version value is covered by the copied-app tests.",
+    "at": "2026-12-24T01:35:04.785Z"
   }
 ]
