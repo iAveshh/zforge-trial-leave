@@ -1,0 +1,46 @@
+{
+  "round": 1,
+  "codeSig": "b676762a1633a1602474547f761f50bd6ad99f9aae6e129eb5b58456c6f56786",
+  "at": "2026-12-24T01:07:26.370Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 3,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "b676762a1633a1602474547f761f50bd6ad99f9aae6e129eb5b58456c6f56786",
+      "at": "2026-12-24T01:07:26.370Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Required: sentence and no table when empty. GET / on the empty app: 200, main holds 'No leave requests yet.' and no table (src/web/views.ts:17; review-e2e-1.png)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Required: link to /requests/new in main. GET / on the empty app: main holds &lt;a href=\"/requests/new\">Add a new request&lt;/a> (src/web/views.ts:17; test/app.test.ts:58)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Required: table, no sentence or link. After POST /api/requests (201), GET / is 200 with the table in main and neither sentence nor link there (review-e2e-2.png; test/app.test.ts:62-67)."
+    }
+  ]
+}
