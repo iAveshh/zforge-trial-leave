@@ -1,0 +1,47 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:08:01.710Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Applied the non-blocking points: README migration example moves to 003, added acceptance criteria for the error order and the 375 pixel list page.",
+    "at": "2026-12-24T01:08:33.371Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:32:32.465Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all 12 criteria map to tasks, tests fail first and the tree stays green, consistent with spec and code. Two minor notes: corrected the expected result of the task 3 failing run; the array case in task 1 it.each is kept, since the list mixes arrays and non-arrays.",
+    "at": "2026-12-24T01:33:09.227Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:46:07.414Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change matches the spec, evidence is in order, open review notes are optional. Limits: criterion 12 judged from CSS and markup only; security review was manual; sick leave is visible to anyone who reaches the server. The reviewer read the files but could not run git or tests.",
+    "at": "2026-12-24T01:46:33.048Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete; the deploy is a sandbox with a temporary database, so nothing irreversible. For a real database, keep 002_add_leave_type.sql when rolling back the code.",
+    "at": "2026-12-24T01:46:41.102Z"
+  }
+]

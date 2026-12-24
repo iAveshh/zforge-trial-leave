@@ -1,0 +1,71 @@
+{
+  "round": 1,
+  "codeSig": "d4be7d9f01e256ea1adb1c23a663ee34bfc6b11244fc78c60478900e08002865",
+  "at": "2026-12-24T03:43:21.422Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 8,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "d4be7d9f01e256ea1adb1c23a663ee34bfc6b11244fc78c60478900e08002865",
+      "at": "2026-12-24T03:43:21.422Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /calendar?month=2027-01 (200): Mon 4 lists 'Ben Okafor, morning' once for a single morning request; calendar.ts:73; test 'says which half for a morning request' (calendar.test.ts:117), file passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Same response: 'Asha Verma, afternoon' once for a single afternoon request; calendar.ts:73; test 'says which half for a afternoon request', file passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Cannot be booked in the app (POST of Ben's other half: 400). calendar.ts:72-73 gives the bare name when two parts exist, order-free; test calendar.test.ts:122 checks both orders, file passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Live: whole-day request shows 'Carla Mendes' alone on Mon 4 and Tue 5. With a half day too, parts holds null and a half, so bare name (calendar.ts:73); test calendar.test.ts:128 checks both orders, passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "parts is a Set (calendar.ts:62,66), so two requests for one half give size 1 and one entry with that half; test calendar.test.ts:119 (approved plus pending), file passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Live order: Asha, Ben, Carla, Dmitri; sort is on name before the suffix (calendar.ts:70; test calendar.test.ts:139). HTML name with half is escaped: test calendar-page.test.ts:110, file passed (18 tests)."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Changed files include no list page code (views.ts, app.ts, store.ts untouched); live GET / (200) shows dates, halves and declined rows as before; existing app tests passed (542 of 542)."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Live: Elin's only request on Wed 6 declined, day is empty (screenshot 2); Dmitri's declined whole day leaves 'Dmitri Sokolov, morning'; pending and approved requests shown; calendar.ts:64."
+    }
+  ]
+}

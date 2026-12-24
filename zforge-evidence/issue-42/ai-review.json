@@ -1,0 +1,61 @@
+{
+  "round": 1,
+  "codeSig": "f99139d84a1811ad752c30b58389b0d5a8e573aed65422b67d7a796455e66a20",
+  "at": "2026-12-24T03:35:22.422Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "f99139d84a1811ad752c30b58389b0d5a8e573aed65422b67d7a796455e66a20",
+      "at": "2026-12-24T03:35:22.422Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /calendar and ?month=2026-12 (200, clock 2026-12-24) show 'Today' on Thu 24; screenshot review-e2e-1.png; test 'marks only today on %s' covers both paths and passed with its file."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Grid seen in review-e2e-1.png: blue border on Thu 24. Narrow: html.ts:40 '.day.today { border: 2px solid #​0b5cad; }' outranks .day at line 35, judged from CSS and the border test, not rendered at 375px."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "GET /calendar and ?month=2026-12: only Thu 24 has class 'today' and the word 'Today'; views.ts:228 compares the full date; the screenshot shows one bordered day."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "GET ?month=2025-12 and ?month=2027-12 (200): no 'today' class and no 'Today' word on any day; test 'marks nothing in %s' also covers 2027-02, 2027-04, 2026-03, 2028-03."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "app.ts:73 uses toISOString() (UTC) and app.ts:182,190 pass that date; test 'takes today in UTC, whatever the time zone of the server' (TZ Pacific/Kiritimati, 23:30Z) is in the file that passed; live clock cannot be set."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "views.ts:225,229 add 'weekend' and 'today' independently; html.ts:40 sets only the border, so the weekend background stays; test 'marks a weekend day that is today and keeps it a weekend' passed with its file."
+    }
+  ]
+}
