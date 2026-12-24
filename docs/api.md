@@ -81,17 +81,18 @@ Status `200`:
 
 ## GET /api/requests
 
-All requests, or one person's, ordered by `startDate`, then `id`.
+All requests, or those of one person, one team or both filters together, ordered by `startDate`, then `id`.
 
 **Request fields:**
 
 | Field | Where | Required | Meaning |
 |---|---|---|---|
 | `personId` | query | no | only this person's requests; digits, starting with 1 to 9 |
+| `team` | query | no | only the requests of the people now in this team; the name must match exactly, including case and spaces; an empty value matches nobody; if given more than once, the first counts |
 
 **Response fields** (200): an array of [request objects](#the-request-object): `id`, `personId`, `personName`, `startDate`, `endDate`, `dayPart`, `note`, `status`, `createdAt`, `days`.
 
-An id that no person has is not an error: the answer is 200 with `[]`.
+An id that no person has, a team that no person is in, and a `personId` outside the named `team` are not errors: the answer is 200 with `[]`. `team` only narrows the answer; it is not access control.
 
 **Errors:**
 
@@ -123,6 +124,12 @@ Status `200` (after the request in the `POST` example below was added to a new d
     "days": 5
   }
 ]
+```
+
+The requests of one team:
+
+```
+curl "http://127.0.0.1:3000/api/requests?team=Maple"
 ```
 
 ## GET /api/requests/&lt;id&gt;

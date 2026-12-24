@@ -47,7 +47,7 @@ Set them as environment variables.
 | `POST /act-as` | choose who you act as (form field `personId`) |
 | `POST /requests/<id>/decision` | a manager approves or declines (form field `decision`; the actor is the person acted as) |
 | `GET /api/people` | the people, each with their team |
-| `GET /api/requests?personId=` | requests, all or one person's |
+| `GET /api/requests?personId=&team=` | requests: all, or narrowed by person, by team or by both |
 | `GET /api/requests/<id>` | one request; 404 if there is none, 400 if the id is not a positive whole number |
 | `GET /export.csv?from=&to=` | download requests as `leave.csv`; see below |
 | `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08", "note": "Moving house"}`; `note` is optional, one line of at most 200 characters, and so is `dayPart` |
