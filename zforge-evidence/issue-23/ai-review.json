@@ -1,0 +1,56 @@
+{
+  "round": 1,
+  "codeSig": "4e83f295097d31865039971e1e2f35a1b8ebd651d3f7de47897399f55c36c33e",
+  "at": "2026-12-24T03:34:15.789Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 4,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "4e83f295097d31865039971e1e2f35a1b8ebd651d3f7de47897399f55c36c33e",
+      "at": "2026-12-24T03:34:15.789Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET / (act_as=6) 200 after creating, approving and declining requests: pending, approved and declined each in span class status status-&lt;value> (src/web/views.ts:56-58); screenshot review-e2e-1.png."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Served CSS has four different text colours (#​7a4d00, #​14532d, #​8a1c13, #​364152) and backgrounds (#fdf0c8, #dcfce7, #fde2e0, #e4e7eb), src/web/html.ts:57-60; 'status labels' tests in the passing run (544 passed)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "test/app.test.ts 'keeps every label at a contrast of at least 4.5 to 1' computes WCAG ratios from the served styles for all four labels; test-result.json exit 0, 544 passed. Colours match the served page."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "views.ts:54-58 maps any other value to status-unknown and escapes the word; test 'shows the unknown status %j, escaped' (cancelled, constructor, Pending, script text) passed. The app cannot create such a status, so not sent live."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "GET / with Cookie act_as=6: Ben Okafor's pending cell holds the label, then form.decide with Approve and Decline, inside the same td; answered rows have no buttons (views.ts:104)."
+    }
+  ]
+}

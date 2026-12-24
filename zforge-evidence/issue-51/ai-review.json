@@ -1,0 +1,61 @@
+{
+  "round": 1,
+  "codeSig": "8cfbfb778e51ceb3171d2ac4978bcff95d14e2ac98a564409dc17d612daa2954",
+  "at": "2026-12-24T03:43:25.196Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "8cfbfb778e51ceb3171d2ac4978bcff95d14e2ac98a564409dc17d612daa2954",
+      "at": "2026-12-24T03:43:25.196Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /, /?personId=abc (400), /?page=2, /requests/new, POST /requests (400), /calendar, /calendar?month=bad (400), /people/2, /people/99 (404): each has the skip link first in body, before &lt;header>."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "All nine responses: href=\"#content\", and the only id=\"content\" is on the single &lt;main> (src/web/html.ts:80,89)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "All nine responses hold &lt;main id=\"content\" tabindex=\"-1\">. The focus move itself was not tried in a browser."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Screenshots review-e2e-1.png (/) and review-e2e-2.png (/people/99) show no skip link without focus; rule .skip:not(:focus) clips it (src/web/html.ts:22)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Checked from the served CSS, not by focusing in a browser: the only .skip rule is .skip:not(:focus) (html.ts:22), so with focus no hiding rule applies and it is an ordinary link."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Served link is &lt;a class=\"skip\" href=\"#content\"> with no hidden or style attribute; the CSS has no display:none or visibility:hidden. Tab key not pressed in a browser."
+    }
+  ]
+}

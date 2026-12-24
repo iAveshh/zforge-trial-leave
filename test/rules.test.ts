@@ -5,8 +5,23 @@ const good = { personId: 1, startDate: '2027-01-04', endDate: '2027-01-08' };
 const today = new Date('2027-01-04T12:00:00Z');
 
 describe('checkRequest', () => {
-  it('returns the four fields and nothing else', () => {
-    expect(checkRequest({ ...good, note: 'Moving house', extra: 'x' }, today)).toEqual({ ...good, dayPart: null, note: 'Moving house' });
+  it.each(['holiday', 'sick', 'other'])('accepts the type %s', (type) => {
+    expect(checkRequest({ ...good, type }, today)).toEqual({ ...good, type, dayPart: null, note: null });
+  });
+
+  it.each([null, '', 'Sick', ' sick', 'sick ', 'vacation', 7, ['sick']])('refuses the type %j', (type) => {
+    expect(() => checkRequest({ ...good, type }, today)).toThrow(new ValidationError('Type must be holiday, sick or other'));
+  });
+
+  it.each([
+    [{ endDate: '2027-02-30' }, 'End date must be a real date as YYYY-MM-DD'],
+    [{ startDate: '2027-01-09', endDate: '2027-01-10' }, 'The period has no working day'],
+  ])('reports the dates %j before a bad type', (dates, message) => {
+    expect(() => checkRequest({ ...good, ...dates, type: 'x' }, today)).toThrow(message);
+  });
+
+  it('returns the known fields and nothing else', () => {
+    expect(checkRequest({ ...good, note: 'Moving house', extra: 'x' }, today)).toEqual({ ...good, type: 'holiday', dayPart: null, note: 'Moving house' });
   });
 
   it.each([
@@ -40,7 +55,7 @@ describe('checkRequest', () => {
   const oneDay = { personId: 1, startDate: '2027-01-04', endDate: '2027-01-04' };
 
   it.each(['morning', 'afternoon', null])('accepts the part of the day %j on one day', (dayPart) => {
-    expect(checkRequest({ ...oneDay, dayPart }, today)).toEqual({ ...oneDay, dayPart, note: null });
+    expect(checkRequest({ ...oneDay, dayPart }, today)).toEqual({ ...oneDay, type: 'holiday', dayPart, note: null });
   });
 
   it.each(['evening', '', 'Morning', 1, false])('refuses the part of the day %j', (dayPart) => {
@@ -106,7 +121,7 @@ describe('checkRequest', () => {
     'accepts a start 730 days ahead and refuses 731 at %s',
     (time) => {
       const now = new Date(time);
-      expect(checkRequest(lastStart, now)).toEqual({ ...lastStart, dayPart: null, note: null });
+      expect(checkRequest(lastStart, now)).toEqual({ ...lastStart, type: 'holiday', dayPart: null, note: null });
       expect(() => checkRequest(tooLate, now)).toThrow(ValidationError);
       expect(() => checkRequest(tooLate, now)).toThrow(limitMessage);
     },
