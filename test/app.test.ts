@@ -111,7 +111,7 @@ describe('pages', () => {
     ).run(2, week.startDate, week.endDate, '2026-11-30T23:59:58Z');
     const html = await (await request('/')).text();
     expect(html).toContain('<th>Asked on</th></tr>');
-    expect(html).toContain('<td>pending</td>\n<td><span class="date">2026-11-30</span></td>\n</tr>');
+    expect(html).toContain('<td><span class="status status-pending">pending</span></td>\n<td><span class="date">2026-11-30</span></td>\n</tr>');
     expect(html).not.toContain('23:59');
   });
 
@@ -1304,7 +1304,7 @@ describe('page decisions', () => {
     const response = await answer(add(), { decision });
     expect(response.status).toBe(303);
     expect(response.headers.get('location')).toBe('/');
-    expect(await (await request('/')).text()).toContain(`<td>${decision}`);
+    expect(await (await request('/')).text()).toContain(`<td><span class="status status-${decision}">${decision}</span></td>`);
     expect(await (await request('/api/requests')).json()).toMatchObject([{ status: decision }]);
   });
 
@@ -1361,7 +1361,7 @@ describe('decision buttons', () => {
     store.addRequest({ personId: 2, ...week });
     const html = await list(1);
     expect(html).not.toContain('name="decision"');
-    expect(html).toContain('<td>pending</td>');
+    expect(html).toContain('<td><span class="status status-pending">pending</span></td>');
   });
 
   it('shows no button for an answered request', async () => {
@@ -1369,7 +1369,7 @@ describe('decision buttons', () => {
     store.answerRequest(id, 'approved', 6);
     const html = await list(6);
     expect(html).not.toContain('name="decision"');
-    expect(html).toContain('<td>approved</td>');
+    expect(html).toContain('<td><span class="status status-approved">approved</span></td>');
   });
 
   it('shows a manager no button for their own request', async () => {
@@ -1387,6 +1387,38 @@ describe('decision buttons', () => {
 
   it('lets the buttons wrap inside the table', async () => {
     expect(await list(6)).toContain('form.decide { display: flex; flex-wrap: wrap;');
+  });
+});
+
+describe('status labels', () => {
+  const label = (kind: string, word: string) => `<span class="status status-${kind}">${word}</span>`;
+  const setStatus = (id: number, status: string) =>
+    db.prepare('UPDATE leave_requests SET status = ? WHERE id = ?').run(status, id);
+
+  it.each(['pending', 'approved', 'declined'])('labels a %s request with its own class', async (status) => {
+    setStatus(store.addRequest({ personId: 2, ...week }).id, status);
+    expect(await listPage('/')).toContain(`<td>${label(status, status)}</td>`);
+  });
+
+  it.each([
+    ['cancelled', 'cancelled'],
+    ['constructor', 'constructor'],
+    ['Pending', 'Pending'],
+    ['"><script>', '&quot;&gt;&lt;script&gt;'],
+  ])('shows the unknown status %j, escaped, in the neutral label', async (status, shown) => {
+    setStatus(store.addRequest({ personId: 2, ...week }).id, status);
+    const html = await listPage('/');
+    expect(html).toContain(`<td>${label('unknown', shown)}</td>`);
+    expect(html).not.toContain('<script>');
+  });
+
+  it('keeps the buttons after the label in the same cell', async () => {
+    const { id } = store.addRequest({ personId: 2, ...week });
+    const html = await (await request('/', { headers: { cookie: 'act_as=6' } })).text();
+    expect(html).toContain(
+      `<td>${label('pending', 'pending')}\n<form class="decide" method="post" action="/requests/${id}/decision">`,
+    );
+    expect(html).toMatch(/>Approve<\/button><button [^>]*>Decline<\/button><\/form><\/td>/);
   });
 });
 
