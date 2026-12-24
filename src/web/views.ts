@@ -125,7 +125,7 @@ export function requestListPage(
   const body =
     requests.length === 0
       ? `<p>${none}</p>`
-      : `<table>
+      : `<table class="requests">
 <thead><tr>${column('name', 'Name')}<th>Team</th><th>Type</th>${column('start', 'Dates')}${column('days', 'Days')}<th>Status</th><th>Asked on</th></tr></thead>
 <tbody>
 ${rows}

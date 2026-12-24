@@ -104,7 +104,7 @@ describe('pages', () => {
   it('shows the table and no empty-state text when there is a request', async () => {
     store.addRequest({ personId: 2, ...week });
     const main = mainOf(await (await request('/')).text());
-    expect(main).toContain('<table>');
+    expect(main).toContain('<table class="requests">');
     expect(main).not.toContain('No leave requests yet.');
     expect(main).not.toContain('href="/requests/new"');
   });
@@ -157,6 +157,39 @@ describe('pages', () => {
   it('makes the table smaller on a narrow screen so five columns fit 375 px', async () => {
     const html = await (await request('/')).text();
     expect(html).toContain('@media (max-width: 30rem)');
+  });
+
+  it('shows each request as a labelled block on a phone', async () => {
+    store.addRequest({ personId: 2, ...week, note: 'Moving house' });
+    store.addRequest({ personId: 3, startDate: '2027-01-04', endDate: '2027-01-04', dayPart: 'morning' });
+    store.addRequest({ personId: 4, ...week });
+    const html = await (await request('/', { headers: { cookie: 'act_as=6' } })).text();
+    expect(html.match(/name="decision" value="approved"/g)).toHaveLength(3);
+
+    const styles = /<style>([\s\S]*)<\/style>/.exec(html)![1]!;
+    const narrow = /@media \(max-width: 30rem\) \{[\s\S]*?\n  \}/.exec(styles)![0];
+    expect(styles.replace(narrow, '')).not.toContain('.requests');
+    for (const rule of [
+      '.requests { display: block; font-size: 1rem; }',
+      '.requests thead, .requests tbody, .requests tr, .requests td { display: block; }',
+      '.requests tr { padding: 0.4rem 0.25rem; border-bottom: 1px solid #d9e0e6; }',
+      '.requests th, .requests td { padding: 0.1rem 0; border-bottom: 0; }',
+      '.requests td { overflow-wrap: anywhere; }',
+      '.requests td::before { font-weight: 600; }',
+      '.requests thead tr { display: flex; flex-wrap: wrap; column-gap: 1rem; }',
+      ".requests thead tr::before { content: 'Sort by'; }",
+      '.requests th:nth-child(2), .requests th:nth-child(3), .requests th:nth-child(6), .requests th:nth-child(7) { display: none; }',
+      '.requests th:first-child::after { content: none; }',
+    ]) {
+      expect(narrow).toContain(rule);
+    }
+
+    // Each value is labelled with the heading of its column; only the headings that sort stay.
+    const head = /<thead><tr>(.*)<\/tr><\/thead>/.exec(html)![1]!;
+    const headings = [...head.matchAll(/<th[^>]*>(<a [^>]*>)?([^<]+)/g)];
+    const labels = [...narrow.matchAll(/\.requests td:nth-child\((\d)\)::before \{ content: '([^']*): '; \}/g)];
+    expect(labels.map((label) => [Number(label[1]), label[2]])).toEqual(headings.map((heading, i) => [i + 1, heading[2]]));
+    expect(headings.flatMap((heading, i) => (heading[1] ? [] : [i + 1]))).toEqual([2, 3, 6, 7]);
   });
 
   /** The content of the dates cell (the second one) of every row of the list. */
@@ -687,7 +720,7 @@ describe('the list filtered by person', () => {
     expect(html).toContain(`<p class="error" role="alert">${message}</p>`);
     expect(filterOptions(html)).toContain('<option value="">Everybody</option>');
     expect(filterOptions(html)).not.toContain('selected');
-    expect(html).not.toContain('<table>');
+    expect(html).not.toContain('<table');
     expect(html).not.toContain('leave requests');
   };
 
@@ -792,7 +825,14 @@ describe('person page', () => {
     const html = await response.text();
     expect(html).toContain('<p>Role: manager</p>');
     expect(html).toContain('No leave requests yet.');
-    expect(html).not.toContain('<table>');
+    expect(html).not.toContain('<table');
+  });
+
+  it('keeps the plain table', async () => {
+    add(2, '2027-01-04');
+    const html = await (await request('/people/2')).text();
+    expect(html).toContain('<table>');
+    expect(html).not.toContain('class="requests"');
   });
 
   it('keeps showing who is acted as in the picker', async () => {
@@ -1852,7 +1892,7 @@ describe('skip link', () => {
     // No other .skip rule exists, so with the focus the link shows as an ordinary link.
     expect(html.match(/\.skip\b/g)).toHaveLength(1);
     // Either of these would take the link out of the tab order.
-    expect(html).not.toMatch(/display: *none|visibility: *hidden/);
+    expect(html).not.toMatch(/\.skip[^{]*\{[^}]*(display: *none|visibility: *hidden)/);
   });
 });
 
@@ -2072,7 +2112,7 @@ describe('paging', () => {
     const html = await listPage(`/?page=${value}`);
     expect(html).toContain('There are no requests on this page.');
     expect(html).not.toContain('No leave requests yet.');
-    expect(html).not.toContain('<table>');
+    expect(html).not.toContain('<table');
     expect(pageLinks(html)).toEqual([`Back to the last page ${lastPage}`]);
   });
 });
