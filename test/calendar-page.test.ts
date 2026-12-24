@@ -134,9 +134,9 @@ describe('calendar page', () => {
     store.answerRequest(third!.id, 'declined', 6);
     const days = daysIn((await get('/calendar?month=2027-01')).html);
     const namesOn = (label: string) => days.find((day) => day.label === label)?.names;
-    expect(namesOn('Mon 25')).toHaveLength(3);
+    expect(namesOn('Mon 25')).toHaveLength(2);
     expect(namesOn('Tue 26')).toEqual([]);
-    expect(namesOn('Wed 27')).toHaveLength(3);
+    expect(namesOn('Wed 27')).toHaveLength(2);
   });
 
   it('links to the previous and next month across a year end', async () => {
@@ -163,6 +163,25 @@ describe('calendar page', () => {
     const { html } = await get('/calendar?month=2027-01');
     expect(html).not.toContain('<img');
     expect(daysIn(html)[3]?.names).toEqual(['&lt;img src=x&gt;']);
+  });
+
+  it('leaves a declined request off the calendar and keeps it on the list', async () => {
+    const { id } = store.addRequest({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-04' });
+    store.answerRequest(id, 'declined', 6);
+    const days = daysIn((await get('/calendar?month=2027-01')).html);
+    expect(days.flatMap((day) => day.names)).toEqual([]);
+    expect((await get('/')).html).toContain('status-declined">declined</span>');
+  });
+
+  it('marks a half day, with a name holding HTML still shown as text', async () => {
+    db.prepare("INSERT INTO people (id, name, role) VALUES (7, ?, 'employee')").run('<img src=x>');
+    store.addRequest({ personId: 7, startDate: '2027-01-04', endDate: '2027-01-04', dayPart: 'morning' });
+    store.addRequest({ personId: 1, startDate: '2027-01-05', endDate: '2027-01-05', dayPart: 'afternoon' });
+    const { html } = await get('/calendar?month=2027-01');
+    expect(html).not.toContain('<img');
+    const days = daysIn(html);
+    expect(days[3]?.names).toEqual(['&lt;img src=x&gt;, morning']);
+    expect(days[4]?.names).toEqual(['Asha Verma, afternoon']);
   });
 
   it.each(['2027-13', '2027-00', '2027-1', 'january', '2027-01-01', ''])('refuses month %j', async (value) => {
