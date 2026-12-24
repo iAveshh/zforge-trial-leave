@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
@@ -53,6 +53,15 @@ describe('backup script', { timeout: 60_000 }, () => {
     expect(copy.rows).toEqual(contents(file).rows);
     expect(copy.rows.schema_migrations?.length).toBeGreaterThan(0);
     expect(copy.rows.leave_requests).toHaveLength(1);
+  });
+
+  // Windows has no owner, group and other permission bits.
+  it.skipIf(process.platform === 'win32')('creates a backup only its owner can read and write', () => {
+    const { file } = serverDatabase();
+    const target = join(tempFolder(), 'copy.db');
+    const result = backup([target], file);
+    expect(result.status, result.stderr).toBe(0);
+    expect(statSync(target).mode & 0o777).toBe(0o600);
   });
 
   it('reads data/leave.db under the current folder and takes a relative target', () => {
@@ -170,7 +179,7 @@ describe('README', () => {
   it('says how to back up and restore', () => {
     const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
     const section = readme.split('\n## Back up and restore\n')[1]?.split('\n## ')[0] ?? '';
-    for (const text of ['node scripts/backup.mjs', 'DATABASE_FILE', 'overwrit', 'Stop the server', '-journal', '-wal', '-shm']) {
+    for (const text of ['node scripts/backup.mjs', 'DATABASE_FILE', 'overwrit', 'Stop the server', '-journal', '-wal', '-shm', 'only the user who made']) {
       expect(section).toContain(text);
     }
   });

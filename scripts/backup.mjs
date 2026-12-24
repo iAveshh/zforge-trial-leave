@@ -3,10 +3,10 @@ import { closeSync, openSync, rmSync } from 'node:fs';
 import { isAbsolute, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-/** Creates the target as an empty file, which fails if anything is already there. */
+/** Creates the target as an empty file only its owner can read, which fails if anything is already there. */
 function claim(target) {
   try {
-    closeSync(openSync(target, 'wx'));
+    closeSync(openSync(target, 'wx', 0o600));
   } catch (error) {
     if (error.code === 'EEXIST') throw new Error(`${target} already exists and is not overwritten`);
     throw error;

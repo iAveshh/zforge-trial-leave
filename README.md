@@ -106,7 +106,7 @@ The script reads the file named by `DATABASE_FILE` (default `data/leave.db`), so
 
 A backup counts only if the script exited with 0. A backup that was killed can leave an incomplete file behind. After a server crash the script can fail until the server has opened the database again.
 
-A backup holds all the data, so keep it as carefully as the database. Inside the repository, only `data/` is ignored by git.
+A backup holds all the data, so keep it as carefully as the database. The script creates it with mode 0600: only the user who made the backup can read it (and an administrator). Windows ignores this mode, so there the folder's permissions apply. Inside the repository, only `data/` is ignored by git.
 
 To restore:
 
