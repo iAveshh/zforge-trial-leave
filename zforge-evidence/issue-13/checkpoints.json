@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer: APPROVE, no blockers. Applied: added AC4 for the startup failure on a missing version; noted the health test update, a different working directory for the copy test, and that the historical plan in docs stays unchanged.",
     "at": "2026-12-24T00:41:36.276Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:48:32.373Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all four acceptance criteria covered, new tests fail before implementation, tree stays green (from reading, tests not run). One wording fix applied: the expected red status of the does-not-start cases.",
+    "at": "2026-12-24T00:49:31.036Z"
   }
 ]
