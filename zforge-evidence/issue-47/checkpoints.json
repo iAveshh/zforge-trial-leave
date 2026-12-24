@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:06:46.984Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. The path table and listed test changes match the router. Minor points: name tests for 404 without Allow, HEAD/OPTIONS unchanged, and no data change or cookie (added to the spec); place the 405 check before the 404 returns without affecting GET /people (for the plan).",
+    "at": "2026-12-24T02:07:17.291Z"
+  }
+]
