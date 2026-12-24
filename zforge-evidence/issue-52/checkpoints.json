@@ -24,5 +24,24 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: all four criteria are covered and tests fail before and pass after on reading the code (nothing was run). No changes made to the plan.",
     "at": "2026-12-24T03:31:43.240Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:40:51.963Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the change is one CREATE INDEX migration plus two tests covering all criteria; recorded test and build run passed (535 tests); review and security evidence report no defects. Reviews were manual.",
+    "at": "2026-12-24T03:41:24.691Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: verified evidence is complete for medium tier; the sandbox deploy applies the migration only to a temporary database that is deleted, so nothing irreversible. On a persistent database an applied migration cannot be removed; undo with a new DROP INDEX migration.",
+    "at": "2026-12-24T03:41:28.098Z"
   }
 ]
