@@ -115,11 +115,13 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
         if (!(error instanceof ValidationError)) throw error;
         return sendText(res, 400, error.message);
       }
+      // Read before the headers go out, so that a failure still answers 500.
+      const csv = requestsCsv(store.listRequests(period));
       res.writeHead(200, {
         'content-type': 'text/csv; charset=utf-8',
         'content-disposition': 'attachment; filename="leave.csv"',
       });
-      res.end(requestsCsv(store.listRequests(period)));
+      res.end(csv);
       return;
     }
 

@@ -1,6 +1,6 @@
 import type { AddressInfo } from 'node:net';
 import type { DatabaseSync } from 'node:sqlite';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openDatabase } from '../src/db/open.js';
 import { LeaveStore } from '../src/db/store.js';
 import { createApp } from '../src/web/app.js';
@@ -177,6 +177,18 @@ describe('CSV export', () => {
     expect(await text(response)).toBe(
       `${header}"Asha Verma",2027-01-04,2027-01-08,5,pending\r\n"Ben Okafor",2027-02-01,2027-02-02,2,pending\r\n`,
     );
+  });
+
+  it('answers 500, not a broken download, when the requests cannot be read', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const read = vi.spyOn(store, 'listRequests').mockImplementation(() => {
+      throw new Error('database is gone');
+    });
+    const response = await request('/export.csv');
+    expect(response.status).toBe(500);
+    expect(response.headers.get('content-disposition')).toBeNull();
+    read.mockRestore();
+    log.mockRestore();
   });
 
   it('holds only the header row when nothing matches', async () => {
