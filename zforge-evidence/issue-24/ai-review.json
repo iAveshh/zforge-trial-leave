@@ -1,0 +1,89 @@
+{
+  "round": 2,
+  "codeSig": "5b5d88dfec57096335c47bd4afd649fd704609950ede5c33f2f517ed928689ae",
+  "at": "2026-12-24T01:36:01.290Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 9,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "c380ede015f4f603c32ee79974a0b15c1bcbd20aaf25b9f9f8b9be0c7b26e1cc",
+      "at": "2026-12-24T01:10:19.646Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "5b5d88dfec57096335c47bd4afd649fd704609950ede5c33f2f517ed928689ae",
+      "at": "2026-12-24T01:36:01.290Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /people/2 gave 200 text/html with h1 'Ben Okafor' and 'Role: employee'; GET /people/6 gave 200 with 'Farid Haddad' and 'Role: manager' (src/web/app.ts:111-119)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "After adding three requests for person 2 and one for person 3, GET /people/2 listed exactly person 2's three with dates, days and status, and not 2027-04-05."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "GET /people/2 order: 2027-02-01..02-03 (added last), 2027-02-01..02-01 (added first), then 2027-01-04..01-08 (src/web/views.ts:34-35)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "GET /people/6, a person with no requests, gave 200 with 'No leave requests yet.' and no table."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "GET / showed every table name as a link: href /people/2 'Ben Okafor' and href /people/3 'Carla Mendes' (src/web/views.ts:8)."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "GET /people/99, /people/abc, /people/0, /people/01 and /people/1.5 each gave 404 text/html with 'Person not found' and a link to '/'."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Name is escaped in title and h1 (src/web/html.ts:43,56) and in the list link (views.ts:8); tests at test/app.test.ts:163 and :218 are in the passing run (123/123). No route adds a person, so not tried live."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "GET / and GET /api/requests listed oldest first: 01-04, 02-01..02-01, 02-01..02-03, 04-05; the diff changes no SQL or API code."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "GET /people, /people/, /people/1/, /people/1/x and POST /people/1 each gave 404 text/plain 'Not found'."
+    }
+  ]
+}

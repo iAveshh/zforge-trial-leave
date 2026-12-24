@@ -16,7 +16,7 @@ const STYLES = `
   header, main, footer { max-width: 40rem; margin: 0 auto; padding: 0.75rem; }
   header { border-bottom: 1px solid #d9e0e6; }
   footer { border-top: 1px solid #d9e0e6; }
-  h1 { font-size: 1.4rem; }
+  h1 { font-size: 1.4rem; overflow-wrap: anywhere; }
   h2 { font-size: 1.15rem; }
   a { color: #0b5cad; }
   nav { display: flex; flex-wrap: wrap; gap: 1rem; }
