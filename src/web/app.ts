@@ -129,6 +129,36 @@ async function answerByPage(store: LeaveStore, req: IncomingMessage, res: Server
   return redirect(res, '/');
 }
 
+/** The path shapes the router serves, each with its methods. A new route needs its entry here. */
+const KNOWN_PATHS: [RegExp, string][] = [
+  [/^\/$/, 'GET'],
+  [/^\/calendar$/, 'GET'],
+  [/^\/requests\/new$/, 'GET'],
+  [/^\/requests$/, 'POST'],
+  [/^\/act-as$/, 'POST'],
+  [/^\/export\.csv$/, 'GET'],
+  [/^\/health$/, 'GET'],
+  [/^\/people\/[^/]+$/, 'GET'],
+  [/^\/requests\/[^/]*\/decision$/, 'POST'],
+  [/^\/api\/people$/, 'GET'],
+  [/^\/api\/requests$/, 'GET, POST'],
+  [/^\/api\/requests\/[^/]+$/, 'GET'],
+  [/^\/api\/requests\/[^/]*\/decision$/, 'POST'],
+];
+
+/** For a request no route has answered: 405 on a known path, else 404. HEAD and OPTIONS always get 404. */
+function answerUnmatched(req: IncomingMessage, res: ServerResponse, path: string): void {
+  const allow = KNOWN_PATHS.filter(([shape]) => shape.test(path))
+    .map(([, methods]) => methods)
+    .join(', ');
+  const wrongMethod = allow !== '' && req.method !== 'HEAD' && req.method !== 'OPTIONS';
+  if (wrongMethod) res.setHeader('allow', allow);
+  const status = wrongMethod ? 405 : 404;
+  const message = wrongMethod ? 'Method not allowed' : 'Not found';
+  if (path.startsWith('/api/')) return sendJson(res, status, { error: message });
+  return sendText(res, status, message);
+}
+
 async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, res: ServerResponse): Promise<void> {
   const path = pathOf(req);
   const query = (req.url ?? '').slice(path.length + 1);
@@ -269,8 +299,7 @@ async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, 
 
     default: {
       const segment = req.method === 'GET' ? /^\/people\/([^/]+)$/.exec(path)?.[1] : undefined;
-      if (path.startsWith('/api/')) return sendJson(res, 404, { error: 'Not found' });
-      if (segment === undefined) return sendText(res, 404, 'Not found');
+      if (segment === undefined) return answerUnmatched(req, res, path);
       const person = store.getPerson(toId(segment));
       const people = store.listPeople();
       const actingAs = currentPersonId(req, people);
