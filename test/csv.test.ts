@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { LeaveRequest } from '../src/db/store.js';
 import { requestsCsv } from '../src/web/csv.js';
 
-const request = (personName: string, status = 'pending'): LeaveRequest => ({
-  type: 'holiday', dayPart: null,
+const request = (personName: string, status = 'pending', type: LeaveRequest['type'] = 'holiday'): LeaveRequest => ({
+  type, dayPart: null,
   note: null,
   id: 1,
   personId: 1,
@@ -15,8 +15,8 @@ const request = (personName: string, status = 'pending'): LeaveRequest => ({
   days: 5,
 });
 
-const HEADER = '\uFEFFName,First day,Last day,Days,Status\r\n';
-const REST = ',2027-01-04,2027-01-08,5,pending\r\n';
+const HEADER = '\uFEFFName,First day,Last day,Days,Type,Status\r\n';
+const REST = ',2027-01-04,2027-01-08,5,holiday,pending\r\n';
 
 /** A small CSV reader: quoted fields, doubled quotes, CRLF between rows. */
 function parse(text: string): string[][] {
@@ -51,6 +51,7 @@ describe('requestsCsv', () => {
         '2027-01-04',
         '2027-01-08',
         '5',
+        'holiday',
         'pending',
       ]);
     },
@@ -66,7 +67,11 @@ describe('requestsCsv', () => {
 
   it('quotes another column only when it needs it', () => {
     expect(requestsCsv([request('A', 'on, "hold"')])).toBe(
-      `${HEADER}"A",2027-01-04,2027-01-08,5,"on, ""hold"""\r\n`,
+      `${HEADER}"A",2027-01-04,2027-01-08,5,holiday,"on, ""hold"""\r\n`,
     );
+  });
+
+  it.each(['holiday', 'sick', 'other'] as const)('writes the type %s after the days', (type) => {
+    expect(requestsCsv([request('A', 'pending', type)])).toBe(`${HEADER}"A",2027-01-04,2027-01-08,5,${type},pending\r\n`);
   });
 });
