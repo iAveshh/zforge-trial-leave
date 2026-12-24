@@ -147,7 +147,8 @@ describe('LeaveStore', () => {
   });
 
   it('lists the requests that overlap a period', () => {
-    const store = newStore();
+    // The earliest request starts on 1 December 2026, so the clock must not be past 8 December.
+    const store = new LeaveStore(openDatabase(':memory:', migrations).db, () => new Date('2026-12-01T12:00:00Z'));
     let personId = 0; // a new person each time, since one person's requests may not overlap
     const add = (startDate: string, endDate: string) => store.addRequest({ personId: ++personId, startDate, endDate }).id;
     add('2026-12-30', '2026-12-31');
@@ -174,6 +175,14 @@ describe('LeaveStore', () => {
     const store = newStore();
     expect(() => store.addRequest({ personId: 99, startDate: '2027-01-04', endDate: '2027-01-04' })).toThrow(
       ValidationError,
+    );
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('stores nothing for a start more than 7 days ago', () => {
+    const store = newStore();
+    expect(() => store.addRequest({ personId: 1, startDate: '2026-12-27', endDate: '2027-01-08' })).toThrow(
+      'Start date must be no earlier than 2026-12-28 (7 days before today)',
     );
     expect(store.listRequests()).toEqual([]);
   });
@@ -263,7 +272,7 @@ describe('LeaveStore', () => {
 
   const storeWithStatuses = (...stored: [status: string, startDate: string, endDate: string][]) => {
     const { db } = openDatabase(':memory:', migrations);
-    const store = new LeaveStore(db);
+    const store = new LeaveStore(db, today);
     for (const [status, startDate, endDate] of stored) {
       const { id } = store.addRequest({ personId: 1, startDate, endDate });
       db.prepare('UPDATE leave_requests SET status = ? WHERE id = ?').run(status, id);
@@ -378,6 +387,22 @@ describe('LeaveStore', () => {
     expect(() => addDay(store, 'morning')).toThrow(new ValidationError(takenDay));
     expect(addDay(store, 'afternoon')).toMatchObject({ dayPart: 'afternoon' });
   });
+
+  it('accepts days of cancelled requests', () => {
+    const store = storeWithStatuses(['cancelled', '2027-01-04', '2027-01-08']);
+    store.addRequest({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-08' });
+    expect(store.listRequests()).toHaveLength(2);
+  });
+
+  it('still refuses days that another request holds beside a cancelled one', () => {
+    const store = storeWithStatuses(
+      ['cancelled', '2027-01-04', '2027-01-08'],
+      ['pending', '2027-01-18', '2027-01-22'],
+    );
+    expect(() => store.addRequest({ personId: 1, startDate: '2027-01-07', endDate: '2027-01-19' })).toThrow(
+      'from 2027-01-18 to 2027-01-22',
+    );
+  });
 });
 
 describe('LeaveStore.answerRequest', () => {
@@ -461,5 +486,59 @@ describe('schemaVersion', () => {
     migrate(db, tempFolder({ '001_a.sql': 'CREATE TABLE a (x);' }));
     db.exec('DELETE FROM schema_migrations');
     expect(new LeaveStore(db).schemaVersion()).toBe(0);
+  });
+});
+
+describe('LeaveStore.cancelRequest', () => {
+  const week = { startDate: '2027-01-04', endDate: '2027-01-08' };
+  const setup = (personId = 2) => {
+    const store = newStore();
+    return { store, id: store.addRequest({ personId, ...week }).id };
+  };
+  const refusal = (action: () => unknown) => {
+    try {
+      action();
+    } catch (error) {
+      if (error instanceof DecisionError) return [error.status, error.message];
+      throw error;
+    }
+    return undefined;
+  };
+
+  it.each([2, 6])('lets person %d cancel their own pending request', (personId) => {
+    const { store, id } = setup(personId);
+    expect(store.cancelRequest(id, personId)).toMatchObject({ id, status: 'cancelled' });
+    expect(store.listRequests()).toMatchObject([{ id, status: 'cancelled' }]);
+  });
+
+  it.each([undefined, '2', 0, 1.5])('refuses the actor %j with 400', (actorId) => {
+    const { store, id } = setup();
+    expect(refusal(() => store.cancelRequest(id, actorId))).toEqual([400, 'actorId must be a positive whole number']);
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it('refuses an unknown request with 404', () => {
+    expect(refusal(() => newStore().cancelRequest(999, 2))).toEqual([404, 'No such request']);
+  });
+
+  it.each([1, 6, 99])("refuses actor %d on another person's request with 403", (actorId) => {
+    const { store, id } = setup();
+    expect(refusal(() => store.cancelRequest(id, actorId))).toEqual([403, 'You can only cancel your own request']);
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it.each(['approved', 'declined', 'cancelled'])('refuses a request that is %s with 409', (status) => {
+    const { store, id } = setup();
+    if (status === 'cancelled') store.cancelRequest(id, 2);
+    else store.answerRequest(id, status, 6);
+    expect(refusal(() => store.cancelRequest(id, 2))).toEqual([409, 'Only a pending request can be cancelled']);
+    expect(store.listRequests()).toMatchObject([{ status }]);
+  });
+
+  it('refuses an answer to a cancelled request with 409', () => {
+    const { store, id } = setup();
+    store.cancelRequest(id, 2);
+    expect(refusal(() => store.answerRequest(id, 'approved', 6))).toEqual([409, 'The request is already answered']);
+    expect(store.listRequests()).toMatchObject([{ status: 'cancelled' }]);
   });
 });

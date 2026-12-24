@@ -1,6 +1,6 @@
 # Leave planner
 
-A small team leave planner: people ask for leave, everyone sees the list of requests, and managers answer them. Each person belongs to one team. It serves HTML pages and a JSON API from one Node process and keeps its data in SQLite.
+A small team leave planner: people ask for leave and can cancel a request while it is pending, everyone sees the list of requests, and managers answer them. Each person belongs to one team. It serves HTML pages and a JSON API from one Node process and keeps its data in SQLite.
 
 **The sign-in is a demo, not security.** The picker in the header sets who you act as, and anyone who can reach the server can act as anyone. The people in it are made up.
 
@@ -42,10 +42,12 @@ Set them as environment variables.
 |---|---|
 | `GET /?sort=&personId=&page=` | list of requests, 50 per page, all or one person's, ordered by `start` (the default), `name` or `days`, ascending; any other order gets 400 |
 | `GET /calendar?month=` | who is away, one month as `YYYY-MM`; without `month`, the current month in UTC. Half a day shows as the name with `morning` or `afternoon`; declined requests are left out |
+| `GET /calendar?month=` | who is away, one month as `YYYY-MM`; cancelled requests are left out; without `month`, the current month in UTC |
 | `GET /people/<id>` | one person's name, role and requests, newest start date first |
 | `GET /requests/new`, `POST /requests` | form for a new request |
 | `POST /act-as` | choose who you act as (form field `personId`) |
 | `POST /requests/<id>/decision` | a manager approves or declines (form field `decision`; the actor is the person acted as) |
+| `POST /requests/<id>/cancel` | cancel your own pending request (the actor is the person acted as) |
 | `GET /api/people` | the people, each with their team |
 | `GET /api/requests?personId=&team=` | requests: all, or narrowed by person, by team or by both |
 | `GET /api/requests/<id>` | one request; 404 if there is none, 400 if the id is not a positive whole number |
@@ -56,13 +58,19 @@ Set them as environment variables.
 | `GET /favicon.svg` | the icon of the browser tab, as SVG |
 | `GET /favicon.ico` | redirects (303) to `/favicon.svg` |
 
-A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 366 calendar days. It can start at most 730 days after today (UTC). It is refused if it shares a calendar day, weekends included, with another request of the same person that is not declined; a morning and an afternoon of the same day do not overlap. Dates are `YYYY-MM-DD`, handled in UTC.
+A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 90 calendar days. It can start at most 7 days before today and at most 730 days after today (UTC); an earlier start is refused with `Start date must be no earlier than <date> (7 days before today)`. It is refused if it shares a calendar day, weekends included, with another request of the same person that is not declined; a morning and an afternoon of the same day do not overlap. Dates are `YYYY-MM-DD`, handled in UTC.
+| `POST /api/requests/<id>/cancel` | the same as JSON: `{"actorId": 1}`, sent as `application/json` |
+| `GET /health` | `{"ok": true, "version": "0.1.0"}`, with the version from `package.json` |
+
+A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 366 calendar days. It can start at most 730 days after today (UTC). It is refused if it shares a calendar day, weekends included, with another request of the same person that is neither declined nor cancelled. Dates are `YYYY-MM-DD`, handled in UTC.
 
 A known path asked with a method it does not serve gets status 405 with an `Allow` header naming the methods it does serve, and `{"error":"Method not allowed"}` under `/api/` or a plain-text `Method not allowed` elsewhere. `HEAD` and `OPTIONS` are the exception: they still get 404. An unknown path gets status 404, with `{"error":"Not found"}` under `/api/` and a plain-text `Not found` elsewhere.
 
 A request for one day can be for half of it: `dayPart` is `morning` or `afternoon` (on the form, "Part of the day"), and the request counts 0.5 days. The first and last day must be the same. Without `dayPart`, or with `null`, a request is for whole days. Every request the API returns carries `dayPart`.
 
 Managers answer requests: a pending request becomes approved or declined. Nobody can answer their own request, and an answer cannot be changed.
+
+A person can cancel their own pending request, with the Cancel button in the list or through the API. It stays in the list and the export with the status `cancelled`, no longer blocks its days and leaves the calendar. Approved and declined requests cannot be cancelled, a cancelled request cannot be answered, and a cancellation cannot be undone.
 
 The JSON routes, with their fields, examples and errors, are described in [docs/api.md](docs/api.md).
 
@@ -87,7 +95,7 @@ The query, headers, cookies and body are not logged. The path is logged as sent,
 | `src/web/` | HTML pages and the HTTP routes |
 | `src/server.ts` | starts and stops the server |
 | `db/migrations/` | the database schema |
-| `scripts/` | the sandbox deploy |
+| `scripts/` | the sandbox deploy and the database backup |
 | `test/` | the tests |
 | `docs/` | plans and the API description |
 
@@ -97,6 +105,25 @@ The query, headers, cookies and body are not logged. The path is logged as sent,
 2. Restart the server. It applies new files in number order and records them in the `schema_migrations` table.
 
 Each file runs in one transaction, so do not write `BEGIN` or `COMMIT` in it. Never rename or delete a file that has been applied, and do not edit one: the edit would not run again. The server does not start if two files share a number, a name does not fit the pattern, or an applied file is missing.
+
+## Back up and restore
+
+To copy the database, also while the server runs:
+
+    node scripts/backup.mjs <target file>
+
+The script reads the file named by `DATABASE_FILE` (default `data/leave.db`), so give it the same value as the server, and run it from the same folder if that is a relative path. The target's folder must exist. It never overwrites: if anything is already at the target, it stops and changes nothing.
+
+A backup counts only if the script exited with 0. A backup that was killed can leave an incomplete file behind. After a server crash the script can fail until the server has opened the database again.
+
+A backup holds all the data, so keep it as carefully as the database. The script creates it with mode 0600: only the user who made the backup can read it (and an administrator). Windows ignores this mode, and so can a file system without Unix permissions (a FAT or exFAT drive, some network shares): there the folder's or the mount's permissions apply. Inside the repository, only `data/` is ignored by git.
+
+To restore:
+
+1. Stop the server.
+2. Move the current database file into a separate folder, together with any `-journal`, `-wal` or `-shm` file of the same name, and keep all their names. A leftover journal must not be applied to the restored file, and the old database may need its journal to be readable.
+3. Copy the backup to the database file's path. Make sure the user the server runs as can read and write the new file: a copy usually keeps mode 0600.
+4. Start the server. It applies any newer migrations. It does not start if the backup holds migrations that this version of the code lacks.
 
 ## Sandbox deploy
 

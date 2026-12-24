@@ -14,7 +14,7 @@ let base: string;
 
 beforeEach(async () => {
   db = openDatabase(':memory:', migrations).db;
-  store = new LeaveStore(db);
+  store = new LeaveStore(db, () => new Date('2027-01-04T12:00:00Z'));
   server = createApp(store, () => {}, () => new Date('2027-03-31T23:30:00Z'));
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -137,6 +137,14 @@ describe('calendar page', () => {
     expect(namesOn('Mon 25')).toHaveLength(2);
     expect(namesOn('Tue 26')).toEqual([]);
     expect(namesOn('Wed 27')).toHaveLength(2);
+  });
+
+  it('leaves out cancelled and declined requests', async () => {
+    const day = { startDate: '2027-01-04', endDate: '2027-01-04' };
+    store.cancelRequest(store.addRequest({ personId: 1, ...day }).id, 1);
+    store.answerRequest(store.addRequest({ personId: 2, ...day }).id, 'declined', 6);
+    const days = daysIn((await get('/calendar?month=2027-01')).html);
+    expect(days.filter((d) => d.names.length > 0)).toEqual([]);
   });
 
   it('links to the previous and next month across a year end', async () => {
