@@ -24,5 +24,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: all six criteria covered, red steps and test data match the source. One non-blocking gap: CI also type-checks tests. Changed: the test table is explicitly typed and the plan notes the type check is left to CI.",
     "at": "2026-12-24T02:14:50.425Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:33:20.522Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all six criteria have code and a test, 543 tests and the build pass, security.md matches the code. Not rendered in a browser and test files not type-checked, both stated in pr.md. Optional README wording left open.",
+    "at": "2026-12-24T03:33:52.126Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:33:56.678Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete; the sandbox deploy runs the app locally with a temporary database, and with no database, API or dependency change a revert rolls it back. Look not checked in a rendered browser and test files not type-checked, both stated in pr.md.",
+    "at": "2026-12-24T03:34:16.968Z"
   }
 ]
