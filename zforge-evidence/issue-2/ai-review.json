@@ -1,16 +1,29 @@
 {
-  "round": 1,
-  "codeSig": "86a24c9be8ef77ba881869f5025edfd54ae3dc921ebb2e16515d9c1c33e6bdd1",
-  "at": "2026-12-24T00:55:59.456Z",
+  "round": 2,
+  "codeSig": "b1ac6576de163be4b8f7b4880f3f16549a5c258718b7e9ba083bc94086dbcd5d",
+  "at": "2026-12-24T01:34:13.011Z",
   "depth": "balanced",
   "restarts": 0,
-  "findings": [],
+  "findings": [
+    {
+      "id": "f-holiday-heading-size",
+      "severity": "low",
+      "file": "src/web/views.ts",
+      "title": "The holidays heading renders larger than the page title",
+      "body": "The new &lt;h2> has no style, so it takes the browser default of 1.5em, while the page's &lt;h1> is set to 1.4rem. On the new request page, \"Coming public holidays\" looks more prominent than \"New request\", which inverts the heading order visually. Nothing functional is affected.",
+      "status": "open",
+      "suggestion": "Add to STYLES in src/web/html.ts, next to the h1 rule:  h2 { font-size: 1.15rem; }",
+      "evidence": "src/web/html.ts:17 `h1 { font-size: 1.4rem; }` and no h2 rule; src/web/views.ts:33 `return `&lt;h2>Coming public holidays&lt;/h2>...`; screenshot review-e2e-2.png shows the h2 larger than the h1.",
+      "line": 33,
+      "raisedRound": 2
+    }
+  ],
   "bodyOnly": [],
   "e2e": {
     "passed": 6,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -24,13 +37,28 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "b1ac6576de163be4b8f7b4880f3f16549a5c258718b7e9ba083bc94086dbcd5d",
+      "at": "2026-12-24T01:34:13.011Z",
+      "open": [
+        "src/web/views.ts\u0000The holidays heading renders larger than the page title"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "src/leave/holidays.ts:8-13 holds the four dates and names; GET /requests/new (200) lists all four; test/holidays.test.ts 'holds the f​ixed list, in date order' is in the passing run (121/121)."
+      "evidence": "src/leave/holidays.ts:8-13 holds the four dates and names, the only list in the code; GET /requests/new (200) shows all four; test/holidays.test.ts 'holds the f​ixed list, in date order' is in the passing run (121/121)."
     },
     {
       "criterion": 2,
@@ -40,22 +68,22 @@
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "days.ts:21 skips weekends regardless of the list, so a weekend holiday subtracts nothing; test 'is not changed by a holiday on a weekend' injects Sat and Sun holidays and passed. No listed date is on a weekend."
+      "evidence": "days.ts:21 excludes weekends whatever the list holds, so a weekend holiday subtracts nothing; test 'is not changed by a holiday on a weekend' injects a Saturday and a Sunday and passed. No listed date is on a weekend."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "2027-01-01 to 2027-01-03: POST /requests and POST /api/requests both returned 400 'The period has no working day'; GET /api/requests then returned []."
+      "evidence": "2027-01-01 to 2027-01-03: POST /requests (urlencoded) and POST /api/requests returned 400 'The period has no working day'; GET /api/requests then returned []."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "GET /requests/new and the 400 form list the four in date order (app date 2026-12-24). Past-date and none-left cases: holidays.ts:17 filters date >= today; tests 'lists holidays from today on...' and 'says when none is left' passed."
+      "evidence": "GET /requests/new and the 400 form list the four in date order (app date 2026-12-24). holidays.ts:17 filters date >= today; past-date and none-left cases by passing tests 'lists holidays from today on...' and 'says when none is left'."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "POST /api/requests returned days:4; GET /api/requests returned days:4; list page shows 4 (review-e2e-1.png). store.ts:41 and rules.ts:31 both use countLeaveDays."
+      "evidence": "2027-01-25 to 2027-01-29: POST /api/requests days:4, GET /api/requests days:4, list page shows 4 (review-e2e-1.png). store.ts:41 and rules.ts:31 both use countLeaveDays."
     }
   ]
 }
