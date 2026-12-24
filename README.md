@@ -50,6 +50,8 @@ Set them as environment variables.
 
 A request counts Monday to Friday, both ends included. It needs at least one such day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC.
 
+The JSON routes, with their fields, examples and errors, are described in [docs/api.md](docs/api.md).
+
 ## Request log
 
 The server writes one line to standard output for each request: the time it arrived (UTC), method, path, status and duration.
@@ -71,7 +73,7 @@ The query, headers, cookies and body are not logged. The path is logged as sent,
 | `db/migrations/` | the database schema |
 | `scripts/` | the sandbox deploy |
 | `test/` | the tests |
-| `docs/` | plans |
+| `docs/` | plans and the API description |
 
 ## Add a migration
 
