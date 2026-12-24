@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:51:26.393Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: answers the ticket, criteria testable. Applied the one optional wording fix in criterion 2.",
+    "at": "2026-12-24T00:51:37.224Z"
+  }
+]
