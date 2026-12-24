@@ -1,5 +1,6 @@
 import type { LeaveRequest, Person } from '../db/store.js';
-import { type Day, formatMonth, type Month, nextMonth, previousMonth } from '../leave/calendar.js';
+import { type CalendarDay, formatMonth, type Month, nextMonth, previousMonth } from '../leave/calendar.js';
+import { isWeekend } from '../leave/days.js';
 import { escapeHtml, page } from './html.js';
 
 export function requestListPage(requests: LeaveRequest[], people: Person[], currentPersonId: number): string {
@@ -57,9 +58,9 @@ function monthLink(month: Month | undefined, text: string): string {
   return month ? `<a href="/calendar?month=${formatMonth(month)}">${text}</a>` : '';
 }
 
-function dayItem(day: Day & { names: string[] }, index: number): string {
+function dayItem(day: CalendarDay, index: number): string {
   const classes = ['day'];
-  if (day.weekday === 0 || day.weekday === 6) classes.push('weekend');
+  if (isWeekend(day.weekday)) classes.push('weekend');
   // The column of the first day in a week that starts on Monday: 1 to 7.
   if (index === 0) classes.push(`starts-${((day.weekday + 6) % 7) + 1}`);
   const names = day.names.map((name) => `<li>${escapeHtml(name)}</li>`).join('');
@@ -69,7 +70,7 @@ function dayItem(day: Day & { names: string[] }, index: number): string {
 
 export function calendarPage(
   month: Month,
-  days: (Day & { names: string[] })[],
+  days: CalendarDay[],
   people: Person[],
   currentPersonId: number,
 ): string {

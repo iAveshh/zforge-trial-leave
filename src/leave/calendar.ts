@@ -1,5 +1,7 @@
 // Months of the calendar, in UTC only, for the years 0000 to 9999.
 
+import { isWeekend } from './days.js';
+
 export interface Month {
   year: number;
   /** 1 to 12. */
@@ -13,6 +15,9 @@ export interface Day {
   /** 0 is Sunday, 6 is Saturday. */
   weekday: number;
 }
+
+/** A day of the calendar with the people away on it. */
+export type CalendarDay = Day & { names: string[] };
 
 export function parseMonth(text: string): Month | undefined {
   const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(text);
@@ -46,7 +51,7 @@ export interface Absence {
 
 /** The people away on a day, once each, in alphabetical order. Nobody at a weekend. Every status counts. */
 export function namesAway(day: Day, requests: Absence[]): string[] {
-  if (day.weekday === 0 || day.weekday === 6) return [];
+  if (isWeekend(day.weekday)) return [];
   const people = new Map<number, string>();
   for (const request of requests) {
     if (request.startDate <= day.date && day.date <= request.endDate) people.set(request.personId, request.personName);

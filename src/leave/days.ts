@@ -9,12 +9,17 @@ export function isIsoDate(s: string): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(s);
 }
 
+/** Saturday or Sunday, for a weekday where 0 is Sunday. */
+export function isWeekend(weekday: number): boolean {
+  return weekday === 0 || weekday === 6;
+}
+
 /** Monday to Friday from start to end, both included. */
 export function countLeaveDays(start: string, end: string): number {
   let days = 0;
   for (let time = Date.parse(start); time <= Date.parse(end); time += DAY_MS) {
     const weekday = new Date(time).getUTCDay();
-    if (weekday !== 0 && weekday !== 6) days += 1;
+    if (!isWeekend(weekday)) days += 1;
   }
   return days;
 }
