@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "58f737bba4b4ac72a43f7bf30bb83971daff20689c63140a87fce65997ea4b6a",
-  "at": "2026-12-24T00:50:05.424Z",
+  "at": "2026-12-24T00:55:36.026Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -43,12 +43,25 @@
     "passed": 14,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "58f737bba4b4ac72a43f7bf30bb83971daff20689c63140a87fce65997ea4b6a",
       "at": "2026-12-24T00:50:05.424Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "58f737bba4b4ac72a43f7bf30bb83971daff20689c63140a87fce65997ea4b6a",
+      "at": "2026-12-24T00:55:36.026Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -63,7 +76,7 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires 200 with the current UTC month. GET /calendar answered 200 headed 'December 2026' on 24 Dec 2026 UTC; app.ts:60 uses currentMonth (getUTC*). Test 'shows the current month in UTC' is in the passing run."
+      "evidence": "Requires 200 with the current UTC month. GET /calendar answered 200 headed 'December 2026' on 24 Dec 2026 UTC; calendar.ts:31-33 uses getUTC*. Test 'shows the current month in UTC'."
     },
     {
       "criterion": 2,
@@ -73,27 +86,27 @@
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "After seeding requests, names showed on exactly the covered weekdays, ends included (e.g. Carla Fri 8, Mon 11, Tue 12; no one else elsewhere)."
+      "evidence": "After POSTing requests, names showed on exactly the covered weekdays, ends included (Carla Fri 8, Mon 11, Tue 12 for 8-12 Jan), and on no other day for her."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Request 2026-12-31 to 2027-01-04 showed Jan 1 and 4; request 2027-01-29 to 02-02 showed Jan 29 in GET /calendar?month=2027-01."
+      "evidence": "Request 2026-12-31..2027-01-04 showed on 31 Dec, 1 and 4 Jan; request 2027-01-29..02-02 showed on 29 Jan in GET /calendar?month=2027-01."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Carla's two requests both cover 11 Jan; Mon 11 listed Asha Verma, then Carla Mendes, once each. calendar.ts:55-59 keys by person and sorts with 'en'."
+      "evidence": "Carla's two requests both cover 11 Jan; Mon 11 listed Asha Verma then Carla Mendes, once each. calendar.ts:55-59 keys by person and sorts with 'en'."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Saturdays and Sundays carry class 'weekend' (shaded in review-e2e-1.png) and have no names, including 2-3 and 9-10 Jan which requests cover."
+      "evidence": "Saturdays and Sundays carry class 'weekend' (shaded in review-e2e-1.png) and show no names, including 2-3 and 9-10 Jan which requests cover."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "GET ?month=2027-01 links Previous to 2026-12 and Next to 2027-02; GET /calendar (December 2026) links Next to 2027-01."
+      "evidence": "GET ?month=2027-01 links Previous to 2026-12 and Next to 2027-02; GET ?month=2026-12 links Next to 2027-01."
     },
     {
       "criterion": 8,
@@ -103,17 +116,17 @@
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "GET /, GET /requests/new, POST /requests error (400), GET /calendar and the 400 page all had &lt;a href=\"/calendar\">Calendar&lt;/a> in the header nav."
+      "evidence": "GET /, GET /requests/new, POST /requests with bad dates (400), GET /calendar and the 400 page all had the /calendar link in the header nav."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "Judged from CSS and tests (375px cannot be tried): html.ts:30-33 one row per day, wrapping names; html.ts:35-45 7-column grid from 40rem. review-e2e-1.png shows the Monday-first grid. Test 'stacks the days on a phone...' passed."
+      "evidence": "Judged from CSS and test (375px cannot be tried): html.ts:30-33 one row per day, names wrap; html.ts:35-45 7-column grid from 40rem; review-e2e-1.png is Monday-first. Test 'stacks the days on a phone...'."
     },
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "views.ts:66 escapes every name; test 'shows a name holding HTML as text' inserts '&lt;img src=x>' and is in the passing run (people cannot be added through the app)."
+      "evidence": "views.ts:66 escapes every name; test 'shows a name holding HTML as text' inserts '&lt;img src=x>'; zforge's run passed all 16 calendar-page tests. People cannot be added through the app."
     },
     {
       "criterion": 12,
@@ -123,12 +136,12 @@
     {
       "criterion": 13,
       "verdict": "met",
-      "evidence": "Judged from code and test (two query parameters cannot be sent): app.ts:59 uses URLSearchParams.get, the first value; test 'lets the first month decide' checks both orders and is in the passing run."
+      "evidence": "Judged from code and test (two query parameters cannot be sent): app.ts:59 URLSearchParams.get returns the first value; test 'lets the first month decide' checks both orders and passed."
     },
     {
       "criterion": 14,
       "verdict": "met",
-      "evidence": "The 400 pages link to /calendar?month=2026-12 (current month); main holds only the f​ixed message and link (review-e2e-2.png). Test 'does not repeat the refused value' passed."
+      "evidence": "The 400 pages link to /calendar?month=2026-12 and hold only the f​ixed message and that link, not the rejected value. Test 'does not repeat the refused value' passed."
     }
   ]
 }
