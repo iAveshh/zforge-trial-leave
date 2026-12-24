@@ -13,7 +13,7 @@ let base: string;
 
 beforeEach(async () => {
   db = openDatabase(':memory:', migrations).db;
-  store = new LeaveStore(db);
+  store = new LeaveStore(db, () => new Date('2027-01-04T12:00:00Z'));
   server = createApp(store, () => {}, () => new Date('2027-03-31T23:30:00Z'));
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
