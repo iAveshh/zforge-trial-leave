@@ -1,15 +1,17 @@
 # End to end, issue-11
 
-Run against http://127.0.0.1:3000.
+Run against the app zforge started. Screenshots: `review-e2e-1.png` (list), `review-e2e-2.png` (form).
 
-1. Pass: GET /requests/new shows an optional labelled `note` input; form POST without a note gave 303 (review-e2e-2.png).
-2. Pass: form POST with 200 emoji gave 303. The API case rests on the passing test `adds and lists %s`, not on a live request.
-3. Pass: form POST with 201 characters gave 400 with the message, dates and note kept, nothing saved.
-4. Pass: API POST with 201 characters gave 400 with the exact error, nothing saved.
-5. Pass: POST and GET /api/requests return `note` as text or null.
-6. Pass: null, empty and white space gave null; surrounding spaces were trimmed.
-7. Pass: `note: 7` gave 400 `Note must be text`.
-8. Pass: the list shows notes under the dates and the long word wraps (review-e2e-1.png). Names in the first column break mid-word (finding f-1). 375 pixels was not tried.
-9. Pass: the script note is escaped on the list and in the refilled form.
-10. Pass, by test only: an old database cannot be set up in the running app; the migration test passed in the trusted run.
-11. Pass: a line break (API) and NUL (form) gave 400 with the message, nothing saved.
+1. Pass. The form has a labelled, optional `note` input; a request without a note was saved.
+2. Pass. 200 emoji accepted by form (303) and API (201) (`review-e2e-1.png`).
+3. Pass. Over-limit form note: 400, message shown, values kept, nothing saved.
+4. Pass. Over-limit API note: 400 with the error, nothing saved.
+5. Pass. POST and GET return `note` as text or null.
+6. Pass. Blank stored as null, padded note trimmed.
+7. Pass. Number as note: 400 `Note must be text`, nothing saved.
+8. Pass. Notes shown under the dates and the long word wraps (`review-e2e-1.png`). Desktop width only.
+9. Pass. HTML escaped on the list and in the refilled form (`review-e2e-1.png`).
+10. Not exercised end to end. The migration test in the trusted run covers it.
+11. Pass. Line break (API) and NUL (form) refused, nothing saved.
+
+Previous findings: the Name column is no longer squeezed (`review-e2e-1.png`); the hint shows at the note field (`review-e2e-2.png`).

@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "f5c696dc1b3b37789be9993e70161ff5553740523e9742e14ff60cd4f3028621",
-  "at": "2026-12-24T00:59:44.282Z",
+  "round": 2,
+  "codeSig": "c0b169b6410e77dec55a32cb80b9661b57c33ce81102d5d00179de03b08ccf73",
+  "at": "2026-12-24T01:04:40.329Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -10,11 +10,13 @@
       "severity": "low",
       "file": "src/web/html.ts",
       "title": "Long notes squeeze the Name column, so names break mid-word on the list page",
-      "body": "With long notes in the list, the Dates column takes most of the table width. The first column has `overflow-wrap: anywhere`, so it can shrink below a word, and names split inside a word, also in rows that have no note. The spec says a request without a note looks as it does now. This was seen at desktop width with a 200-emoji note and a long unbroken word in the list; 375 pixels was not tried.\n\nOne option is to stop the note from widening its column, for example `.note { width: 0; min-width: 100%; overflow-wrap: anywhere; }`, then check the page in a browser. The existing style test still matches that rule.",
-      "status": "open",
-      "evidence": "zforge-work/e2e/review-e2e-1.png: \"Carla Mende / s\" and \"Elin Hauge / n\". src/web/html.ts:26-27: `td:first-child { overflow-wrap: anywhere; }` and `.note { overflow-wrap: anywhere; }`.",
+      "body": "F​ixed. The note no longer counts towards the column widths, and names stay whole with two 200-emoji notes and a long unbroken word in the list. This was checked at desktop width; 375 pixels cannot be tried with the review tools.",
+      "status": "fixed",
+      "evidence": "src/web/html.ts:27 `.note { width: 0; min-width: 100%; overflow-wrap: anywhere; }`. zforge-work/e2e/review-e2e-1.png shows every name on one line. test/app.test.ts 'keeps a long note from widening its column' is in the passing suite.",
       "line": 27,
-      "raisedRound": 1
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
     }
   ],
   "bodyOnly": [
@@ -24,16 +26,18 @@
       "file": "PR description",
       "title": "Should the form tell people that others can see the note?",
       "body": "Open question from the spec (zforge-evidence/issue-11/spec.md). The change stores free text that may be personal, for example about health, in the `note` column of `leave_requests` in SQLite. It is kept indefinitely, as editing and deleting are out of scope. Anyone who can reach the server can read it on the list page and through GET /api/requests; the sign-in is a demo. The spec's non-goals rule out hiding the note, but do not settle whether to warn the person typing it.\n\nOptions: (a) ship without a hint, as the spec has it; (b) add a short hint at the field, such as \"Everyone who can use this app can see the note\".",
-      "status": "open",
+      "status": "fixed",
       "evidence": "spec.md, Open questions: \"Should the form tell people that others can see the note? This spec adds no such hint.\" src/web/views.ts:46 label: \"Note (optional, at most 200 characters)\".",
-      "raisedRound": 1
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
     }
   ],
   "e2e": {
-    "passed": 11,
+    "passed": 10,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -49,28 +53,41 @@
         "low": 1,
         "decision": 1
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "c0b169b6410e77dec55a32cb80b9661b57c33ce81102d5d00179de03b08ccf73",
+      "at": "2026-12-24T01:04:40.329Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "GET /requests/new 200: labelled &lt;input type=text id=note name=note>, no required. POST /requests without note: 303, listed with note null (id 1)."
+      "evidence": "GET /requests/new 200: labelled text input name=note without required. POST /requests without a note: 303, listed with note null (id 1)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Form POST with 200 emoji: 303 and listed. API: test/app.test.ts 'adds and lists %s' (200 emoji) passed; rules.ts:21 counts code points for both paths."
+      "evidence": "200 emoji sent by form (303) and by POST /api/requests (201); both listed, 200 each in review-e2e-1.png. rules.ts:21 counts code points."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Form POST with 201 characters: 400, 'Note can be at most 200 characters', dates and note kept in the inputs; no such request in GET /api/requests."
+      "evidence": "Over-limit form POST: 400, 'Note can be at most 200 characters', dates and note refilled, nothing saved. Exactly 201: test 'refuses the note %j and keeps what was typed' passed."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "POST /api/requests with 201 characters: 400 {\"error\":\"Note can be at most 200 characters\"}; nothing saved (GET /api/requests)."
+      "evidence": "Over-limit POST /api/requests: 400 {\"error\":\"Note can be at most 200 characters\"}, nothing saved. Exactly 201: test 'refuses the note %j and saves nothing' passed."
     },
     {
       "criterion": 5,
@@ -80,27 +97,27 @@
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "API: null, empty and white-space notes returned null; ' Moving house ' returned 'Moving house'; form without note stored null."
+      "evidence": "Form without note stored null; API blank note returned null; padded script note came back trimmed. Absent, null and empty: test 'adds and lists %s' passed."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "POST /api/requests with note 7: 400 {\"error\":\"Note must be text\"}; nothing saved."
+      "evidence": "POST /api/requests with note 7: 400 {\"error\":\"Note must be text\"}; not in the later GET /api/requests."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "GET / shows each note in div.note under the dates; style .note { overflow-wrap: anywhere; }; review-e2e-1.png shows the long word wrapping."
+      "evidence": "GET / shows each note in div.note under the dates, style has overflow-wrap: anywhere; review-e2e-1.png shows the long word wrapping at desktop width."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "GET / shows &lt;script&gt;alert(1)&lt;/script&gt;; refused form refills value=\"&quot;&gt;&lt;script&gt;...\" escaped."
+      "evidence": "GET / shows &lt;script&gt;alert(1)&lt;/script&gt;; a refused form refills value=\"&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;\"."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "002_add_note.sql adds a nullable column; test/migrate.test.ts 'keeps requests from before the note column and gives them a null note' is in the passing trusted run (144 tests)."
+      "evidence": "002_add_note.sql adds a nullable column; test/migrate.test.ts 'keeps requests from before the note column and gives them a null note' is in the passing trusted run (146 tests)."
     },
     {
       "criterion": 11,
