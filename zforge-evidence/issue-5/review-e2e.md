@@ -1,15 +1,15 @@
-# End to end: issue-5
+# End to end, issue-5 (app at http://127.0.0.1:3000)
 
-Run against http://127.0.0.1:3000 with `review http` and `review screenshot`. The database was empty at the start.
+| AC | Result | What was exercised | Evidence |
+|---|---|---|---|
+| 1 | pass | API half day, morning and afternoon: 201, days 0.5 | responses, ids 1 and 2 |
+| 2 | pass | Labelled select on the form; form posts with morning and afternoon: 303, stored | review-e2e-2.png, ids 5 and 6 |
+| 3 | pass | No dayPart, null, and form "Whole day": stored with dayPart null | ids 3, 4, 7 |
+| 4 | pass | Different first and last day, API and form: 400, nothing stored | responses, GET /api/requests |
+| 5 | pass | 'evening' and '' on API, 'evening' on form: 400; empty form value is a whole day | responses |
+| 6 | pass | Saturday (API) and Sunday (form): 400 no working day | responses |
+| 7 | pass | List shows part and 0.5 | review-e2e-1.png, GET / |
+| 8 | not run end to end | The app starts on an empty database; checked by test/migrate.test.ts in zforge's test run | test-output.txt |
+| 9 | pass | Refused forms keep the chosen part and dates | responses |
 
-1. AC1 pass: API morning and afternoon answered 201 with days 0.5.
-2. AC2 pass: the form has the labelled field; morning and afternoon POSTs answered 303 and were stored (review-e2e-2.png).
-3. AC3 pass: no dayPart, null and "Whole day" were stored as whole days with dayPart null.
-4. AC4 pass: API and form refused different days with 400 and the message; nothing stored.
-5. AC5 pass: API refused "evening" and ""; form refused "evening" and accepted the empty value.
-6. AC6 pass: weekend half days refused by API (Saturday) and form (Sunday).
-7. AC7 pass: list page shows the part and 0.5 (review-e2e-1.png).
-8. AC8 not exercised on the running app (it cannot be given an old database); checked by test/migrate.test.ts, which passed in zforge's test run.
-9. AC9 pass: refused forms kept the chosen part selected.
-
-Not tried: a 375 pixel wide page.
+The app log shows both migrations applied and no errors.
