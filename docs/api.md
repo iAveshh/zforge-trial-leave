@@ -202,7 +202,7 @@ The size of the body is checked first, then the causes of 400 in the order below
 | 400 | `End date must be a real date as YYYY-MM-DD` | `endDate` is missing, is not a string, or is not a real date in that form |
 | 400 | `Start date must be no later than <date> (730 days after today)` | `startDate` is more than 730 days after today (UTC); `<date>` is the latest accepted start date |
 | 400 | `End date must not be before the start date` | `endDate` is earlier than `startDate` |
-| 400 | `A request can cover at most 366 calendar days` | the period is longer, counting both ends |
+| 400 | `A request can cover at most 90 calendar days` | the period is longer, counting both ends |
 | 400 | `Part of the day must be morning or afternoon` | `dayPart` is present and is not `morning`, `afternoon` or `null` |
 | 400 | `Half a day needs the same first and last day` | `dayPart` is `morning` or `afternoon` and `startDate` differs from `endDate` |
 | 400 | `The period has no working day` | the period holds no day from Monday to Friday that is not a listed public holiday |

@@ -1,6 +1,6 @@
 import { countLeaveDays, DAY_MS, isIsoDate } from './days.js';
 
-const MAX_CALENDAR_DAYS = 366;
+const MAX_CALENDAR_DAYS = 90;
 const MAX_DAYS_AHEAD = 730;
 const MAX_NOTE_LENGTH = 200;
 

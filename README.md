@@ -54,7 +54,7 @@ Set them as environment variables.
 | `POST /api/requests/<id>/decision` | the same as JSON: `{"decision": "approved", "actorId": 6}`, sent as `application/json` |
 | `GET /health` | `{"ok": true, "version": "0.1.0"}`, with the version from `package.json` |
 
-A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 366 calendar days. It can start at most 730 days after today (UTC). It is refused if it shares a calendar day, weekends included, with another request of the same person that is not declined. Dates are `YYYY-MM-DD`, handled in UTC.
+A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 90 calendar days. It can start at most 730 days after today (UTC). It is refused if it shares a calendar day, weekends included, with another request of the same person that is not declined. Dates are `YYYY-MM-DD`, handled in UTC.
 
 An unmatched request under `/api/` (an unknown path or an unsupported method) gets status 404 with `{"error":"Not found"}`; any other unmatched request gets a plain-text `Not found`.
 

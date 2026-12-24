@@ -50,7 +50,7 @@ describe('checkRequest', () => {
   it.each([
     ['two working days', '2027-01-04', '2027-01-05'],
     ['Saturday to Sunday', '2027-01-09', '2027-01-10'],
-    ['over 366 calendar days', '2028-01-01', '2029-01-01'],
+    ['over 90 calendar days', '2027-01-01', '2027-04-01'],
   ])('refuses half a day over %s', (_name, startDate, endDate) => {
     expect(() => checkRequest({ personId: 1, startDate, endDate, dayPart: 'morning' }, today)).toThrow(
       'Half a day needs the same first and last day',
@@ -69,14 +69,20 @@ describe('checkRequest', () => {
     );
   });
 
-  it('accepts 366 calendar days', () => {
-    expect(() => checkRequest({ ...good, startDate: '2028-01-01', endDate: '2028-12-31' }, today)).not.toThrow();
+  it('accepts 90 calendar days', () => {
+    expect(() => checkRequest({ ...good, startDate: '2027-01-01', endDate: '2027-03-31' }, today)).not.toThrow();
+  });
+
+  it('refuses 91 calendar days and names the limit', () => {
+    expect(() => checkRequest({ ...good, startDate: '2027-01-01', endDate: '2027-04-01' }, today)).toThrow(
+      new ValidationError('A request can cover at most 90 calendar days'),
+    );
   });
 
   it.each([
     ['end before start', { ...good, endDate: '2027-01-01' }],
     ['no leave days', { ...good, startDate: '2027-01-09', endDate: '2027-01-10' }],
-    ['over 366 calendar days', { ...good, startDate: '2028-01-01', endDate: '2029-01-01' }],
+    ['over 90 calendar days', { ...good, startDate: '2027-01-01', endDate: '2027-04-01' }],
     ['a date that does not exist', { ...good, startDate: '2027-02-30' }],
     ['a date that is not text', { ...good, endDate: 20270108 }],
     ['a zero id', { ...good, personId: 0 }],

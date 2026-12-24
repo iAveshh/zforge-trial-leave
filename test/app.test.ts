@@ -45,6 +45,8 @@ const postJson = (body: string) =>
 const week = { startDate: '2027-01-04', endDate: '2027-01-08' };
 const tooLate = { startDate: '2029-01-04', endDate: '2029-01-05' };
 const tooLateMessage = 'Start date must be no later than 2029-01-03 (730 days after today)';
+const tooLong = { startDate: '2027-01-01', endDate: '2027-04-01' };
+const tooLongMessage = 'A request can cover at most 90 calendar days';
 
 // The header also links to the form, so look only inside <main>.
 const mainOf = (html: string) => /<main>([\s\S]*)<\/main>/.exec(html)?.[1] ?? '';
@@ -224,6 +226,13 @@ describe('pages', () => {
     expect(html).toContain(tooLateMessage);
     expect(html).toContain('value="2029-01-04"');
     expect(html).toContain('value="2029-01-05"');
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('refuses 91 days in the form and stores nothing', async () => {
+    const response = await postForm('/requests', tooLong);
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain(tooLongMessage);
     expect(store.listRequests()).toEqual([]);
   });
 
@@ -922,6 +931,13 @@ describe('API', () => {
     const response = await postJson(JSON.stringify({ personId: 1, ...tooLate }));
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: tooLateMessage });
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('refuses 91 days and stores nothing', async () => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...tooLong }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: tooLongMessage });
     expect(store.listRequests()).toEqual([]);
   });
 });
