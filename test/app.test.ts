@@ -1410,8 +1410,7 @@ describe('skip link', () => {
     expect(/<a\b[^>]*>[^<]*<\/a>/.exec(html)?.[0]).toBe(link);
     expect(html).toContain(`<body>\n${link}\n<header>`);
     expect(html.match(/\sid="content"/g)).toHaveLength(1);
-    expect(html).toContain('<main id="content" tabindex="-1">');
-    expect(html.match(/<main\b/g)).toHaveLength(1);
+    expect(html.match(/<main\b[^>]*>/g)).toEqual(['<main id="content" tabindex="-1">']);
   });
 
   it('is clipped out of view only while it does not have the focus', async () => {
