@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import type { LeaveStore, Person } from '../db/store.js';
+import type { LeaveRequest, LeaveStore, Person } from '../db/store.js';
 import { currentMonth, daysOfMonth, namesAway, parseMonth } from '../leave/calendar.js';
 import { checkPeriod, DecisionError, ValidationError } from '../leave/rules.js';
 import { isSortKey, sortRequests } from '../leave/sort.js';
@@ -83,8 +83,16 @@ function currentPersonId(req: IncomingMessage, people: Person[]): number {
   return chosenPersonId(req, people) ?? people[0]!.id;
 }
 
-/** The order of the checks: body size, content type, path id, body, then the store's rules. */
-async function answerByApi(store: LeaveStore, req: IncomingMessage, res: ServerResponse, idText: string): Promise<void> {
+/**
+ * A JSON action on one request. The order of the checks: body size, content type, path id, body, then the store's
+ * rules, which `act` applies.
+ */
+async function actByApi(
+  req: IncomingMessage,
+  res: ServerResponse,
+  idText: string,
+  act: (id: number, input: Record<string, unknown>) => LeaveRequest,
+): Promise<void> {
   let body: string;
   try {
     body = await readBody(req);
@@ -106,9 +114,8 @@ async function answerByApi(store: LeaveStore, req: IncomingMessage, res: ServerR
   if (typeof input !== 'object' || input === null || Array.isArray(input)) {
     return sendJson(res, 400, { error: 'The body must be a JSON object' });
   }
-  const { decision, actorId } = input as Record<string, unknown>;
   try {
-    return sendJson(res, 200, store.answerRequest(id, decision, actorId));
+    return sendJson(res, 200, act(id, input as Record<string, unknown>));
   } catch (error) {
     if (!(error instanceof DecisionError)) throw error;
     return sendJson(res, error.status, { error: error.message });
@@ -143,7 +150,13 @@ async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, 
   }
 
   const apiDecision = /^\/api\/requests\/([^/]*)\/decision$/.exec(path);
-  if (req.method === 'POST' && apiDecision) return answerByApi(store, req, res, apiDecision[1]!);
+  if (req.method === 'POST' && apiDecision) {
+    return actByApi(req, res, apiDecision[1]!, (id, { decision, actorId }) => store.answerRequest(id, decision, actorId));
+  }
+  const apiCancel = /^\/api\/requests\/([^/]*)\/cancel$/.exec(path);
+  if (req.method === 'POST' && apiCancel) {
+    return actByApi(req, res, apiCancel[1]!, (id, { actorId }) => store.cancelRequest(id, actorId));
+  }
   const pageDecision = /^\/requests\/([^/]*)\/decision$/.exec(path);
   if (req.method === 'POST' && pageDecision) return answerByPage(store, req, res, pageDecision[1]!);
 

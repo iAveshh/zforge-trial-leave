@@ -1127,7 +1127,7 @@ describe('the rest', () => {
     expect(await response.text()).toBe('Not found');
   });
 
-  it.each(['/requests', '/act-as', '/api/requests', '/api/requests/1/decision', '/requests/1/decision'])('answers 413 to a body over 16 KB on %s', async (path) => {
+  it.each(['/requests', '/act-as', '/api/requests', '/api/requests/1/decision', '/requests/1/decision', '/api/requests/1/cancel'])('answers 413 to a body over 16 KB on %s', async (path) => {
     const response = await request(path, { method: 'POST', body: 'x'.repeat(16 * 1024 + 1) });
     expect(response.status).toBe(413);
     expect(store.listRequests()).toEqual([]);
@@ -1387,6 +1387,78 @@ describe('decision buttons', () => {
 
   it('lets the buttons wrap inside the table', async () => {
     expect(await list(6)).toContain('form.decide { display: flex; flex-wrap: wrap;');
+  });
+});
+
+describe('API cancellation', () => {
+  const cancel = (id: number | string, body: string, type = 'application/json') =>
+    request(`/api/requests/${id}/cancel`, { method: 'POST', body, headers: { 'content-type': type } });
+  const owner = JSON.stringify({ actorId: 2 });
+  const add = () => store.addRequest({ personId: 2, ...week }).id;
+
+  it('cancels and returns the request', async () => {
+    const id = add();
+    const response = await cancel(id, owner);
+    expect(response.status).toBe(200);
+    const updated = await response.json();
+    expect(updated).toMatchObject({ id, status: 'cancelled' });
+    expect(await (await request(`/api/requests/${id}`)).json()).toEqual(updated);
+  });
+
+  it.each([1, 6, 99])('answers 403 to actor %d', async (actorId) => {
+    const response = await cancel(add(), JSON.stringify({ actorId }));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: 'You can only cancel your own request' });
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it.each(['approved', 'declined', 'cancelled'])('answers 409 to a request that is %s', async (status) => {
+    const id = add();
+    if (status === 'cancelled') store.cancelRequest(id, 2);
+    else store.answerRequest(id, status, 6);
+    const response = await cancel(id, owner);
+    expect(response.status).toBe(409);
+    expect(store.listRequests()).toMatchObject([{ status }]);
+  });
+
+  it.each(['999', '0', '-1', '1.5', 'abc', ''])('answers 404 to the id %j', async (id) => {
+    const response = await cancel(id, owner);
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: 'No such request' });
+  });
+
+  it.each(['', '{"actorId":', '7', 'null', '[]', '{}', '{"actorId":"2"}', '{"actorId":0}'])(
+    'answers 400 to the body %j',
+    async (body) => {
+      const response = await cancel(add(), body);
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: expect.any(String) });
+      expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+    },
+  );
+
+  it.each(['text/plain', 'application/x-www-form-urlencoded'])('answers 415 to the content type %s', async (type) => {
+    expect((await cancel(add(), owner, type)).status).toBe(415);
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it('answers 415 without a content type', async () => {
+    const id = add();
+    const body = new TextEncoder().encode(owner);
+    expect((await request(`/api/requests/${id}/cancel`, { method: 'POST', body })).status).toBe(415);
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it('refuses to have a cancelled request answered', async () => {
+    const id = add();
+    await cancel(id, owner);
+    const response = await request(`/api/requests/${id}/decision`, {
+      method: 'POST',
+      body: JSON.stringify({ decision: 'approved', actorId: 6 }),
+      headers: { 'content-type': 'application/json' },
+    });
+    expect(response.status).toBe(409);
+    expect(store.listRequests()).toMatchObject([{ status: 'cancelled' }]);
   });
 });
 
