@@ -112,6 +112,20 @@ describe('calendar page', () => {
     expect(html).not.toContain('zzqq');
   });
 
+  it('stacks the days on a phone and uses a Monday-first grid from 40rem', async () => {
+    const { html } = await get('/calendar?month=2027-01');
+    expect(html).toContain('<meta name="viewport" content="width=device-width, initial-scale=1">');
+    const styles = /<style>([\s\S]*)<\/style>/.exec(html)![1]!;
+    const [narrow = '', wide = ''] = styles.split('@media (min-width: 40rem)');
+    expect(narrow).toContain('.weekend { background: #eef1f4; color: #52606d; }');
+    expect(narrow).toContain('.names li { overflow-wrap: anywhere; }');
+    expect(narrow).not.toContain('grid');
+    expect(wide).toContain('grid-template-columns: repeat(7, minmax(0, 1fr))');
+    for (let column = 1; column <= 7; column += 1) {
+      expect(wide).toContain(`.starts-${column} { grid-column-start: ${column}; }`);
+    }
+  });
+
   it('lets the first month decide', async () => {
     const good = await get('/calendar?month=2027-01&month=bad');
     expect(good.status).toBe(200);
