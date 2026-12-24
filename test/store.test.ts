@@ -13,6 +13,28 @@ describe('LeaveStore', () => {
     expect(people.filter((person) => person.role === 'manager')).toHaveLength(1);
   });
 
+  it('puts three people in Maple and three in Cedar', () => {
+    const teams = newStore().listPeople().map((person) => [person.id, person.team]);
+    expect(teams).toEqual([
+      [1, 'Maple'],
+      [2, 'Maple'],
+      [3, 'Maple'],
+      [4, 'Cedar'],
+      [5, 'Cedar'],
+      [6, 'Cedar'],
+    ]);
+    expect(newStore().getPerson(4)?.team).toBe('Cedar');
+  });
+
+  it.each([
+    [null, /NOT NULL/],
+    ['', /CHECK/],
+  ])('refuses a person whose team is %j', (team, message) => {
+    const { db } = openDatabase(':memory:', migrations);
+    const insert = db.prepare("INSERT INTO people (id, name, role, team) VALUES (7, 'Gus Lind', 'employee', ?)");
+    expect(() => insert.run(team)).toThrow(message);
+  });
+
   it('finds a person, or nothing', () => {
     const store = newStore();
     expect(store.getPerson(1)).toEqual(store.listPeople().find((person) => person.id === 1));

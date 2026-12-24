@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
@@ -122,6 +122,30 @@ describe('openDatabase', () => {
     const { db } = openDatabase(file, migrations);
     db.close();
     expect(existsSync(file)).toBe(true);
+  });
+
+  it('gives the people of a database with only 001 their teams and keeps its request', () => {
+    const file = join(tempFolder(), 'leave.db');
+    const onlyFirst = tempFolder({ '001_first.sql': readFileSync(join(migrations, '001_first.sql'), 'utf8') });
+    const first = openDatabase(file, onlyFirst);
+    first.db.exec("INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (4, '2027-01-04', '2027-01-08')");
+    const people = first.db.prepare('SELECT id, name, role FROM people ORDER BY id').all();
+    const requests = first.db.prepare('SELECT * FROM leave_requests').all();
+    first.db.close();
+
+    const second = openDatabase(file, migrations);
+    expect(second.applied).toEqual(readdirSync(migrations).sort().slice(1));
+    expect(second.db.prepare('SELECT id, name, role FROM people ORDER BY id').all()).toEqual(people);
+    expect(second.db.prepare('SELECT * FROM leave_requests').all()).toEqual(requests);
+    expect(second.db.prepare('SELECT team FROM people ORDER BY id').all().map((row) => row.team)).toEqual([
+      'Maple',
+      'Maple',
+      'Maple',
+      'Cedar',
+      'Cedar',
+      'Cedar',
+    ]);
+    second.db.close();
   });
 
   it('keeps the data and runs no migration twice when opened again', () => {

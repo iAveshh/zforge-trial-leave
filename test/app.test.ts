@@ -122,6 +122,21 @@ describe('API', () => {
     expect(await response.json()).toEqual(store.listPeople());
   });
 
+  it('gives every person a team next to id, name and role', async () => {
+    const people = await (await request('/api/people')).json();
+    expect(people).toHaveLength(6);
+    expect(people[0]).toEqual({ id: 1, name: 'Asha Verma', role: 'employee', team: 'Maple' });
+    expect(people[5]).toEqual({ id: 6, name: 'Farid Haddad', role: 'manager', team: 'Cedar' });
+    expect(people.map((person: { team: string }) => person.team)).toEqual([
+      'Maple',
+      'Maple',
+      'Maple',
+      'Cedar',
+      'Cedar',
+      'Cedar',
+    ]);
+  });
+
   it('lists requests, all or for one person', async () => {
     const one = store.addRequest({ personId: 1, ...week });
     const two = store.addRequest({ personId: 2, ...week });

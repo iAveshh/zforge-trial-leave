@@ -6,6 +6,7 @@ export interface Person {
   id: number;
   name: string;
   role: 'employee' | 'manager';
+  team: string;
 }
 
 export interface LeaveRequest {
@@ -24,7 +25,7 @@ const SELECT_REQUESTS = `
   FROM leave_requests r JOIN people p ON p.id = r.person_id`;
 
 function toPerson(row: Record<string, SQLOutputValue>): Person {
-  return { id: Number(row.id), name: String(row.name), role: row.role as Person['role'] };
+  return { id: Number(row.id), name: String(row.name), role: row.role as Person['role'], team: String(row.team) };
 }
 
 function toRequest(row: Record<string, SQLOutputValue>): LeaveRequest {
@@ -46,11 +47,11 @@ export class LeaveStore {
   constructor(private readonly db: DatabaseSync) {}
 
   listPeople(): Person[] {
-    return this.db.prepare('SELECT id, name, role FROM people ORDER BY id').all().map(toPerson);
+    return this.db.prepare('SELECT id, name, role, team FROM people ORDER BY id').all().map(toPerson);
   }
 
   getPerson(id: number): Person | undefined {
-    const row = this.db.prepare('SELECT id, name, role FROM people WHERE id = ?').get(id);
+    const row = this.db.prepare('SELECT id, name, role, team FROM people WHERE id = ?').get(id);
     return row && toPerson(row);
   }
 
