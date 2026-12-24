@@ -39,9 +39,29 @@
     "at": "2026-12-24T03:36:11.698Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:56:34.919Z",
+    "advisorError": "no advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. All nine criteria have an implementation and a test; mode 0600 follows the owner's decision and is documented. For the human: spec.md still says umask, test/ is type-checked only by CI, Windows and a manual backup and restore are not verified.",
+    "at": "2026-12-24T03:56:59.142Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:57:01.131Z",
+    "advisorError": "no advisor tool is available in this harness run"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Evidence is complete; deploy risk is low and reversible: sandbox with a temporary database, no migration, schema or dependency change. The workflow's test rerun must be green on the final commit, and the sandbox deploy does not exercise the backup script.",
-    "at": "2026-12-24T03:36:40.971Z"
+    "summary": "APPROVE, provided the workflow's test and build rerun passes on the final commit. Sandbox deploy with a temporary database, no migration, schema or dependency change, nothing irreversible; it does not run the backup script, which only the tests cover.",
+    "at": "2026-12-24T03:57:01.771Z"
   }
 ]
