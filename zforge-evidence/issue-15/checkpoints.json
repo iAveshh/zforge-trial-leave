@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:46:04.026Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE, no blocking risk. Added criteria for the repeated parameter, ignored parameters, the error pages and the non-echo, and a differing cookie person. For the plan: assert on each select and on table rows separately; update the README route table.",
+    "at": "2026-12-24T00:46:20.832Z"
+  }
+]
