@@ -44,7 +44,8 @@ export function newRequestPage(
 </div>
 <div class="field">
 <label for="note">Note (optional, at most 200 characters)</label>
-<input type="text" id="note" name="note" value="${escapeHtml(form.note)}">
+<input type="text" id="note" name="note" value="${escapeHtml(form.note)}" aria-describedby="note-hint">
+<p id="note-hint">Everyone who can use this app can see the note.</p>
 </div>
 <button type="submit">Send request</button>
 </form>`;

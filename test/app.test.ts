@@ -102,8 +102,13 @@ describe('pages', () => {
   it('has an optional single-line note field without maxlength', async () => {
     const html = await (await request('/requests/new')).text();
     expect(html).toContain('<label for="note">Note (optional, at most 200 characters)</label>');
-    expect(html).toContain('<input type="text" id="note" name="note" value="">');
+    expect(html).toContain('<input type="text" id="note" name="note" value="" aria-describedby="note-hint">');
     expect(html).not.toContain('maxlength');
+  });
+
+  it('says at the note field that others can see the note', async () => {
+    const html = await (await request('/requests/new')).text();
+    expect(html).toContain('<p id="note-hint">Everyone who can use this app can see the note.</p>');
   });
 
   it.each([
