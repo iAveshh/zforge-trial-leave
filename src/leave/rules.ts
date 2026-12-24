@@ -2,6 +2,7 @@ import { countLeaveDays, DAY_MS, isIsoDate } from './days.js';
 
 const MAX_CALENDAR_DAYS = 366;
 const MAX_DAYS_AHEAD = 730;
+const MAX_DAYS_BEHIND = 7;
 const MAX_NOTE_LENGTH = 200;
 
 /** Input that breaks a rule. The message is shown to the user. */
@@ -67,6 +68,10 @@ export function checkRequest(
   const latestStart = new Date(Date.parse(todayDate) + MAX_DAYS_AHEAD * DAY_MS).toISOString().slice(0, 10);
   if (startDate > latestStart) {
     throw new ValidationError(`Start date must be no later than ${latestStart} (${MAX_DAYS_AHEAD} days after today)`);
+  }
+  const earliestStart = new Date(Date.parse(todayDate) - MAX_DAYS_BEHIND * DAY_MS).toISOString().slice(0, 10);
+  if (startDate < earliestStart) {
+    throw new ValidationError(`Start date must be no earlier than ${earliestStart} (${MAX_DAYS_BEHIND} days before today)`);
   }
   if (endDate < startDate) {
     throw new ValidationError('End date must not be before the start date');

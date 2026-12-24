@@ -45,6 +45,8 @@ const postJson = (body: string) =>
 const week = { startDate: '2027-01-04', endDate: '2027-01-08' };
 const tooLate = { startDate: '2029-01-04', endDate: '2029-01-05' };
 const tooLateMessage = 'Start date must be no later than 2029-01-03 (730 days after today)';
+const tooEarly = { startDate: '2026-12-27', endDate: '2027-01-08' };
+const tooEarlyMessage = 'Start date must be no earlier than 2026-12-28 (7 days before today)';
 
 // The header also links to the form, so look only inside <main>.
 const mainOf = (html: string) => /<main>([\s\S]*)<\/main>/.exec(html)?.[1] ?? '';
@@ -224,6 +226,15 @@ describe('pages', () => {
     expect(html).toContain(tooLateMessage);
     expect(html).toContain('value="2029-01-04"');
     expect(html).toContain('value="2029-01-05"');
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('refuses a start too far back in the form and keeps the typed values', async () => {
+    const response = await postForm('/requests', { ...tooEarly, note: 'Flu' });
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).toContain(tooEarlyMessage);
+    for (const value of [tooEarly.startDate, tooEarly.endDate, 'Flu']) expect(html).toContain(`value="${value}"`);
     expect(store.listRequests()).toEqual([]);
   });
 
@@ -923,6 +934,32 @@ describe('API', () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: tooLateMessage });
     expect(store.listRequests()).toEqual([]);
+  });
+
+  it('refuses a start too far back', async () => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...tooEarly }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: tooEarlyMessage });
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  // Criterion 7: the limit is for new requests only.
+  it('still lists, exports, shows and answers a stored request older than the limit', async () => {
+    db.prepare('INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (2, ?, ?)').run(
+      '2026-11-02',
+      '2026-11-06',
+    );
+    const [stored] = store.listRequests();
+    expect(await (await request('/api/requests')).json()).toEqual([stored]);
+    expect(await (await request('/')).text()).toContain('datetime="2026-11-02"');
+    expect(await (await request('/export.csv')).text()).toContain('"Ben Okafor",2026-11-02,2026-11-06');
+    expect(await (await request('/calendar?month=2026-11')).text()).toContain('<li>Ben Okafor</li>');
+    const answered = await request(`/api/requests/${stored!.id}/decision`, {
+      method: 'POST',
+      body: JSON.stringify({ decision: 'approved', actorId: 6 }),
+      headers: { 'content-type': 'application/json' },
+    });
+    expect(answered.status).toBe(200);
   });
 });
 

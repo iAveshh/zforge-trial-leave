@@ -139,6 +139,14 @@ describe('LeaveStore', () => {
     expect(store.listRequests()).toEqual([]);
   });
 
+  it('stores nothing for a start more than 7 days ago', () => {
+    const store = newStore();
+    expect(() => store.addRequest({ personId: 1, startDate: '2026-12-27', endDate: '2027-01-08' })).toThrow(
+      'Start date must be no earlier than 2026-12-28 (7 days before today)',
+    );
+    expect(store.listRequests()).toEqual([]);
+  });
+
   it('refuses a request that breaks the rules', () => {
     expect(() => newStore().addRequest({ personId: 1, startDate: '2027-01-08', endDate: '2027-01-04' })).toThrow(
       ValidationError,
