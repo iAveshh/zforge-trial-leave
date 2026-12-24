@@ -43,7 +43,10 @@ function toRequest(row: Record<string, SQLOutputValue>): LeaveRequest {
 }
 
 export class LeaveStore {
-  constructor(private readonly db: DatabaseSync) {}
+  constructor(
+    private readonly db: DatabaseSync,
+    private readonly now: () => Date = () => new Date(),
+  ) {}
 
   listPeople(): Person[] {
     return this.db.prepare('SELECT id, name, role FROM people ORDER BY id').all().map(toPerson);
@@ -55,7 +58,7 @@ export class LeaveStore {
   }
 
   addRequest(input: unknown): LeaveRequest {
-    const { personId, startDate, endDate } = checkRequest(input);
+    const { personId, startDate, endDate } = checkRequest(input, this.now());
     if (!this.getPerson(personId)) throw new ValidationError(`No person has the id ${personId}`);
     const { lastInsertRowid } = this.db
       .prepare('INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (?, ?, ?)')

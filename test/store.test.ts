@@ -4,7 +4,8 @@ import { LeaveStore } from '../src/db/store.js';
 import { ValidationError } from '../src/leave/rules.js';
 import { migrations } from './helpers.js';
 
-const newStore = () => new LeaveStore(openDatabase(':memory:', migrations).db);
+const today = () => new Date('2027-01-04T12:00:00Z');
+const newStore = () => new LeaveStore(openDatabase(':memory:', migrations).db, today);
 
 describe('LeaveStore', () => {
   it('has six people, one of them a manager', () => {
@@ -54,5 +55,15 @@ describe('LeaveStore', () => {
     expect(() => newStore().addRequest({ personId: 1, startDate: '2027-01-08', endDate: '2027-01-04' })).toThrow(
       ValidationError,
     );
+  });
+
+  it('reads its clock for each request', () => {
+    let now = new Date('2027-01-04T23:59:59Z');
+    const store = new LeaveStore(openDatabase(':memory:', migrations).db, () => now);
+    const request = { personId: 1, startDate: '2029-01-04', endDate: '2029-01-04' };
+    expect(() => store.addRequest(request)).toThrow('730 days after today');
+    expect(store.listRequests()).toEqual([]);
+    now = new Date('2027-01-05T00:00:00Z');
+    expect(store.addRequest(request)).toMatchObject(request);
   });
 });
