@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "8a18c6a4bda6bac756796543c760389196fb854d25e73bb3123abea0e721934a",
-  "at": "2026-12-24T03:34:31.099Z",
+  "at": "2026-12-24T03:41:48.723Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -21,12 +21,25 @@
     "passed": 6,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "8a18c6a4bda6bac756796543c760389196fb854d25e73bb3123abea0e721934a",
       "at": "2026-12-24T03:34:31.099Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "8a18c6a4bda6bac756796543c760389196fb854d25e73bb3123abea0e721934a",
+      "at": "2026-12-24T03:41:48.723Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -41,32 +54,32 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "After adding a request for person 2, GET /?personId=2 (200) has Name, Dates and Days links ending &amp;personId=2 (views.ts:27, 82); test app.test.ts:532 checks all three, 547/547 passed."
+      "evidence": "After POST /api/requests for person 2 (201), GET /?personId=2 (200) has Name, Dates and Days links ending &amp;personId=2 (views.ts:27, 82); test app.test.ts:532 checks all three; 547/547 passed."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "GET /?sort=name and ?sort=days have the hidden sort field with that value; GET / and ?sort=start have none (views.ts:45); tests app.test.ts:541 and 545 passed."
+      "evidence": "GET /?sort=name and /?sort=days (200) have the hidden sort field with that value; GET /?sort=start and /?personId=2 have none (views.ts:45); tests app.test.ts:541 and 545; suite passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "app.ts:164 passes sort; views.ts:120 passes it to filterForm; test app.test.ts:659 (abc, name and days, status 400) passed. GET /?personId=abc gives 400 live; the two-parameter query cannot be sent with the review tools."
+      "evidence": "app.ts:164 passes sort; views.ts:120 passes it to filterForm; test app.test.ts:659 (abc, name and days, status 400), suite passed. GET /?personId=abc gives 400 live; a two-parameter query cannot be sent with the review tools."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "app.ts:168 passes sort; views.ts:120 passes it to filterForm; test app.test.ts:659 (99, name and days, status 404) passed. GET /?personId=99 gives 404 live; the two-parameter query cannot be sent with the review tools."
+      "evidence": "app.ts:168 passes sort; views.ts:120 passes it to filterForm; test app.test.ts:659 (99, name and days, status 404), suite passed. GET /?personId=99 gives 404 live; a two-parameter query cannot be sent with the review tools."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Live GET /?personId=abc (400) and /?personId=99 (404) have no sort field; views.ts:45 omits it for start; test app.test.ts:663 covers absent and sort=start on both pages and passed."
+      "evidence": "Live GET /?personId=abc (400) and /?personId=99 (404) have no sort field; views.ts:45 omits it for start; test app.test.ts:663 covers absent and sort=start on both pages; suite passed."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "GET /?sort=status gives 400 `Unknown sort order` (app.ts:154, checked before personId); test app.test.ts:667 covers it with both bad personId values and passed."
+      "evidence": "GET /?sort=status gives 400 `Unknown sort order` (app.ts:154, checked before personId); test app.test.ts:667 covers it with both bad personId values; suite passed."
     }
   ]
 }

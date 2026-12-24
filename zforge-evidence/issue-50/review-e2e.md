@@ -1,14 +1,8 @@
-# End to end: issue-50
+# End to end, issue-50, round 2
 
-The app was running at http://127.0.0.1:3000. One request for person 2 was added with `POST /api/requests` (201).
-
-A query with two parameters cannot be sent with the review tools. Where a criterion needs `personId` and `sort` together, that part was judged from the code and the passing tests.
-
-| AC | Exercised | Result |
-| --- | --- | --- |
-| 1 | `GET /?personId=2`: Name, Dates and Days links carry `personId=2` | pass |
-| 2 | `GET /?sort=name`, `?sort=days`: hidden field present. `GET /`, `?sort=start`: absent | pass |
-| 3 | `GET /?personId=abc`: 400 with the filter form. Order kept: from `test/app.test.ts` only | pass |
-| 4 | `GET /?personId=99`: 404 with the filter form (`review-e2e-1.png`). Order kept: from `test/app.test.ts` only | pass |
-| 5 | `GET /?personId=abc`, `?personId=99`: no `sort` field. `sort=start` on these pages: from tests | pass |
-| 6 | `GET /?sort=status`: 400 `Unknown sort order` | pass |
+1. Sort links keep `personId`: pass. POST /api/requests for person 2 (201), then GET /?personId=2 (200): all three links carry personId=2.
+2. List filter form keeps the order: pass. GET /?sort=name and /?sort=days have the hidden field; /?sort=start and /?personId=2 have none.
+3. 400 error page keeps the order: pass. GET /?personId=abc gives 400 live. The query with a sort order has two parameters and cannot be sent here; judged from test/app.test.ts:659.
+4. 404 error page keeps the order: pass. GET /?personId=99 gives 404 live (review-e2e-1.png). With a sort order: judged from test/app.test.ts:659.
+5. No `sort` field on error pages for start or absent: pass. Live pages with no sort have no field; `sort=start` judged from test/app.test.ts:663.
+6. Unknown sort order: pass. GET /?sort=status gives 400 `Unknown sort order`.
