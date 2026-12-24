@@ -24,5 +24,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: all ten acceptance criteria and design items covered, order respects dependencies, tests first, expected results checked by hand. Non-blocking: CI also type-checks test files, which the build's commands do not; no type error seen by reading. No change to the plan.",
     "at": "2026-12-24T00:35:30.364Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:46:22.028Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all ten acceptance criteria covered by code and tests, the read-failure fix is correct, security.md matches the code, open questions and unverified items are disclosed. Reviewer read only; did not run tests.",
+    "at": "2026-12-24T00:46:41.053Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:46:43.821Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete and consistent; deploy risk low and reversible (sandbox start and health check, temporary database, no migration). Notes: recorded test output predates d043211 until the workflow re-runs tests; test type-check not verified; the health check does not call the export.",
+    "at": "2026-12-24T00:47:09.364Z"
   }
 ]
