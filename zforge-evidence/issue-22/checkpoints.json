@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:03:35.016Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE, no spec change needed. Notes for the plan: filter cancelled out of the calendar and fix its comment; update list-page tests expecting a bare pending cell; add the cancel route to the route and error lists in docs/api.md; widen the DecisionError comment.",
+    "at": "2026-12-24T02:03:57.333Z"
+  }
+]
