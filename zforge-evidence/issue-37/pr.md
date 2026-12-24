@@ -1,4 +1,4 @@
-# Guard the start page's database work as requests grow (issue-37)
+# Guard the start page's database work as requests grow
 
 ## Why
 
@@ -13,11 +13,11 @@ Three new test files and no change to the app's code or data:
 - a test helper that records every SQL statement execution on a database, with its own test;
 - a test of the start page with 0, 1 and 5,000 stored requests that checks the statement count stays the same, exactly one statement reads the requests, each request has its days counted once, and the page shows one page of 50 rows.
 
-The acceptance criterion on rows was changed after the spec and plan approvals, from 5,000 rows to 50, because the list now has pages. The plan still shows the old number.
+The acceptance criterion on rows was changed after the original spec and plan approvals, from 5,000 rows to 50, because the list now has pages. The plan still shows the old number.
 
 ## How verified
 
-The tests (536 passed) and the build passed. To check that the start page tests can fail, the list function was temporarily changed to do extra work for each request: both tests failed, and the change was then removed. The code and security reviews had no findings. The security review was done by reading the diff, and no dependency scanner was run. The page was not timed against a target.
+After the latest merge of the main branch, the tests (831 passed) and the build passed. In an earlier run, the list function was temporarily changed to do extra work for each request to check that the start page tests can fail: both failed, and the change was then removed. That check was not repeated after the latest merge. The code and security reviews had no findings. The security review was done by reading the diff, and no dependency scanner was run. The page was not timed against a target.
 
 - AC1: test/start-page.test.ts, "runs as many statements for 5,000 requests as for none, one of them reading the requests" - passed
 - AC2: test/start-page.test.ts, "runs as many statements for 5,000 requests as for none, one of them reading the requests" - passed

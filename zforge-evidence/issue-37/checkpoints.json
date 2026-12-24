@@ -65,16 +65,29 @@
     "at": "2026-12-24T03:45:17.704Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:20:19.946Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-4 covered by the tests, review.md and security.md match the three test files. Tests (831) and build pass on the current head; recorded test output predates the latest merge of main. AC3 wording changed after approvals and plan.md is out of date, both disclosed. The reviewer could not run git; the diff file list was checked in the verify run.",
+    "at": "2026-12-24T04:20:41.069Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T04:11:50.197Z",
-    "advisorError": "No advisor tool is available in this harness"
+    "at": "2026-12-24T04:20:46.302Z",
+    "advisorError": "No advisor tool is available in this run"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Verified evidence is complete (npm test 536/536 and build pass, all six criteria evidenced, security review clean, AI review green). The change is tests only. The sandbox deploy runs locally with a temporary database: no real hosting or persistent data, nothing irreversible. Note for the approver: spec.md and plan.md are partly outdated after paging (disclosed in pr.md and review.md), and the page is not made faster.",
-    "at": "2026-12-24T04:12:18.641Z"
+    "summary": "APPROVE: test-only change; the sandbox deploy script is local, uses a temporary database and runs no real migration, so nothing is irreversible. Recorded test and deploy results predate the latest merge of main and need recording again; tests and build pass on the current head.",
+    "at": "2026-12-24T04:21:04.266Z"
   }
 ]
