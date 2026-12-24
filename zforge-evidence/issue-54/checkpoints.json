@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:06:52.555Z",
+    "advisorError": "advisor tool is not available in this harness session"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS: the test list missed the store test 'lists the requests that overlap a period', which adds December 2026 starts under a 4 January 2027 clock. Confirmed and added to the spec, with a note to keep a public holiday in the moved no-working-day periods. No other findings.",
+    "at": "2026-12-24T02:07:35.481Z"
+  }
+]
