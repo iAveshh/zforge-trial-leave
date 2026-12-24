@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:41:15.998Z",
+    "advisorError": "advisor tool is not available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE, no blockers. Applied: added AC4 for the startup failure on a missing version; noted the health test update, a different working directory for the copy test, and that the historical plan in docs stays unchanged.",
+    "at": "2026-12-24T00:41:36.276Z"
+  }
+]
