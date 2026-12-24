@@ -7,6 +7,7 @@ export interface Person {
   id: number;
   name: string;
   role: 'employee' | 'manager';
+  allowanceDays: number;
   team: string;
 }
 
@@ -25,12 +26,20 @@ export interface LeaveRequest {
   days: number;
 }
 
+const SELECT_PEOPLE = 'SELECT id, name, role, team, allowance_days FROM people';
+
 const SELECT_REQUESTS = `
   SELECT r.id, r.person_id, p.name, r.start_date, r.end_date, r.type, r.day_part, r.note, r.status, r.created_at
   FROM leave_requests r JOIN people p ON p.id = r.person_id`;
 
 function toPerson(row: Record<string, SQLOutputValue>): Person {
-  return { id: Number(row.id), name: String(row.name), role: row.role as Person['role'], team: String(row.team) };
+  return {
+    id: Number(row.id),
+    name: String(row.name),
+    role: row.role as Person['role'],
+    team: String(row.team),
+    allowanceDays: Number(row.allowance_days),
+  };
 }
 
 function toRequest(row: Record<string, SQLOutputValue>): LeaveRequest {
@@ -70,11 +79,11 @@ export class LeaveStore {
   }
 
   listPeople(): Person[] {
-    return this.db.prepare('SELECT id, name, role, team FROM people ORDER BY id').all().map(toPerson);
+    return this.db.prepare(`${SELECT_PEOPLE} ORDER BY id`).all().map(toPerson);
   }
 
   getPerson(id: number): Person | undefined {
-    const row = this.db.prepare('SELECT id, name, role, team FROM people WHERE id = ?').get(id);
+    const row = this.db.prepare(`${SELECT_PEOPLE} WHERE id = ?`).get(id);
     return row && toPerson(row);
   }
 

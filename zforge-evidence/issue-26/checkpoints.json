@@ -1,0 +1,67 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:59:22.908Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE, nothing blocking. Added the explanatory line to criterion 1. For the plan and tests: a year-end case across the 2027-01-01 holiday, and a clock test where the figures differ between the two years. Sick and other leave counting stays an open question for the spec gate.",
+    "at": "2026-12-24T04:59:46.592Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T05:06:43.341Z",
+    "advisorError": "no advisor tool is available in this run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Reviewer read report.ts on origin/main: leaveReport already counts pending and approved only, by type, clipped to the year, half day 0.5, so no change to the shared function is expected. Noted outdated 'not read' text and that the holiday-list risk applies only to whole days. Both applied to the spec.",
+    "at": "2026-12-24T05:07:11.082Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T05:14:39.076Z",
+    "advisorError": "No advisor tool is available in this session"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all 13 acceptance criteria covered, test data and expected counts match the calendar, existing person page tests still hold, report.ts needs no change. No changes made to the plan.",
+    "at": "2026-12-24T05:15:16.130Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T05:26:24.228Z",
+    "advisorError": "No advisor tool is available in this session"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: acceptance criteria 1-13 covered, the page uses the shared count, security.md agrees with the code, 904 tests and build pass. Reviewer could not run git; the changed-file list and untouched report.ts were checked by the verifying agent from the diff.",
+    "at": "2026-12-24T05:26:44.059Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T05:26:55.712Z",
+    "advisorError": "No advisor tool is available in this session"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence present and consistent; the sandbox deploy uses a temporary database and touches no persistent data; no schema, API, dependency or configuration change, so a revert rolls back fully. Test result file predates the last small refactor; tests and build passed after it and the workflow re-runs them.",
+    "at": "2026-12-24T05:27:15.472Z"
+  }
+]

@@ -1,0 +1,73 @@
+$ npm test
+
+> leave-planner@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-leave/zforge-trial-leave[39m
+
+ [32m✓[39m test/store.test.ts [2m([22m[2m97 tests[22m[2m)[22m[33m 349[2mms[22m[39m
+ [32m✓[39m test/calendar-page.test.ts [2m([22m[2m40 tests[22m[2m)[22m[33m 413[2mms[22m[39m
+ [32m✓[39m test/migrate.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 170[2mms[22m[39m
+ [32m✓[39m test/rules.test.ts [2m([22m[2m85 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m test/app.test.ts [2m([22m[2m463 tests[22m[2m)[22m[33m 1820[2mms[22m[39m
+ [32m✓[39m test/person-page.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 85[2mms[22m[39m
+ [32m✓[39m test/calendar.test.ts [2m([22m[2m32 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m test/report-page.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 110[2mms[22m[39m
+ [32m✓[39m test/report.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+[90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mruns as many statements for 5,000 requests as for none, one of them reading the requests
+[22m[39m2026-12-24T05:37:24.194Z GET / 200 3ms
+
+[90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mruns as many statements for 5,000 requests as for none, one of them reading the requests
+[22m[39m2026-12-24T05:37:24.209Z GET / 200 1ms
+
+[90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mruns as many statements for 5,000 requests as for none, one of them reading the requests
+[22m[39m2026-12-24T05:37:24.235Z GET / 200 49ms
+
+[90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mcounts the days of each request once and shows one page of rows
+[22m[39m2026-12-24T05:37:24.312Z GET / 200 25ms
+
+ [32m✓[39m test/start-page.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 157[2mms[22m[39m
+ [32m✓[39m test/csv.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/days.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m test/docs.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/holidays.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/backup.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 2357[2mms[22m[39m
+   [32m✓[39m backup script [2m(15)[22m
+     [33m[2m✓[22m[39m waits while another process holds an exclusive lock[33m 1643[2mms[22m[39m
+ [32m✓[39m test/dates.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m test/sort.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/count-statements.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m test/server.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 4375[2mms[22m[39m
+   [32m✓[39m copied app [2m(4)[22m
+     [33m[2m✓[22m[39m shows the version of its own package.json from any working directory[33m 395[2mms[22m[39m
+     [33m[2m✓[22m[39m does not start when the version is undefined[33m 301[2mms[22m[39m
+   [32m✓[39m server [2m(2)[22m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 416[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGINT[33m 443[2mms[22m[39m
+   [32m✓[39m sandbox deploy [2m(10)[22m
+     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 507[2mms[22m[39m
+     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 501[2mms[22m[39m
+     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 420[2mms[22m[39m
+ [32m✓[39m test/open.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 2078[2mms[22m[39m
+   [32m✓[39m openDatabase while another process reads [2m(2)[22m
+     [33m[2m✓[22m[39m lets a write wait for the reader[33m 1035[2mms[22m[39m
+     [33m[2m✓[22m[39m lets a migration at startup wait for the reader[33m 1041[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m20 passed[39m[22m[90m (20)[39m
+[2m      Tests [22m [1m[32m904 passed[39m[22m[90m (904)[39m
+[2m   Start at [22m 05:37:21
+[2m   Duration [22m 5.88s[2m (tests 92%, transform 4%, import 3%, worker 1%)[22m
+
+[2m    Isolate [22m [33m20 workers spawned[39m[2m · ~87ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~494ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+
+[exit 0]
+$ npm run build
+
+> leave-planner@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+[exit 0]

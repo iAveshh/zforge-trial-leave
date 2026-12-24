@@ -1,0 +1,60 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:51:57.551Z",
+    "advisorError": "no advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, both applied to the spec: SQLite converts values such as '10' and 25.0 before the CHECK, so AC6 and the tests now name 2.5 and non-numeric text; the migration-number risk now covers a database that already ran the old file name. Design, SQL, rollback and criteria coverage held.",
+    "at": "2026-12-24T00:52:23.229Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:58:24.319Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. All six criteria are covered, each task fails first for the stated reason and then passes. Noted that CI also runs typecheck, which the run cannot execute; the reviewer found no type errors in the planned test code by reading it. No changes to the plan.",
+    "at": "2026-12-24T00:58:51.934Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:08:15.514Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all six acceptance criteria are met with tests, diff matches the approved spec and plan, no new input path, dependency or secret. Non-blocking: no upper limit on the allowance; keep the migration file on rollback; renumber if another 002 migration merges first; security review was manual.",
+    "at": "2026-12-24T01:08:30.904Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:33:48.357Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all six criteria map to tests, migration and store match the spec, docs/api.md now lists allowanceDays, no blocking finding. Open and disclosed: no upper limit; manual security review only. Unauthenticated read accepted by the owner. The reviewer could not read the git diff and ran no tests.",
+    "at": "2026-12-24T01:34:12.465Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the deploy uses a temporary database on 127.0.0.1 and stops the server, nothing irreversible; the migration only adds a column. Holds if the workflow's rerun of tests and build passes on the current head, as the stored output predates the merge. The health check does not query the database.",
+    "at": "2026-12-24T01:34:14.511Z"
+  }
+]

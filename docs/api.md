@@ -2,7 +2,7 @@
 
 The server listens on `http://127.0.0.1:3000` by default (see the settings in the [README](../README.md#settings)). The sign-in is a demo, so the API asks for no credentials.
 
-Success bodies are JSON. The server sends them on one line; the examples here are indented for reading.
+Success bodies are JSON, except that of [`GET /leave.ics`](#get-leaveics), which is an iCalendar file. The server sends JSON on one line; the JSON examples here are indented for reading.
 
 ## Errors
 
@@ -56,6 +56,7 @@ The people, ordered by `id`.
 | `name` | string | name |
 | `role` | string | `employee` or `manager` |
 | `team` | string | name of the person's team |
+| `allowanceDays` | number | days of leave per year, a whole number, 0 or more; 25 by default |
 
 **Errors:**
 
@@ -73,12 +74,12 @@ Status `200`:
 
 ```json
 [
-  { "id": 1, "name": "Asha Verma", "role": "employee", "team": "Maple" },
-  { "id": 2, "name": "Ben Okafor", "role": "employee", "team": "Maple" },
-  { "id": 3, "name": "Carla Mendes", "role": "employee", "team": "Maple" },
-  { "id": 4, "name": "Dmitri Sokolov", "role": "employee", "team": "Cedar" },
-  { "id": 5, "name": "Elin Haugen", "role": "employee", "team": "Cedar" },
-  { "id": 6, "name": "Farid Haddad", "role": "manager", "team": "Cedar" }
+  { "id": 1, "name": "Asha Verma", "role": "employee", "team": "Maple", "allowanceDays": 25 },
+  { "id": 2, "name": "Ben Okafor", "role": "employee", "team": "Maple", "allowanceDays": 25 },
+  { "id": 3, "name": "Carla Mendes", "role": "employee", "team": "Maple", "allowanceDays": 25 },
+  { "id": 4, "name": "Dmitri Sokolov", "role": "employee", "team": "Cedar", "allowanceDays": 25 },
+  { "id": 5, "name": "Elin Haugen", "role": "employee", "team": "Cedar", "allowanceDays": 25 },
+  { "id": 6, "name": "Farid Haddad", "role": "manager", "team": "Cedar", "allowanceDays": 25 }
 ]
 ```
 
@@ -363,6 +364,51 @@ Status `200` (after the request in the `POST /api/requests` example was added to
 }
 ```
 
+## GET /leave.ics
+
+Every pending and approved leave request, of all people, as an iCalendar (RFC 5545) file for calendar programs, ordered by `startDate`, then `id`. Declined and cancelled requests are left out, and events carry no `STATUS`. The success body is not JSON.
+
+**Request fields:** none. A query string is ignored.
+
+**Response** (200, `text/calendar; charset=utf-8`): one `VCALENDAR` with one all-day `VEVENT` per such request. Lines end with CRLF, and a line longer than 75 octets is folded onto further lines that start with a space. With no such requests the calendar holds no event.
+
+| Property | Meaning |
+|---|---|
+| `UID` | `leave-<id>@leave-planner`, from the id of the request |
+| `DTSTAMP` | time the request was created, in UTC |
+| `DTSTART;VALUE=DATE` | first day of leave |
+| `DTEND;VALUE=DATE` | the day after the last day of leave (not included, as iCalendar has it) |
+| `DURATION` | instead of `DTEND` when the last day is `9999-12-31`: the number of calendar days |
+| `SUMMARY` | name of the person, followed for half a day by `, morning` or `, afternoon` (the event is still all-day), with `\`, `;`, `,` and line breaks escaped; other control characters except tab are left out |
+
+**Errors:**
+
+| Status | Message | Cause |
+|---|---|---|
+| 500 | `Something went wrong` | unexpected failure |
+
+**Example**
+
+```
+curl http://127.0.0.1:3000/leave.ics
+```
+
+Status `200` (after the request in the `POST /api/requests` example was added to a new database):
+
+```
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Leave planner//Leave planner//EN
+BEGIN:VEVENT
+UID:leave-1@leave-planner
+DTSTAMP:20261224T090000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270109
+SUMMARY:Asha Verma
+END:VEVENT
+END:VCALENDAR
+```
+
 ## GET /health
 
 Says that the server answers. It does not query the database.
@@ -388,5 +434,5 @@ curl http://127.0.0.1:3000/health
 Status `200`:
 
 ```json
-{ "ok": true, "version": "0.1.0", "schema": 4 }
+{ "ok": true, "version": "0.1.0", "schema": 7 }
 ```

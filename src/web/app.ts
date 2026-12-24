@@ -1,7 +1,9 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { LeaveRequest, LeaveStore, Person } from '../db/store.js';
 import { currentMonth, daysOfMonth, namesAway, parseMonth } from '../leave/calendar.js';
+import { toCalendar } from '../leave/feed.js';
 import { holidayName } from '../leave/holidays.js';
+import { leaveReport, parseYear } from '../leave/report.js';
 import { checkPeriod, DecisionError, ValidationError } from '../leave/rules.js';
 import { isSortKey, sortRequests } from '../leave/sort.js';
 import { VERSION } from '../version.js';
@@ -16,6 +18,8 @@ import {
   PAGE_SIZE,
   personNotFoundPage,
   personPage,
+  reportErrorPage,
+  reportPage,
   requestListPage,
 } from './views.js';
 
@@ -99,6 +103,9 @@ function logRequest(req: IncomingMessage, res: ServerResponse, log: (line: strin
 
 /** The ISO date of a moment, or of the present, in UTC. */
 const todayUtc = (at: Date = new Date()) => at.toISOString().slice(0, 10);
+
+/** The year of a moment in UTC, as four digits. */
+const yearUtc = (at: Date) => todayUtc(at).slice(0, 4);
 
 /** The person named by the act_as cookie, if that person exists. This is a demo sign-in, not security. */
 function chosenPersonId(req: IncomingMessage, people: Person[]): number | undefined {
@@ -190,10 +197,12 @@ async function cancelByPage(store: LeaveStore, req: IncomingMessage, res: Server
 const KNOWN_PATHS: [RegExp, string][] = [
   [/^\/$/, 'GET'],
   [/^\/calendar$/, 'GET'],
+  [/^\/report$/, 'GET'],
   [/^\/requests\/new$/, 'GET'],
   [/^\/requests$/, 'POST'],
   [/^\/act-as$/, 'POST'],
   [/^\/export\.csv$/, 'GET'],
+  [/^\/leave\.ics$/, 'GET'],
   [/^\/health$/, 'GET'],
   [/^\/favicon\.(svg|ico)$/, 'GET'],
   [PERSON_PAGE, 'GET'],
@@ -294,6 +303,17 @@ async function handle(
       return sendHtml(res, 200, calendarPage(month, filled, people, personId, todayUtc(at)));
     }
 
+    case 'GET /report': {
+      // get() returns the first value when year is given more than once.
+      const wanted = new URLSearchParams(query).get('year');
+      const year = wanted === null ? yearUtc(now()) : parseYear(wanted);
+      const people = store.listPeople();
+      const personId = currentPersonId(req, people);
+      if (year === undefined) return sendHtml(res, 400, reportErrorPage(people, personId));
+      const requests = store.listRequestsBetween(`${year}-01-01`, `${year}-12-31`);
+      return sendHtml(res, 200, reportPage(year, leaveReport(year, people, requests), people, personId));
+    }
+
     case 'GET /requests/new': {
       const people = store.listPeople();
       return sendHtml(res, 200, newRequestPage(people, currentPersonId(req, people), todayUtc()));
@@ -355,6 +375,12 @@ async function handle(
       }
     }
 
+    case 'GET /leave.ics': {
+      // Leave that was refused or withdrawn is not time away.
+      const requests = store.listRequests().filter(({ status }) => status !== 'declined' && status !== 'cancelled');
+      return send(res, 200, 'text/calendar', toCalendar(requests));
+    }
+
     case 'GET /export.csv': {
       const params = new URLSearchParams(query);
       let period;
@@ -391,7 +417,9 @@ async function handle(
       const actingAs = currentPersonId(req, people);
       if (!person) return sendHtml(res, 404, personNotFoundPage(people, actingAs));
       const requests = store.listRequests({ personId: person.id });
-      return sendHtml(res, 200, personPage(person, requests, people, actingAs));
+      const year = yearUtc(now());
+      const asked = leaveReport(year, [person], requests)[0]!.days.holiday;
+      return sendHtml(res, 200, personPage(person, requests, people, actingAs, { year, asked }));
     }
   }
 }
