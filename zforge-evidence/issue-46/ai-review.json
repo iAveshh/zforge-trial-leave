@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "cd3c5673d5fa589a2efd969530262fd38a70ba10079d0d11aaa3c433a8f9f847",
-  "at": "2026-12-24T03:42:06.215Z",
+  "at": "2026-12-24T03:55:30.551Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -22,7 +22,7 @@
       "file": "PR description",
       "title": "Acceptance criteria without a verdict",
       "status": "open",
-      "body": "The spec lists 6 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 4:\n\n- Criterion 4: One A4/Letter sheet needs a print preview; the review tools cannot emulate print. A rough estimate from the CSS (six rows of about 66px plus title and footer) suggests it fits, but that is not a check",
+      "body": "The spec lists 6 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 4:\n\n- Criterion 4: One A4/Letter sheet in both orientations needs a print preview; the review tools cannot emulate print. An estimate from the CSS suggests it fits, but that is not a check. A person should preview Augus",
       "raisedRound": 1
     }
   ],
@@ -48,38 +48,55 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "cd3c5673d5fa589a2efd969530262fd38a70ba10079d0d11aaa3c433a8f9f847",
+      "at": "2026-12-24T03:55:30.551Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Header with nav and Acting-as form must be hidden on paper. GET /calendar?month=2027-08 (200) serves 'body:has(.calendar) header { display: none; }' in @​media print (html.ts:54); both sit in &lt;header>. Style check, no print emulation."
+      "evidence": "Header hidden on paper: GET /calendar?month=2027-08 (200) puts nav and the Acting-as form in &lt;header> and serves 'body:has(.calendar) header { display: none; }' in @​media print (html.ts:54). Style check, no print emulation."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Month links must be hidden on paper. Served page has both links inside &lt;p class=\"months\">; '.months { display: none; }' (html.ts:53) follows '.months { display: flex }' (line 33) at equal specificity, so it wins in print."
+      "evidence": "Month links hidden on paper: both links are in &lt;p class=\"months\">; '.months { display: none; }' (html.ts:53) comes after '.months { display: flex }' (line 33) at equal specificity, so it wins in print."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Seven Monday-first columns at any print width. html.ts:40 '@​media (min-width: 40rem), print' applies the 7-column grid and .starts-N to print; print block does not override them. Served August 2027 has Sun 1 as starts-7."
+      "evidence": "Seven Monday-first columns at any print width: '@​media (min-width: 40rem), print' (html.ts:40) applies the grid and .starts-N; the print block overrides neither. Served August 2027 starts Sun 1 as starts-7."
     },
     {
       "criterion": 4,
       "verdict": "unverified",
-      "evidence": "One A4/Letter sheet needs a print preview; the review tools cannot emulate print. A rough estimate from the CSS (six rows of about 66px plus title and footer) suggests it fits, but that is not a check. A person should preview August 2027."
+      "evidence": "One A4/Letter sheet in both orientations needs a print preview; the review tools cannot emulate print. An estimate from the CSS suggests it fits, but that is not a check. A person should preview August 2027."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Screen rules must be unchanged. Diff only adds ', print' to the 40rem query (same effect on screen) and an @​media print block. Screenshot review-e2e-1.png at desktop width shows header, links and grid; narrow widths judged from CSS."
+      "evidence": "Screen unchanged: the diff only adds ', print' to the 40rem query and an @​media print block. Screenshot review-e2e-1.png shows header, month links and grid at desktop width; narrow widths judged from the CSS."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Other pages keep the header. GET /, /requests/new and /calendar?month=bad (400) have a &lt;header> and no class=\"calendar\", so the :has(.calendar) rule does not match; .months appears only on the calendar page (views.ts:240)."
+      "evidence": "GET / , /requests/new (200) and /calendar?month=bad (400) have a &lt;header> and no class=\"calendar\", so ':has(.calendar)' does not match; test 'leaves the header of other pages on paper', npm test passed (537)."
     }
   ]
 }
