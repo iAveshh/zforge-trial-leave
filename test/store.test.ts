@@ -51,6 +51,27 @@ describe('LeaveStore', () => {
     expect(store.listRequests({ personId: 1 }).map((r) => r.startDate)).toEqual(['2027-03-01']);
   });
 
+  it('lists the requests that have a day in the period', () => {
+    const store = newStore();
+    for (const [personId, startDate, endDate] of [
+      [1, '2027-02-01', '2027-02-05'], // before
+      [2, '2027-02-04', '2027-02-08'], // touches from
+      [1, '2027-02-09', '2027-02-10'], // inside
+      [1, '2027-02-12', '2027-02-16'], // touches to
+      [3, '2027-02-01', '2027-02-09'], // starts before
+      [4, '2027-02-10', '2027-02-19'], // ends after
+      [5, '2027-02-01', '2027-02-19'], // covers it
+      [2, '2027-02-15', '2027-02-16'], // after
+    ] as const) {
+      store.addRequest({ personId, startDate, endDate });
+    }
+    const ids = (filter: { from?: string; to?: string }) => store.listRequests(filter).map((r) => r.id);
+    expect(ids({ from: '2027-02-08', to: '2027-02-12' })).toEqual([5, 7, 2, 3, 6, 4]);
+    expect(ids({ from: '2027-02-08' })).toEqual([5, 7, 2, 3, 6, 4, 8]);
+    expect(ids({ to: '2027-02-12' })).toEqual([1, 5, 7, 2, 3, 6, 4]);
+    expect(ids({})).toEqual([1, 5, 7, 2, 3, 6, 4, 8]);
+  });
+
   it('refuses an unknown person', () => {
     const store = newStore();
     expect(() => store.addRequest({ personId: 99, startDate: '2027-01-04', endDate: '2027-01-04' })).toThrow(

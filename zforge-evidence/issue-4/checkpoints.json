@@ -1,0 +1,67 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-23T22:30:49.188Z",
+    "advisorError": "no advisor tool is available in this run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: design covers every ticket criterion; quoting, formula guard and overlap rule sound. Applied non-blocking notes: narrowed the semicolon risk, added the re-saved file risk, noted the raw-byte BOM test and the ValidationError catch in the route.",
+    "at": "2026-12-23T22:31:10.567Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:34:58.363Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all ten acceptance criteria and design items covered, order respects dependencies, tests first, expected results checked by hand. Non-blocking: CI also type-checks test files, which the build's commands do not; no type error seen by reading. No change to the plan.",
+    "at": "2026-12-24T00:35:30.364Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:46:22.028Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all ten acceptance criteria covered by code and tests, the read-failure fix is correct, security.md matches the code, open questions and unverified items are disclosed. Reviewer read only; did not run tests.",
+    "at": "2026-12-24T00:46:41.053Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:34:57.375Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: complete and safe for human review after the merge of main. All ten criteria are in the code, security.md matches it, no open finding, README keeps both paragraphs. Not verified: type-check of test files, opening the file in a spreadsheet. Reviewer read only; did not run tests.",
+    "at": "2026-12-24T01:35:24.979Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:35:26.955Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: low and reversible deploy risk (read-only route, no migration or new dependency, sandbox health check with a temporary database). Condition: the workflow's test rerun on the merged head must pass, as the recorded test output predates the merge. The health check does not call the export.",
+    "at": "2026-12-24T01:35:27.638Z"
+  }
+]

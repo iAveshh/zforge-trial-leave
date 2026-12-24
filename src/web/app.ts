@@ -1,8 +1,9 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { LeaveStore, Person } from '../db/store.js';
-import { ValidationError } from '../leave/rules.js';
+import { checkPeriod, ValidationError } from '../leave/rules.js';
 import { isSortKey, sortRequests } from '../leave/sort.js';
 import { VERSION } from '../version.js';
+import { requestsCsv } from './csv.js';
 import { filterErrorPage, newRequestPage, PAGE_SIZE, requestListPage } from './views.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -165,6 +166,25 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
         if (!(error instanceof ValidationError)) throw error;
         return sendJson(res, 400, { error: error.message });
       }
+    }
+
+    case 'GET /export.csv': {
+      const params = new URLSearchParams(query);
+      let period;
+      try {
+        period = checkPeriod(params.get('from') ?? undefined, params.get('to') ?? undefined);
+      } catch (error) {
+        if (!(error instanceof ValidationError)) throw error;
+        return sendText(res, 400, error.message);
+      }
+      // Read before the headers go out, so that a failure still answers 500.
+      const csv = requestsCsv(store.listRequests(period));
+      res.writeHead(200, {
+        'content-type': 'text/csv; charset=utf-8',
+        'content-disposition': 'attachment; filename="leave.csv"',
+      });
+      res.end(csv);
+      return;
     }
 
     case 'GET /health':

@@ -39,3 +39,16 @@ export function checkRequest(input: unknown, today: Date): { personId: number; s
   }
   return { personId, startDate, endDate };
 }
+
+/** The period of an export. Either end may be left out; there is no length limit. */
+export function checkPeriod(from: string | undefined, to: string | undefined): { from?: string; to?: string } {
+  for (const [name, value] of [['from', from], ['to', to]] as const) {
+    if (value !== undefined && !isIsoDate(value)) {
+      throw new ValidationError(`${name} must be a real date as YYYY-MM-DD`);
+    }
+  }
+  if (from !== undefined && to !== undefined && to < from) {
+    throw new ValidationError('to must not be before from');
+  }
+  return { from, to };
+}

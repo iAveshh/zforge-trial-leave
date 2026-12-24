@@ -84,12 +84,22 @@ export class LeaveStore {
     return this.getRequest(Number(lastInsertRowid))!;
   }
 
-  listRequests(filter: { personId?: number } = {}): LeaveRequest[] {
-    const order = 'ORDER BY r.start_date, r.id';
-    const rows =
-      filter.personId === undefined
-        ? this.db.prepare(`${SELECT_REQUESTS} ${order}`).all()
-        : this.db.prepare(`${SELECT_REQUESTS} WHERE r.person_id = ? ${order}`).all(filter.personId);
-    return rows.map(toRequest);
+  /** `from` and `to` keep the requests that have at least one calendar day on that side of the date. */
+  listRequests(filter: { personId?: number; from?: string; to?: string } = {}): LeaveRequest[] {
+    const conditions: string[] = [];
+    const values: (number | string)[] = [];
+    const add = (condition: string, value: number | string | undefined) => {
+      if (value === undefined) return;
+      conditions.push(condition);
+      values.push(value);
+    };
+    add('r.person_id = ?', filter.personId);
+    add('r.end_date >= ?', filter.from);
+    add('r.start_date <= ?', filter.to);
+    const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    return this.db
+      .prepare(`${SELECT_REQUESTS} ${where} ORDER BY r.start_date, r.id`)
+      .all(...values)
+      .map(toRequest);
   }
 }

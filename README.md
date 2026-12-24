@@ -46,6 +46,7 @@ Set them as environment variables.
 | `GET /api/people` | the people |
 | `GET /api/requests?personId=` | requests, all or one person's |
 | `GET /api/requests/<id>` | one request; 404 if there is none, 400 if the id is not a positive whole number |
+| `GET /export.csv?from=&to=` | download requests as `leave.csv`; see below |
 | `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08"}` |
 | `GET /health` | `{"ok": true, "version": "0.1.0"}`, with the version from `package.json` |
 
@@ -54,6 +55,8 @@ A request counts Monday to Friday, both ends included, but not the public holida
 An unmatched request under `/api/` (an unknown path or an unsupported method) gets status 404 with `{"error":"Not found"}`; any other unmatched request gets a plain-text `Not found`.
 
 The JSON routes, with their fields, examples and errors, are described in [docs/api.md](docs/api.md).
+
+The export holds all requests, or those with at least one day in the period. `from` and `to` are optional `YYYY-MM-DD` dates: leave a parameter out rather than empty. A date that is not real, or a `to` before `from`, is answered with 400. Two things may be unexpected: a name that starts with `=`, `+`, `-`, `@`, a tab or a line break gets a `'` in front, so that a spreadsheet does not run it as a formula; and Days counts the whole request, also when the period cuts it.
 
 ## Request log
 

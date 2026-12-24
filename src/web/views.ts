@@ -80,7 +80,7 @@ ${rows}
   const links: string[] = [];
   if (pageNumber > 1) links.push(pageLink(pageNumber - 1, 'Previous page', view));
   if (pageNumber < lastPage) links.push(pageLink(pageNumber + 1, 'Next page', view));
-  const content = `${filterForm(people, sort, filtered?.id)}\n${body}${pagingNav(links)}`;
+  const content = `${filterForm(people, sort, filtered?.id)}\n<p><a href="/export.csv">Download CSV</a></p>\n${body}${pagingNav(links)}`;
   return page('Leave requests', content, people, currentPersonId);
 }
 

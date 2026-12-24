@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkRequest, ValidationError } from '../src/leave/rules.js';
+import { checkPeriod, checkRequest, ValidationError } from '../src/leave/rules.js';
 
 const good = { personId: 1, startDate: '2027-01-04', endDate: '2027-01-08' };
 const today = new Date('2027-01-04T12:00:00Z');
@@ -59,5 +59,30 @@ describe('checkRequest', () => {
     expect(() => checkRequest({ ...good, startDate: '2027-01-01', endDate: '2027-01-03' }, today)).toThrow(
       'The period has no working day',
     );
+  });
+});
+
+describe('checkPeriod', () => {
+  it.each([
+    [undefined, undefined],
+    ['2027-02-08', undefined],
+    [undefined, '2027-02-12'],
+    ['2027-02-08', '2027-02-08'],
+    ['2020-01-01', '2030-12-31'],
+  ])('accepts from %j to %j', (from, to) => {
+    expect(checkPeriod(from, to)).toEqual({ from, to });
+  });
+
+  it.each([
+    ['', undefined, 'from must be a real date as YYYY-MM-DD'],
+    ['8/2/2027', undefined, 'from must be a real date as YYYY-MM-DD'],
+    ['2027-02-30', undefined, 'from must be a real date as YYYY-MM-DD'],
+    [undefined, '', 'to must be a real date as YYYY-MM-DD'],
+    [undefined, '2027-2-8', 'to must be a real date as YYYY-MM-DD'],
+    ['2027-02-01', '2027-02-30', 'to must be a real date as YYYY-MM-DD'],
+    ['2027-02-12', '2027-02-11', 'to must not be before from'],
+  ])('refuses from %j to %j', (from, to, message) => {
+    expect(() => checkPeriod(from, to)).toThrow(ValidationError);
+    expect(() => checkPeriod(from, to)).toThrow(message);
   });
 });
