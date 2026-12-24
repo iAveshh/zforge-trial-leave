@@ -1380,6 +1380,17 @@ describe('decision buttons', () => {
     }
   });
 
+  it('names the half of the day in the buttons of both halves', async () => {
+    for (const dayPart of ['morning', 'afternoon']) {
+      store.addRequest({ personId: 2, startDate: '2027-01-04', endDate: '2027-01-04', dayPart });
+    }
+    const html = await list(6);
+    for (const dayPart of ['morning', 'afternoon']) {
+      expect(html).toContain(`aria-label="Approve Ben Okafor, 2027-01-04 to 2027-01-04, ${dayPart}"`);
+      expect(html).toContain(`aria-label="Decline Ben Okafor, 2027-01-04 to 2027-01-04, ${dayPart}"`);
+    }
+  });
+
   it('shows an employee no button', async () => {
     store.addRequest({ personId: 2, ...week });
     const html = await list(1);
