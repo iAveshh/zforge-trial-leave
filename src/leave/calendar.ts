@@ -17,8 +17,8 @@ export interface Day {
   weekday: number;
 }
 
-/** A day of the calendar with the people away on it. */
-export type CalendarDay = Day & { names: string[] };
+/** A day of the calendar with the people away on it, and the name of its holiday if it is one. */
+export type CalendarDay = Day & { names: string[]; holiday?: string | undefined };
 
 export function parseMonth(text: string): Month | undefined {
   const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(text);

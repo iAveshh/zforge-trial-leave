@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openDatabase } from '../src/db/open.js';
 import { LeaveStore } from '../src/db/store.js';
 import { createApp } from '../src/web/app.js';
+import { calendarPage } from '../src/web/views.js';
 import { migrations } from './helpers.js';
 
 let db: DatabaseSync;
@@ -57,7 +58,37 @@ describe('calendar page', () => {
     expect(days.map((day) => Number(day.label?.split(' ')[1]))).toEqual(Array.from({ length: 31 }, (_, i) => i + 1));
     expect(days[0]?.label).toBe('Fri 1');
     expect(days[30]?.label).toBe('Sun 31');
-    expect(html).toContain('<li class="day starts-5">');
+    expect(html).toContain('<li class="day holiday starts-5">');
+  });
+
+  /** The classes and the content of each day item. */
+  const itemsIn = (html: string) =>
+    [...html.matchAll(/<li class="(day[^"]*)">(<span class="day-label">.*)<\/li>$/gm)].map((match) => ({
+      classes: match[1]!.split(' '),
+      content: match[2]!,
+    }));
+
+  it.each<{ month: string; holidays: [number, string][] }>([
+    { month: '2027-01', holidays: [[1, 'New Year&#39;s Day'], [26, 'Republic Day']] },
+    { month: '2027-03', holidays: [[26, 'Good Friday']] },
+    { month: '2027-12', holidays: [[24, 'Christmas holiday']] },
+    { month: '2027-02', holidays: [] },
+  ])('names and marks the holidays of $month, and no other day', async ({ month, holidays }) => {
+    const items = itemsIn((await get(`/calendar?month=${month}`)).html);
+    const marked = items.flatMap((item, index) => (item.classes.includes('holiday') ? [index + 1] : []));
+    expect(marked).toEqual(holidays.map(([day]) => day));
+    for (const [day, name] of holidays) {
+      expect(items[day - 1]?.content).toContain(`<span class="holiday-name">${name}</span>`);
+    }
+    expect(items.filter((item) => item.content.includes('holiday-name'))).toHaveLength(holidays.length);
+  });
+
+  it('keeps both markings on a weekend holiday and escapes its name', () => {
+    const saturday = { date: '2027-01-02', day: 2, weekday: 6, names: [], holiday: '<b>Test</b>' };
+    const [item] = itemsIn(calendarPage({ year: 2027, month: 1 }, [saturday], [], 1));
+    expect(item?.classes).toEqual(['day', 'weekend', 'holiday', 'starts-6']);
+    expect(item?.content).toContain('<span class="holiday-name">&lt;b&gt;Test&lt;/b&gt;</span>');
+    expect(item?.content).not.toContain('class="names"');
   });
 
   it('names who is away on weekdays and nobody at weekends', async () => {

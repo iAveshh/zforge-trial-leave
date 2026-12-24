@@ -223,11 +223,13 @@ function monthLink(month: Month | undefined, text: string): string {
 function dayItem(day: CalendarDay, index: number): string {
   const classes = ['day'];
   if (isWeekend(day.weekday)) classes.push('weekend');
+  if (day.holiday !== undefined) classes.push('holiday');
   // The column of the first day in a week that starts on Monday: 1 to 7.
   if (index === 0) classes.push(`starts-${((day.weekday + 6) % 7) + 1}`);
   const names = day.names.map((name) => `<li>${escapeHtml(name)}</li>`).join('');
   const list = names ? `<ul class="names">${names}</ul>` : '';
-  return `<li class="${classes.join(' ')}"><span class="day-label">${WEEKDAY_NAMES[day.weekday]} ${day.day}</span>${list}</li>`;
+  const content = day.holiday === undefined ? list : `<span class="holiday-name">${escapeHtml(day.holiday)}</span>`;
+  return `<li class="${classes.join(' ')}"><span class="day-label">${WEEKDAY_NAMES[day.weekday]} ${day.day}</span>${content}</li>`;
 }
 
 export function calendarPage(
