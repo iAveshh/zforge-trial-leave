@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:08:59.039Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, nothing blocking. Applied: line-break and length rules for the password command, 400 before 403 ordering, SQLite busy timeout, refusal of a missing database file, Origin check on POST, shared-cookie risk, extra acceptance criteria, rewording of one alternative.",
+    "at": "2026-12-24T01:09:58.069Z"
+  }
+]
