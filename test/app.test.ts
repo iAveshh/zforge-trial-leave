@@ -267,4 +267,19 @@ describe('paging', () => {
     expect(rows(await listPage('/'))[49]).toEqual({ name: store.getPerson(2)!.name, start: monday(49) });
     expect(rows(await listPage('/?page=2'))).toEqual([{ name: store.getPerson(3)!.name, start: monday(49) }]);
   });
+
+  it.each([
+    [0, '2', 1],
+    [3, '2', 1],
+    [51, '3', 2],
+    [51, '9'.repeat(30), 2],
+    [51, '9'.repeat(400), 2],
+  ])('with %i requests, shows page %s as empty with a link back', async (count, value, lastPage) => {
+    addRequests(count);
+    const html = await listPage(`/?page=${value}`);
+    expect(html).toContain('There are no requests on this page.');
+    expect(html).not.toContain('No leave requests yet.');
+    expect(html).not.toContain('<table>');
+    expect(pageLinks(html)).toEqual([`Back to the last page ${lastPage}`]);
+  });
 });
