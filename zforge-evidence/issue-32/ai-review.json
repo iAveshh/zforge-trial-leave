@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "a0bf42aa91520c1f41e9866880d1143262ed8f8cc09a107f37e7b08d707f29da",
-  "at": "2026-12-24T01:12:35.043Z",
+  "round": 3,
+  "codeSig": "0740a833aac0f207e8984c2837de868edc0cd4bfb3f9dbf97732b4886072bdd3",
+  "at": "2026-12-24T01:34:37.979Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -52,23 +52,36 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "0740a833aac0f207e8984c2837de868edc0cd4bfb3f9dbf97732b4886072bdd3",
+      "at": "2026-12-24T01:34:37.979Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires 'you' after the name on every own row. GET / with Cookie act_as=2 (200): both Ben Okafor rows read 'Ben Okafor &lt;span class=\"you\">you&lt;/span>'."
+      "evidence": "Requires 'you' after the name on each own row. GET / with act_as=2 (200): both Ben Okafor rows read 'Ben Okafor &lt;span class=\"you\">you&lt;/span>' (src/web/views.ts:14)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires a different background. With act_as=2 both own rows are &lt;tr class=\"mine\">; served CSS has tr.mine { background: #e8f1fb; } on a #fff page. Marked view not screenshotted (no cookie support)."
+      "evidence": "Requires a different background. With act_as=2 both own rows are &lt;tr class=\"mine\">; served CSS has tr.mine { background: #e8f1fb; } on a #fff page. Marked view not screenshotted (screenshot takes no cookie)."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "With act_as=2 the Carla Mendes row is a plain &lt;tr> without 'you'. Same name: src/web/views.ts:12 matches personId; test 'matches by person id, not by name' is in test/app.test.ts and the suite passed (114/114)."
+      "evidence": "With act_as=2 the Carla Mendes row is a plain &lt;tr> without 'you'. Same name: views.ts:12 matches personId; test 'matches by person id, not by name' is in test/app.test.ts and the suite passed (114/114)."
     },
     {
       "criterion": 4,
