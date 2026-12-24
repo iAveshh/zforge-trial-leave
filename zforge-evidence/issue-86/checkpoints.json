@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:05:57.184Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Criterion 4 narrowed to working days, since a weekend half day is refused earlier. Notes for the plan: test a declined half next to a live opposite half, and a same-half refusal when the other half has the lower id.",
+    "at": "2026-12-24T02:06:16.560Z"
+  }
+]
