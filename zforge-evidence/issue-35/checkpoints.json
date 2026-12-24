@@ -24,5 +24,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE of the revised spec. Non-blocking notes for the plan: bring main in first and add a cancel-then-report test; fix the clock for the New Year test. Spec left unchanged.",
     "at": "2026-12-24T04:14:21.584Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:21:29.587Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: AC1 to AC13 covered; signatures, test data and red-then-green order checked by reading the code (tests not run). Two minor notes need no change: the spec's remark that cancelling is not yet in the branch is outdated (it is merged, as the plan says), and README merge leftovers stay out of scope. Plan unchanged.",
+    "at": "2026-12-24T04:22:06.175Z"
   }
 ]
