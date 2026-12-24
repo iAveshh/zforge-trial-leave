@@ -1,0 +1,80 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:43:14.672Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: single enforcement point, inclusive overlap rule and no race in one process. Added to the spec: earlier rules keep their own message, and the several-overlaps test inserts the later start first.",
+    "at": "2026-12-24T00:43:33.171Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:50:47.988Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE of the revised spec (declined requests do not block). Notes for the approver: the exact value declined depends on issue 10 (listed as a risk); a future CHECK constraint would limit the other status used in tests. No change to the spec was needed.",
+    "at": "2026-12-24T00:51:02.239Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:57:43.197Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all nine criteria covered, dates and expected failures right, each task leaves the tree green. Suggested also running npm run typecheck, which CI runs; not added because a run may only use npm test, npm run build and npm ci. Plan unchanged.",
+    "at": "2026-12-24T00:58:05.318Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:09:17.403Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all nine criteria implemented and tested, query bound with no await before insert, 122 tests and build passed. Non-blocking: declined spelling depends on issue 10; typecheck of tests was not run.",
+    "at": "2026-12-24T01:09:40.299Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:32:56.865Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all nine criteria implemented and tested, docs/api.md matches, 122 tests and build passed after the merge of main. Non-blocking: declined spelling depends on issue 10; no real sign-in; typecheck not run; security review manual.",
+    "at": "2026-12-24T01:33:27.577Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:33:29.677Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: no migration, schema, dependency or irreversible step; reverting the PR rolls back. Non-blocking: the workflow must re-record green test results after the merge and docs commit; overlapping requests now get 400 by design.",
+    "at": "2026-12-24T01:33:30.132Z"
+  }
+]

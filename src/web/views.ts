@@ -1,38 +1,149 @@
 import type { LeaveRequest, Person } from '../db/store.js';
+import { type CalendarDay, formatMonth, type Month, nextMonth, previousMonth } from '../leave/calendar.js';
+import { isWeekend } from '../leave/days.js';
+import type { SortKey } from '../leave/sort.js';
+import { holidaysFrom } from '../leave/holidays.js';
 import { escapeHtml, page } from './html.js';
 
-export function requestListPage(requests: LeaveRequest[], people: Person[], currentPersonId: number): string {
+const date = (value: string) => `<span class="date">${escapeHtml(value)}</span>`;
+
+function period(request: LeaveRequest): string {
+  if (request.dayPart !== null) return `${date(request.startDate)}, ${escapeHtml(request.dayPart)}`;
+  return `${date(request.startDate)} to ${date(request.endDate)}`;
+}
+
+export const PAGE_SIZE = 50;
+
+/** The address of the list, with the parts that differ from the default. */
+function listLink(sort: SortKey, filtered?: Person): string {
+  return `/?sort=${sort}${filtered ? `&amp;personId=${filtered.id}` : ''}`;
+}
+
+function pageLink(to: number, text: string, { sort, filtered }: ListView): string {
+  const kept = `${sort === 'start' ? '' : `&amp;sort=${sort}`}${filtered ? `&amp;personId=${filtered.id}` : ''}`;
+  return `<a href="/?page=${to}${kept}">${text}</a>`;
+}
+
+const pagingNav = (links: string[]) =>
+  links.length === 0 ? '' : `\n<nav aria-label="Pages">${links.join(' ')}</nav>`;
+
+function filterForm(people: Person[], sort: SortKey = 'start', filteredId?: number): string {
+  const options = people
+    .map((person) => {
+      const selected = person.id === filteredId ? ' selected' : '';
+      return `<option value="${person.id}"${selected}>${escapeHtml(person.name)}</option>`;
+    })
+    .join('');
+  const kept = sort === 'start' ? '' : `<input type="hidden" name="sort" value="${sort}">\n`;
+  return `<form class="picker" method="get" action="/">
+${kept}<label for="filter-person">Show requests of</label>
+<select id="filter-person" name="personId"><option value="">Everybody</option>${options}</select>
+<button type="submit">Show</button>
+</form>`;
+}
+
+function decisionForm(request: LeaveRequest): string {
+  const which = `${request.personName}, ${request.startDate} to ${request.endDate}`;
+  const button = (value: string, label: string) =>
+    `<button type="submit" name="decision" value="${value}" aria-label="${escapeHtml(`${label} ${which}`)}">${label}</button>`;
+  return `
+<form class="decide" method="post" action="/requests/${request.id}/decision">${button('approved', 'Approve')}${button('declined', 'Decline')}</form>`;
+}
+
+/** What the list page shows: the order, the person whose rows are marked, and the person it is limited to, and the page. */
+export interface ListView {
+  sort: SortKey;
+  chosenId?: number | undefined;
+  filtered?: Person | undefined;
+  pageNumber?: number;
+  lastPage?: number;
+}
+
+export function requestListPage(
+  requests: LeaveRequest[],
+  people: Person[],
+  currentPersonId: number,
+  view: ListView,
+): string {
+  const { sort, chosenId, filtered, pageNumber = 1, lastPage = 1 } = view;
+  if (pageNumber > lastPage) {
+    const back = pagingNav([pageLink(lastPage, 'Back to the last page', view)]);
+    return page('Leave requests', `<p>There are no requests on this page.</p>${back}`, people, currentPersonId);
+  }
+  const column = (key: SortKey, title: string) =>
+    `<th${key === sort ? ' aria-sort="ascending"' : ''}><a href="${listLink(key, filtered)}">${title}</a></th>`;
+  const isManager = people.find((person) => person.id === currentPersonId)?.role === 'manager';
+  const canAnswer = (request: LeaveRequest) =>
+    isManager && request.status === 'pending' && request.personId !== currentPersonId;
   const teams = new Map(people.map((person) => [person.id, person.team]));
   const rows = requests
-    .map(
-      (request) => `<tr>
-<td>${escapeHtml(request.personName)}</td>
+    .map((request) => {
+      const note = request.note === null ? '' : `<div class="note">${escapeHtml(request.note)}</div>`;
+      const mine = request.personId === chosenId;
+      return `<tr${mine ? ' class="mine"' : ''}>
+<td>${escapeHtml(request.personName)}${mine ? ' <span class="you">you</span>' : ''}</td>
 <td>${escapeHtml(teams.get(request.personId) ?? '')}</td>
-<td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span></td>
+<td>${period(request)}${note}</td>
 <td>${escapeHtml(request.days)}</td>
-<td>${escapeHtml(request.status)}</td>
-</tr>`,
-    )
+<td>${escapeHtml(request.status)}${canAnswer(request) ? decisionForm(request) : ''}</td>
+<td><span class="date">${escapeHtml(request.createdAt.slice(0, 10))}</span></td>
+</tr>`;
+    })
     .join('\n');
+  const none = filtered ? `${escapeHtml(filtered.name)} has no leave requests.` : 'No leave requests yet. <a href="/requests/new">Add a new request</a>.';
   const body =
     requests.length === 0
-      ? '<p>No leave requests yet.</p>'
+      ? `<p>${none}</p>`
       : `<table>
-<thead><tr><th>Name</th><th>Team</th><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
+<thead><tr>${column('name', 'Name')}<th>Team</th>${column('start', 'Dates')}${column('days', 'Days')}<th>Status</th><th>Asked on</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>
 </table>`;
+  const links: string[] = [];
+  if (pageNumber > 1) links.push(pageLink(pageNumber - 1, 'Previous page', view));
+  if (pageNumber < lastPage) links.push(pageLink(pageNumber + 1, 'Next page', view));
+  const content = `${filterForm(people, sort, filtered?.id)}\n<p><a href="/export.csv">Download CSV</a></p>\n${body}${pagingNav(links)}`;
+  return page('Leave requests', content, people, currentPersonId);
+}
+
+/** The list page for a filter that cannot be applied: the message and the form, no list. */
+export function filterErrorPage(message: string, people: Person[], currentPersonId: number): string {
+  const body = `<p class="error" role="alert">${escapeHtml(message)}</p>\n${filterForm(people)}`;
   return page('Leave requests', body, people, currentPersonId);
 }
+
+function comingHolidays(today: string): string {
+  const items = holidaysFrom(today)
+    .map((holiday) => `<li><span class="date">${escapeHtml(holiday.date)}</span> ${escapeHtml(holiday.name)}</li>`)
+    .join('\n');
+  const list = items ? `<ul class="holidays">\n${items}\n</ul>` : '<p>No coming holidays are listed.</p>';
+  return `<h2>Coming public holidays</h2>\n${list}`;
+}
+
+const DAY_PART_CHOICES = [
+  ['', 'Whole day'],
+  ['morning', 'Morning'],
+  ['afternoon', 'Afternoon'],
+] as const;
 
 export function newRequestPage(
   people: Person[],
   currentPersonId: number,
-  form: { startDate: string; endDate: string; error?: string } = { startDate: '', endDate: '' },
+  today: string,
+  form: { startDate: string; endDate: string; dayPart: string; note: string; error?: string } = {
+    startDate: '',
+    endDate: '',
+    dayPart: '',
+    note: '',
+  },
 ): string {
   const name = people.find((person) => person.id === currentPersonId)?.name ?? '';
   const error = form.error ? `<p class="error" role="alert">${escapeHtml(form.error)}</p>\n` : '';
+  const dayParts = DAY_PART_CHOICES.map(([value, label]) => {
+    const selected = value === form.dayPart ? ' selected' : '';
+    return `<option value="${value}"${selected}>${label}</option>`;
+  }).join('');
   const body = `${error}<p>Requesting leave for ${escapeHtml(name)}.</p>
 <form method="post" action="/requests">
 <div class="field">
@@ -43,7 +154,57 @@ export function newRequestPage(
 <label for="endDate">Last day</label>
 <input type="date" id="endDate" name="endDate" value="${escapeHtml(form.endDate)}" required>
 </div>
+<div class="field">
+<label for="dayPart">Part of the day</label>
+<select id="dayPart" name="dayPart">${dayParts}</select>
+</div>
+<div class="field">
+<label for="note">Note (optional, at most 200 characters)</label>
+<input type="text" id="note" name="note" value="${escapeHtml(form.note)}" aria-describedby="note-hint">
+<p id="note-hint">Everyone who can use this app can see the note.</p>
+</div>
 <button type="submit">Send request</button>
-</form>`;
+</form>
+${comingHolidays(today)}`;
   return page('New request', body, people, currentPersonId);
+}
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function monthLink(month: Month | undefined, text: string): string {
+  return month ? `<a href="/calendar?month=${formatMonth(month)}">${text}</a>` : '';
+}
+
+function dayItem(day: CalendarDay, index: number): string {
+  const classes = ['day'];
+  if (isWeekend(day.weekday)) classes.push('weekend');
+  // The column of the first day in a week that starts on Monday: 1 to 7.
+  if (index === 0) classes.push(`starts-${((day.weekday + 6) % 7) + 1}`);
+  const names = day.names.map((name) => `<li>${escapeHtml(name)}</li>`).join('');
+  const list = names ? `<ul class="names">${names}</ul>` : '';
+  return `<li class="${classes.join(' ')}"><span class="day-label">${WEEKDAY_NAMES[day.weekday]} ${day.day}</span>${list}</li>`;
+}
+
+export function calendarPage(
+  month: Month,
+  days: CalendarDay[],
+  people: Person[],
+  currentPersonId: number,
+): string {
+  const title = `${MONTH_NAMES[month.month - 1]} ${formatMonth(month).slice(0, 4)}`;
+  const body = `<p class="months">${monthLink(previousMonth(month), 'Previous month')} ${monthLink(nextMonth(month), 'Next month')}</p>
+<ol class="calendar">
+${days.map(dayItem).join('\n')}
+</ol>`;
+  return page(title, body, people, currentPersonId);
+}
+
+export function calendarErrorPage(current: Month, people: Person[], currentPersonId: number): string {
+  const body = `<p class="error" role="alert">Month must be a real month as YYYY-MM, for example 2027-01</p>
+<p>${monthLink(current, 'Show the current month')}</p>`;
+  return page('Calendar', body, people, currentPersonId);
 }

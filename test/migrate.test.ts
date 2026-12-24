@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { migrate } from '../src/db/migrate.js';
 import { openDatabase } from '../src/db/open.js';
+import { LeaveStore } from '../src/db/store.js';
 import { migrations, tempFolder } from './helpers.js';
 
 const tables = (db: DatabaseSync) =>
@@ -117,11 +118,41 @@ describe('migrate', () => {
 });
 
 describe('openDatabase', () => {
+  it('adds the part of the day to a filled database, and limits its values', () => {
+    const before = tempFolder({ '001_first.sql': readFileSync(join(migrations, '001_first.sql'), 'utf8') });
+    const file = join(tempFolder(), 'leave.db');
+    const old = openDatabase(file, before);
+    old.db.exec("INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (1, '2027-01-04', '2027-01-08')");
+    old.db.close();
+
+    const { db, applied } = openDatabase(file, migrations);
+    expect(applied).toEqual(readdirSync(migrations).sort().slice(1));
+    expect(db.prepare('SELECT day_part FROM leave_requests').all().map((row) => row.day_part)).toEqual([null]);
+    expect(new LeaveStore(db).listRequests()).toMatchObject([{ dayPart: null, days: 5 }]);
+    expect(() => db.exec("UPDATE leave_requests SET day_part = 'evening'")).toThrow(/CHECK/);
+    db.exec("UPDATE leave_requests SET day_part = 'morning'");
+    db.exec("UPDATE leave_requests SET day_part = 'afternoon'");
+    db.close();
+  });
+
   it('makes the folder of the database file', () => {
     const file = join(tempFolder(), 'not', 'yet', 'leave.db');
     const { db } = openDatabase(file, migrations);
     db.close();
     expect(existsSync(file)).toBe(true);
+  });
+
+  it('keeps requests from before the note column and gives them a null note', () => {
+    const file = join(tempFolder(), 'leave.db');
+    const before = tempFolder({ '001_first.sql': readFileSync(join(migrations, '001_first.sql'), 'utf8') });
+    const old = openDatabase(file, before);
+    old.db.exec("INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (1, '2027-01-04', '2027-01-08')");
+    old.db.close();
+
+    const { db, applied } = openDatabase(file, migrations);
+    expect(applied).toContain('002_add_note.sql');
+    expect(new LeaveStore(db).listRequests()).toMatchObject([{ personId: 1, startDate: '2027-01-04', note: null }]);
+    db.close();
   });
 
   it('gives the people of a database with only 001 their teams and keeps its request', () => {
@@ -136,7 +167,7 @@ describe('openDatabase', () => {
     const second = openDatabase(file, migrations);
     expect(second.applied).toEqual(readdirSync(migrations).sort().slice(1));
     expect(second.db.prepare('SELECT id, name, role FROM people ORDER BY id').all()).toEqual(people);
-    expect(second.db.prepare('SELECT * FROM leave_requests').all()).toEqual(requests);
+    expect(second.db.prepare('SELECT * FROM leave_requests').all()).toMatchObject(requests);
     expect(second.db.prepare('SELECT team FROM people ORDER BY id').all().map((row) => row.team)).toEqual([
       'Maple',
       'Maple',
