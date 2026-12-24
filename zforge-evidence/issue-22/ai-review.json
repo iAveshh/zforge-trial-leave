@@ -1,0 +1,97 @@
+{
+  "round": 1,
+  "codeSig": "3aa96a399deaeb59914eb62248e0214494a213b670ec62b701195b9ee3bbd01b",
+  "at": "2026-12-24T03:41:16.599Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-declined-calendar",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should declined requests also leave the calendar?",
+      "body": "Open question of the spec (zforge-evidence/issue-22/spec.md), not answered yet. This change takes only cancelled requests off the calendar; a declined request still shows the person as away, as before. Options: (a) keep it as it is, which matches the spec's non-goals and this change; (b) also leave declined requests off the calendar, as a change to this pull request or as a separate ticket. The overlap check already ignores both.",
+      "status": "open",
+      "evidence": "src/db/store.ts:123 filters only r.status &lt;> 'cancelled'. In the running app, GET /calendar?month=2027-01 showed Ben Okafor on 25 and 26 Jan (request 4, declined) and nobody on 11 and 12 Jan (request 2, cancelled).",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 11,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "3aa96a399deaeb59914eb62248e0214494a213b670ec62b701195b9ee3bbd01b",
+      "at": "2026-12-24T03:41:16.599Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "views.ts:95 requires pending and own. GET / as 2 had one form (request 2), none on approved 3, declined 4 or others' 1 and 5; as 6 only request 5; without cookie only request 1. Screenshot 2: no button on cancelled rows."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "POST /requests/2/cancel as 2 returned 303 with location /; GET /api/requests/2 and screenshot 2 of / then showed it listed as cancelled."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "POST /api/requests/1/cancel with actorId 1 returned 200 with the request object, status cancelled; GET /api/requests/1 returned the same object."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Manager 6 on Ben's pending request 2: POST /api/requests/2/cancel 403 and POST /requests/2/cancel 403; the request was still pending in GET /api/requests."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Approved 3 and declined 4 got 409 on both routes and kept their status; already cancelled 1 got 409 on the JSON route and 2 got 409 on the page route."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "POST /api/requests/999/cancel returned 404 {\"error\":\"No such request\"}; POST /requests/999/cancel returned 404 plain text."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "On request 2: text/plain got 415; {\"actorId\":\"2\"}, [], {} and truncated JSON each got 400; it stayed pending afterwards."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "POST /api/requests/1/decision by 6 returned 409 and POST /requests/2/decision (form) by 6 returned 409; request 2 and the export still showed cancelled."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "After cancelling request 2, POST /api/requests for the same person and days returned 201 (id 6). The proviso is covered by the passing test 'still refuses days that another request holds beside a cancelled one' (590 of 590 passed)."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "GET /calendar?month=2027-01 after cancelling requests 1 and 2 showed no names on 4, 5, 11 and 12 Jan, while pending, approved and declined requests still showed."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "README.md lines 44, 49, 59 and 67 and docs/api.md (status values, error table, overlap cause, new cancel section) describe the routes, the status and the overlap rule; the statuses and messages seen in the app match."
+    }
+  ]
+}
