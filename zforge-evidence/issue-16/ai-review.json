@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "5f963084d20795699b854a57e3220bdb931236fa61e59caa46bbad39bb5c5a51",
-  "at": "2026-12-24T01:03:40.574Z",
+  "round": 2,
+  "codeSig": "213bf9e3dab3f81b1a649bc49b2989916704f756ace01a45f28185e609690571",
+  "at": "2026-12-24T01:34:36.837Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -24,23 +24,36 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "213bf9e3dab3f81b1a649bc49b2989916704f756ace01a45f28185e609690571",
+      "at": "2026-12-24T01:34:36.837Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "GET /?sort=name 200: Asha (03-01, 04-05), Ben (01-01, 01-04), Carla. Letter case ignored: Intl.Collator sensitivity 'accent' (src/leave/sort.ts:4), test/sort.test.ts 'orders by name without regard to letter case' in a passing run."
+      "evidence": "GET /?sort=name 200: Asha (01-11, 03-01), Ben (01-18, 02-01), Carla. Case ignored: Collator 'accent' (src/leave/sort.ts:4); test/sort.test.ts 'orders by name without regard to letter case, equal names by start date', test run exit 0."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "GET /?sort=start 200: rows in start date order 01-01, 01-04, 02-01, 03-01, 04-05; store orders by start_date, id (src/db/store.ts:67)."
+      "evidence": "GET /?sort=start 200: rows 01-04, 01-11, 01-18, 02-01, 03-01; store orders by start_date, id (src/db/store.ts:67) and the sort keeps it (src/leave/sort.ts:8)."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "GET /?sort=days 200: days 1, 2, 5, 5, 10 (numeric); the two 5s in start date order 03-01, 04-05 (src/leave/sort.ts:9)."
+      "evidence": "GET /?sort=days 200: days 1, 2, 2, 5, 10 (numeric); the two 2s in start date order 01-18, 03-01 (src/leave/sort.ts:9; review-e2e-1.png)."
     },
     {
       "criterion": 4,
@@ -50,17 +63,17 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Served header links Name, Dates, Days to /?sort=name, /?sort=start, /?sort=days; Status is plain text (GET /, review-e2e-1.png; src/web/views.ts:27)."
+      "evidence": "Served header links Name, Dates, Days to /?sort=name, /?sort=start, /?sort=days; Status is plain text (src/web/views.ts:27, review-e2e-1.png)."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Exactly one aria-sort=\"ascending\" per response: Name on ?sort=name, Dates on ?sort=start and /, Days on ?sort=days (src/web/views.ts:12)."
+      "evidence": "One aria-sort=\"ascending\" per response: Name on ?sort=name, Dates on ?sort=start and /, Days on ?sort=days (src/web/views.ts:12)."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "400 text/plain 'Unknown sort order' for Name and empty (empty list), status and toString. Repeated values: app.ts:56 and test/app.test.ts 'refuses sort=name&sort=name, with or without requests' (passing run); not sendable with the review tool."
+      "evidence": "400 text/plain 'Unknown sort order' for Name and empty on an empty list, status and Name with requests. Repeated: app.ts:56 and test/app.test.ts 'refuses sort=name&sort=name, with or without requests' (passed); not sendable with the review tool."
     }
   ]
 }
