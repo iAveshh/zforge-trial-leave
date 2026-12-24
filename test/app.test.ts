@@ -166,6 +166,13 @@ describe('API', () => {
     expect(await (await request('/api/requests?personId=2')).json()).toEqual([two]);
   });
 
+  it('lists more than 50 requests, all or for one person', async () => {
+    for (let i = 0; i < 51; i++) store.addRequest({ personId: 1, ...week });
+    for (const path of ['/api/requests', '/api/requests?personId=1']) {
+      expect(await (await request(path)).json()).toHaveLength(51);
+    }
+  });
+
   it.each(['abc', '', '-1'])('refuses to list for personId %j', async (personId) => {
     const response = await request(`/api/requests?personId=${personId}`);
     expect(response.status).toBe(400);
