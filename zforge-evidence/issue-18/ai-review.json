@@ -1,0 +1,76 @@
+{
+  "round": 1,
+  "codeSig": "7d6cfeb926f7da0b1a40b3cde7a1d3c7ed43c3ab6a7567d34a5c4cd72a5f15d5",
+  "at": "2026-12-24T01:01:40.508Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 5,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "7d6cfeb926f7da0b1a40b3cde7a1d3c7ed43c3ab6a7567d34a5c4cd72a5f15d5",
+      "at": "2026-12-24T01:01:40.508Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "731 days ahead must throw ValidationError naming limit and latest date: src/leave/rules.ts:25-29; test/rules.test.ts 'accepts a start 730 days ahead and refuses 731' (suite passed). API on 2026-12-24 refused 2028-12-24 with that message."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "730 days ahead must be accepted: rules.ts:27 uses '>' only; on 2026-12-24 POST /api/requests with start 2028-12-23 answered 201; rules test asserts the same with a f​ixed today."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "API must answer 400 with the message and store nothing: POST /api/requests start 2028-12-24 gave 400 {\"error\":\"Start date must be no later than 2028-12-23 (730 days after today)\"}; later GET /api/requests was []."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Form must answer 400 with message and typed dates, storing nothing: POST /requests (2028-12-24 to 2028-12-27) gave 400, the message, value=\"2028-12-24\" and value=\"2028-12-27\"; GET /api/requests was []."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Same result at both ends of a UTC day: rules.ts:25 keeps only the UTC date of today; test/rules.test.ts runs both boundaries at 00:00:00Z and 23:59:59Z, and rules.test.ts passed in test-output.txt."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Year 2207 must get the limit message even with an earlier end: the limit check (rules.ts:27) precedes end-before-start (rules.ts:30); POST start 2207-01-04, end 2027-01-08 gave 400 with the limit message."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Limit tests must not depend on the real date: rules, store and app tests inject f​ixed dates or clocks; test/server.test.ts uses the real clock with a January 2027 start, which stays accepted as past dates are allowed."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "README must state the limit: README.md:51 'It can start at most 730 days after today (UTC).'"
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Store must read its clock per request: src/db/store.ts:61 calls this.now() in addRequest; test/store.test.ts 'reads its clock for each request' refuses then accepts after advancing the clock, in a passing file."
+    }
+  ]
+}
