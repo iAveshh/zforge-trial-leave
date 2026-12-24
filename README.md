@@ -1,6 +1,6 @@
 # Leave planner
 
-A small team leave planner: people ask for leave, everyone sees the list of requests. It serves HTML pages and a JSON API from one Node process and keeps its data in SQLite.
+A small team leave planner: people ask for leave, everyone sees the list of requests, and managers answer them. It serves HTML pages and a JSON API from one Node process and keeps its data in SQLite.
 
 **The sign-in is a demo, not security.** The picker in the header sets who you act as, and anyone who can reach the server can act as anyone. The people in it are made up.
 
@@ -43,10 +43,14 @@ Set them as environment variables.
 | `GET /` | list of requests |
 | `GET /requests/new`, `POST /requests` | form for a new request |
 | `POST /act-as` | choose who you act as (form field `personId`) |
+| `POST /requests/<id>/decision` | a manager approves or declines (form field `decision`; the actor is the person acted as) |
 | `GET /api/people` | the people |
 | `GET /api/requests?personId=` | requests, all or one person's |
 | `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08"}` |
+| `POST /api/requests/<id>/decision` | the same as JSON: `{"decision": "approved", "actorId": 6}`, sent as `application/json` |
 | `GET /health` | `{"ok": true}` |
+
+Managers answer requests: a pending request becomes approved or declined. Nobody can answer their own request, and an answer cannot be changed.
 
 A request counts Monday to Friday, both ends included. It needs at least one such day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC.
 
