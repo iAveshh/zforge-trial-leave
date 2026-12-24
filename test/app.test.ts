@@ -100,7 +100,7 @@ describe('pages', () => {
   it('shows the table and no empty-state text when there is a request', async () => {
     store.addRequest({ personId: 2, ...week });
     const main = mainOf(await (await request('/')).text());
-    expect(main).toContain('<table>');
+    expect(main).toContain('<table class="requests">');
     expect(main).not.toContain('No leave requests yet.');
     expect(main).not.toContain('href="/requests/new"');
   });
@@ -606,7 +606,7 @@ describe('the list filtered by person', () => {
     expect(html).toContain(`<p class="error" role="alert">${message}</p>`);
     expect(filterOptions(html)).toContain('<option value="">Everybody</option>');
     expect(filterOptions(html)).not.toContain('selected');
-    expect(html).not.toContain('<table>');
+    expect(html).not.toContain('<table');
     expect(html).not.toContain('leave requests');
   };
 
@@ -682,7 +682,14 @@ describe('person page', () => {
     const html = await response.text();
     expect(html).toContain('<p>Role: manager</p>');
     expect(html).toContain('No leave requests yet.');
-    expect(html).not.toContain('<table>');
+    expect(html).not.toContain('<table');
+  });
+
+  it('keeps the plain table', async () => {
+    add(2, '2027-01-04');
+    const html = await (await request('/people/2')).text();
+    expect(html).toContain('<table>');
+    expect(html).not.toContain('class="requests"');
   });
 
   it('keeps showing who is acted as in the picker', async () => {
@@ -1458,7 +1465,7 @@ describe('paging', () => {
     const html = await listPage(`/?page=${value}`);
     expect(html).toContain('There are no requests on this page.');
     expect(html).not.toContain('No leave requests yet.');
-    expect(html).not.toContain('<table>');
+    expect(html).not.toContain('<table');
     expect(pageLinks(html)).toEqual([`Back to the last page ${lastPage}`]);
   });
 });
