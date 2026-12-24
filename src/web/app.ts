@@ -61,11 +61,12 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
       const personId = currentPersonId(req, store);
       const startDate = form.get('startDate') ?? '';
       const endDate = form.get('endDate') ?? '';
+      const type = form.get('type') ?? undefined;
       try {
-        store.addRequest({ personId, startDate, endDate });
+        store.addRequest({ personId, startDate, endDate, type });
       } catch (error) {
         if (!(error instanceof ValidationError)) throw error;
-        const filled = { startDate, endDate, error: error.message };
+        const filled = { startDate, endDate, type, error: error.message };
         return sendHtml(res, 400, newRequestPage(store.listPeople(), personId, filled));
       }
       return redirect(res, '/');

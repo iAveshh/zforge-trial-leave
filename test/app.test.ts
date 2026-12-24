@@ -53,10 +53,43 @@ describe('pages', () => {
     expect(response.status).toBe(200);
     const html = await response.text();
     expect(html).toContain('name="viewport"');
-    for (const id of ['person', 'startDate', 'endDate']) {
+    for (const id of ['person', 'startDate', 'endDate', 'type']) {
       expect(html).toContain(`<label for="${id}">`);
       expect(html).toContain(`id="${id}"`);
     }
+  });
+
+  it('offers the three types with holiday chosen', async () => {
+    const html = await (await request('/requests/new')).text();
+    expect(html).toContain('<select id="type" name="type">');
+    expect(html).toContain(
+      '<option value="holiday" selected>holiday</option><option value="sick">sick</option><option value="other">other</option>',
+    );
+  });
+
+  it.each([
+    [{ type: 'sick' }, 'sick'],
+    [{}, 'holiday'],
+  ])('stores the form sent with %j as %s', async (fields, type) => {
+    expect((await postForm('/requests', { ...week, ...fields })).status).toBe(303);
+    expect(store.listRequests()).toMatchObject([{ type }]);
+  });
+
+  it.each(['', 'Sick', 'vacation'])('refuses the form type %j and keeps the dates', async (type) => {
+    const response = await postForm('/requests', { ...week, type });
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).toContain('Type must be holiday, sick or other');
+    expect(html).toContain('value="2027-01-04"');
+    expect(html).toContain('value="2027-01-08"');
+    expect(html).toContain('<option value="holiday" selected>');
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('keeps the chosen type after another error', async () => {
+    const response = await postForm('/requests', { startDate: '2027-01-08', endDate: '2027-01-04', type: 'other' });
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain('<option value="other" selected>');
   });
 
   it('saves the form for the person acted as, then goes to the list', async () => {

@@ -1,4 +1,5 @@
 import type { LeaveRequest, Person } from '../db/store.js';
+import { isLeaveType, LEAVE_TYPES } from '../leave/rules.js';
 import { escapeHtml, page } from './html.js';
 
 export function requestListPage(requests: LeaveRequest[], people: Person[], currentPersonId: number): string {
@@ -27,10 +28,14 @@ ${rows}
 export function newRequestPage(
   people: Person[],
   currentPersonId: number,
-  form: { startDate: string; endDate: string; error?: string } = { startDate: '', endDate: '' },
+  form: { startDate: string; endDate: string; type?: string; error?: string } = { startDate: '', endDate: '' },
 ): string {
   const name = people.find((person) => person.id === currentPersonId)?.name ?? '';
   const error = form.error ? `<p class="error" role="alert">${escapeHtml(form.error)}</p>\n` : '';
+  const chosen = isLeaveType(form.type) ? form.type : 'holiday';
+  const types = LEAVE_TYPES.map(
+    (type) => `<option value="${type}"${type === chosen ? ' selected' : ''}>${type}</option>`,
+  ).join('');
   const body = `${error}<p>Requesting leave for ${escapeHtml(name)}.</p>
 <form method="post" action="/requests">
 <div class="field">
@@ -40,6 +45,10 @@ export function newRequestPage(
 <div class="field">
 <label for="endDate">Last day</label>
 <input type="date" id="endDate" name="endDate" value="${escapeHtml(form.endDate)}" required>
+</div>
+<div class="field">
+<label for="type">Type</label>
+<select id="type" name="type">${types}</select>
 </div>
 <button type="submit">Send request</button>
 </form>`;
