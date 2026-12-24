@@ -50,6 +50,8 @@ Set them as environment variables.
 
 A request counts Monday to Friday, both ends included. It needs at least one such day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC.
 
+Every HTML page is sent with a Content-Security-Policy, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and `Referrer-Policy: same-origin`. The policy allows no scripts and only the style sheet in `src/web/html.ts`, by its hash. A page that needs a script, image, font or `style` attribute needs the policy in `src/web/app.ts` widened.
+
 ## Folders
 
 | Folder | Holds |
