@@ -50,18 +50,5 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: complete and safe for human review. All 8 criteria have tests, recorded npm test and build pass (152 tests), page values are escaped, pr.md matches the code. Narrow-page layout not checked in a browser; security review was manual.",
     "at": "2026-12-24T02:03:20.280Z"
-  },
-  {
-    "id": "pre-deploy",
-    "source": "advisor",
-    "summary": "",
-    "at": "2026-12-24T02:03:23.777Z",
-    "advisorError": "No advisor tool is available in this harness run"
-  },
-  {
-    "id": "pre-deploy",
-    "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence verified, deploy is low risk. Only page output changes; no migration, data, API or dependency change, and reverting rolls it back. The deploy is the sandbox command with a temporary database.",
-    "at": "2026-12-24T02:03:24.496Z"
   }
 ]
