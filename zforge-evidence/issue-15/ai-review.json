@@ -1,0 +1,81 @@
+{
+  "round": 1,
+  "codeSig": "cbef79331bc3191100b13189136d2a5c3c5004847c294af8286cc305e1e1883e",
+  "at": "2026-12-24T01:05:37.322Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 10,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "cbef79331bc3191100b13189136d2a5c3c5004847c294af8286cc305e1e1883e",
+      "at": "2026-12-24T01:05:37.322Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "With requests for persons 1 and 2, GET /?personId=2 answered 200 and listed only Ben Okafor's row (src/web/app.ts:63-66)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "GET / and GET /?personId= both answered 200 and listed the rows of Asha Verma and Ben Okafor (app.ts:58)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "GET / shows form method=get action=/, label for filter-person, select name=personId with Everybody and all six people, and a Show submit button (views.ts:11-15)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "GET /?personId=2 has only option 2 selected in the filter select; GET / has no option selected in it (views.ts:7)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "GET /?personId=99 answered 404 text/html with 'No person has the id 99' and no table."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "GET with personId=abc, -1, 0 and 1.5 each answered 400 text/html with 'personId must be a positive whole number' and no table."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "GET /?personId=3 said 'Carla Mendes has no leave requests.'; the name is escaped (views.ts:34), and test 'says by name that the person has no requests' covers a &lt;script> name; app.test.ts 53 tests passed."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "GET /?personId=3 with Cookie act_as=4 sent no set-cookie header and the header select kept person 4 selected while the filter selected 3."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "URLSearchParams.get takes the first value (app.ts:54); test 'takes the first of a repeated personId and ignores other parameters' (app.test.ts:152) is in the passing run; GET /?other=1 listed everybody."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "The 404 and 400 responses show the message with role=alert and keep the filter form; the 400 body uses a f​ixed message (app.ts:61), and test 'does not echo the rejected value' passed."
+    }
+  ]
+}
