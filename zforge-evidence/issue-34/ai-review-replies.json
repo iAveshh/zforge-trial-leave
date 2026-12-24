@@ -1,0 +1,6 @@
+{
+  "f-typecheck-not-run": {
+    "text": "Correct, and noted here because this f​ix run does not rewrite the description (the verify stage writes it): `npm run typecheck`, which covers test/ and runs in CI, was not run by zforge, so the types of the changed and added test files are not checked by this run. `npm test` (139 passed) and `npm run build` (src/ only) do not cover that. Please check that the CI type check is green before merging.",
+    "at": "2026-12-24T01:49:34.624Z"
+  }
+}
