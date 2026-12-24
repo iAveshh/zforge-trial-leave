@@ -2,16 +2,21 @@ import { countLeaveDays, isIsoDate } from './days.js';
 
 const MAX_CALENDAR_DAYS = 366;
 
+export const LEAVE_TYPES = ['holiday', 'sick', 'other'] as const;
+export type LeaveType = (typeof LEAVE_TYPES)[number];
+
+export const isLeaveType = (value: unknown): value is LeaveType => (LEAVE_TYPES as readonly unknown[]).includes(value);
+
 /** Input that breaks a rule. The message is shown to the user. */
 export class ValidationError extends Error {
   override name = 'ValidationError';
 }
 
-export function checkRequest(input: unknown): { personId: number; startDate: string; endDate: string } {
+export function checkRequest(input: unknown): { personId: number; startDate: string; endDate: string; type: LeaveType } {
   if (typeof input !== 'object' || input === null || Array.isArray(input)) {
     throw new ValidationError('A request must be an object');
   }
-  const { personId, startDate, endDate } = input as Record<string, unknown>;
+  const { personId, startDate, endDate, type = 'holiday' } = input as Record<string, unknown>;
   if (typeof personId !== 'number' || !Number.isSafeInteger(personId) || personId < 1) {
     throw new ValidationError('Person must be a positive whole number');
   }
@@ -31,5 +36,8 @@ export function checkRequest(input: unknown): { personId: number; startDate: str
   if (countLeaveDays(startDate, endDate) === 0) {
     throw new ValidationError('The period has no working day');
   }
-  return { personId, startDate, endDate };
+  if (!isLeaveType(type)) {
+    throw new ValidationError('Type must be holiday, sick or other');
+  }
+  return { personId, startDate, endDate, type };
 }
