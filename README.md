@@ -87,7 +87,7 @@ The query, headers, cookies and body are not logged. The path is logged as sent,
 | `src/web/` | HTML pages and the HTTP routes |
 | `src/server.ts` | starts and stops the server |
 | `db/migrations/` | the database schema |
-| `scripts/` | the sandbox deploy |
+| `scripts/` | the sandbox deploy and the database backup |
 | `test/` | the tests |
 | `docs/` | plans and the API description |
 
@@ -97,6 +97,25 @@ The query, headers, cookies and body are not logged. The path is logged as sent,
 2. Restart the server. It applies new files in number order and records them in the `schema_migrations` table.
 
 Each file runs in one transaction, so do not write `BEGIN` or `COMMIT` in it. Never rename or delete a file that has been applied, and do not edit one: the edit would not run again. The server does not start if two files share a number, a name does not fit the pattern, or an applied file is missing.
+
+## Back up and restore
+
+To copy the database, also while the server runs:
+
+    node scripts/backup.mjs <target file>
+
+The script reads the file named by `DATABASE_FILE` (default `data/leave.db`), so give it the same value as the server, and run it from the same folder if that is a relative path. The target's folder must exist. It never overwrites: if anything is already at the target, it stops and changes nothing.
+
+A backup counts only if the script exited with 0. A backup that was killed can leave an incomplete file behind. After a server crash the script can fail until the server has opened the database again.
+
+A backup holds all the data, so keep it as carefully as the database. The script creates it with mode 0600: only the user who made the backup can read it (and an administrator). Windows ignores this mode, and so can a file system without Unix permissions (a FAT or exFAT drive, some network shares): there the folder's or the mount's permissions apply. Inside the repository, only `data/` is ignored by git.
+
+To restore:
+
+1. Stop the server.
+2. Move the current database file into a separate folder, together with any `-journal`, `-wal` or `-shm` file of the same name, and keep all their names. A leftover journal must not be applied to the restored file, and the old database may need its journal to be readable.
+3. Copy the backup to the database file's path. Make sure the user the server runs as can read and write the new file: a copy usually keeps mode 0600.
+4. Start the server. It applies any newer migrations. It does not start if the backup holds migrations that this version of the code lacks.
 
 ## Sandbox deploy
 
