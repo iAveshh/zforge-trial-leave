@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "ab116f9c3b5a72cbf8ae56c91e4e898e30d3d843a55c462f271e9544dab09f95",
-  "at": "2026-12-24T03:51:56.022Z",
+  "at": "2026-12-24T03:58:14.999Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -21,12 +21,25 @@
     "passed": 5,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "ab116f9c3b5a72cbf8ae56c91e4e898e30d3d843a55c462f271e9544dab09f95",
       "at": "2026-12-24T03:51:56.022Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "ab116f9c3b5a72cbf8ae56c91e4e898e30d3d843a55c462f271e9544dab09f95",
+      "at": "2026-12-24T03:58:14.999Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -41,47 +54,47 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires a start 7 days ago to be accepted. App dated 2026-12-24: POST /api/requests start 2026-12-17 gave 201. Test \"accepts a start 7 days ago\"; 543/543 passed."
+      "evidence": "Start 7 days ago must be accepted. App dated 2026-12-24: POST /api/requests with start 2026-12-17 gave 201. Test \"accepts a start 7 days ago\"; trusted run 543/543 passed."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires 8 days ago refused, nothing stored. Start 2026-12-16, end 2027-01-08 gave 400; GET /api/requests afterwards holds no such row. rules.ts:72-75 throws before the insert in store.ts:88."
+      "evidence": "8 days ago refused, nothing stored. Start 2026-12-16, end 2027-01-08 gave 400; GET /api/requests afterwards had no such row. rules.ts:72-75 throws before the insert (store.ts:88)."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires yesterday and today accepted. POST /api/requests with start 2026-12-23 and with 2026-12-24 each gave 201."
+      "evidence": "Yesterday and today accepted. POST /api/requests with start 2026-12-23 and with 2026-12-24 each gave 201."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires the UTC date boundary. rules.ts:67,72 use toISOString().slice(0,10) minus 7 days; test/rules.test.ts:138-144 checks 23:59:59Z accepted and 00:00:00Z refused; suite passed. The app clock cannot be moved here."
+      "evidence": "UTC date boundary. rules.ts:67,72 take the UTC date minus 7 days; test/rules.test.ts \"counts the 7 days from the UTC date, for half a day too\" checks 23:59:59Z and 00:00:00Z; suite passed. The app clock cannot be moved."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires API 400 with the message. POST /api/requests with start 2026-12-16 gave 400 {\"error\":\"Start date must be no earlier than 2026-12-17 (7 days before today)\"}."
+      "evidence": "API 400 with the message. POST /api/requests with start 2026-12-16 gave 400 {\"error\":\"Start date must be no earlier than 2026-12-17 (7 days before today)\"}."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires form 400, message, typed values. Urlencoded POST /requests gave 400 with the same message and value=\"2026-12-16\", value=\"2027-01-08\", value=\"Flu\"."
+      "evidence": "Form 400, message, typed values. Urlencoded POST /requests gave 400 with the same message and value=\"2026-12-16\", value=\"2027-01-08\", value=\"Flu\"."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Requires older stored rows to work as before. store.ts:95-143 list and answer paths never call checkRequest; test \"still lists, exports, shows and answers a stored request older than the limit\" (app.test.ts) is in the passing run."
+      "evidence": "Older stored rows work as before. store.ts:95-143 (list and answer) never call checkRequest; app.test.ts \"still lists, exports, shows and answers a stored request older than the limit\" is in the passing run."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Requires no dependence on the real date. Read the tests: those adding f​ixed dates use an injected, faked or preloaded clock (store.test.ts:7,111,235; calendar-page.test.ts:16; app.test.ts:23; server.test.ts:27-43)."
+      "evidence": "No dependence on the real date. Read the tests: those adding requests use an injected or preloaded clock (app.test.ts:23, store.test.ts:7,111,235, calendar-page.test.ts:16, server.test.ts:27-43); holiday-list tests fake Date."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Requires README.md and docs/api.md to describe rule and message. README.md:57 paragraph, docs/api.md:182 field row and :204 error row, in the order rules.ts checks them."
+      "evidence": "README.md:57 states the rule and message; docs/api.md:182 field row and :204 error row, in the order rules.ts checks them. The message matches the app's 400 response."
     }
   ]
 }

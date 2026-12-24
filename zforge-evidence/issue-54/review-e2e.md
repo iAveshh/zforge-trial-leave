@@ -1,15 +1,13 @@
 # End to end checks, issue-54
 
-App at http://127.0.0.1:3000, its date 2026-12-24, so the earliest accepted start is 2026-12-17.
+App clock: 2026-12-24 (UTC). Earliest accepted start: 2026-12-17.
 
-1. Pass. POST /api/requests, start 2026-12-17: 201.
-2. Pass. POST /api/requests, start 2026-12-16, end 2027-01-08: 400; GET /api/requests shows nothing stored for it.
-3. Pass. POST /api/requests, start 2026-12-23 and 2026-12-24: 201 each.
-4. Not exercised end to end (the app clock cannot be moved). Checked in the code and in test/rules.test.ts.
-5. Pass. 400 with `{"error":"Start date must be no earlier than 2026-12-17 (7 days before today)"}`.
-6. Pass. Urlencoded POST /requests: 400, same message, typed dates and note kept.
-7. Partly exercised: list, GET /export.csv, the December calendar (review-e2e-1.png) and a manager's approval work for stored requests. A request older than the limit cannot be created through the app; that case is covered by the test in test/app.test.ts.
-8. Not an app behaviour: checked by reading the tests.
-9. Not an app behaviour: checked by reading README.md and docs/api.md.
-
-The new request form renders as before (review-e2e-2.png).
+- AC1: pass. POST /api/requests, start 2026-12-17: 201.
+- AC2: pass. POST /api/requests, start 2026-12-16, end 2027-01-08: 400; not in GET /api/requests or GET /export.csv.
+- AC3: pass. Starts 2026-12-23 and 2026-12-24: 201 each.
+- AC4: not exercised in the app (its clock cannot be moved). Checked by code and tests.
+- AC5: pass. 400 with "Start date must be no earlier than 2026-12-17 (7 days before today)".
+- AC6: pass. Urlencoded POST /requests: 400, same message, typed values kept.
+- AC7: not exercised for an older row (the app cannot create one). Listing, export, calendar (review-e2e-1.png) and approval work for current rows. Checked by code and test.
+- AC8: not an app behaviour. Checked by reading the tests.
+- AC9: documentation. The message in README.md and docs/api.md matches the app's response.
