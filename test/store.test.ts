@@ -42,6 +42,18 @@ describe('LeaveStore', () => {
     expect(store.listRequests({ personId: 1 }).map((r) => r.startDate)).toEqual(['2027-03-01']);
   });
 
+  it('counts the requests and reads one slice, by start date and then id', () => {
+    const store = newStore();
+    expect(store.countRequests()).toBe(0);
+    const late = store.addRequest({ personId: 1, startDate: '2027-03-01', endDate: '2027-03-01' });
+    const first = store.addRequest({ personId: 2, startDate: '2027-02-01', endDate: '2027-02-01' });
+    const second = store.addRequest({ personId: 3, startDate: '2027-02-01', endDate: '2027-02-01' });
+    expect(store.countRequests()).toBe(3);
+    expect(store.listRequestsSlice(2, 0)).toEqual([first, second]);
+    expect(store.listRequestsSlice(2, 2)).toEqual([late]);
+    expect(store.listRequestsSlice(2, 4)).toEqual([]);
+  });
+
   it('refuses an unknown person', () => {
     const store = newStore();
     expect(() => store.addRequest({ personId: 99, startDate: '2027-01-04', endDate: '2027-01-04' })).toThrow(

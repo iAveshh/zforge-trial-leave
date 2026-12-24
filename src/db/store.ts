@@ -23,6 +23,8 @@ const SELECT_REQUESTS = `
   SELECT r.id, r.person_id, p.name, r.start_date, r.end_date, r.status, r.created_at
   FROM leave_requests r JOIN people p ON p.id = r.person_id`;
 
+const REQUEST_ORDER = 'ORDER BY r.start_date, r.id';
+
 function toPerson(row: Record<string, SQLOutputValue>): Person {
   return { id: Number(row.id), name: String(row.name), role: row.role as Person['role'] };
 }
@@ -64,11 +66,21 @@ export class LeaveStore {
   }
 
   listRequests(filter: { personId?: number } = {}): LeaveRequest[] {
-    const order = 'ORDER BY r.start_date, r.id';
     const rows =
       filter.personId === undefined
-        ? this.db.prepare(`${SELECT_REQUESTS} ${order}`).all()
-        : this.db.prepare(`${SELECT_REQUESTS} WHERE r.person_id = ? ${order}`).all(filter.personId);
+        ? this.db.prepare(`${SELECT_REQUESTS} ${REQUEST_ORDER}`).all()
+        : this.db.prepare(`${SELECT_REQUESTS} WHERE r.person_id = ? ${REQUEST_ORDER}`).all(filter.personId);
     return rows.map(toRequest);
+  }
+
+  countRequests(): number {
+    return Number(this.db.prepare('SELECT COUNT(*) AS count FROM leave_requests').get()!.count);
+  }
+
+  listRequestsSlice(limit: number, offset: number): LeaveRequest[] {
+    return this.db
+      .prepare(`${SELECT_REQUESTS} ${REQUEST_ORDER} LIMIT ? OFFSET ?`)
+      .all(limit, offset)
+      .map(toRequest);
   }
 }
