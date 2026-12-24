@@ -533,7 +533,17 @@ describe('the list filtered by person', () => {
     store.addRequest({ personId: 2, ...week });
     const html = await (await request('/?sort=days&personId=2')).text();
     expect(html).toContain('<a href="/?sort=name&amp;personId=2">Name</a>');
+    expect(html).toContain('<a href="/?sort=start&amp;personId=2">Dates</a>');
+    expect(html).toContain('<a href="/?sort=days&amp;personId=2">Days</a>');
     expect(html).toContain('<input type="hidden" name="sort" value="days">');
+  });
+
+  it.each(['name', 'days'])('keeps the order %s in the filter form of the list', async (sort) => {
+    expect(await listPage(`/?sort=${sort}`)).toContain(`<input type="hidden" name="sort" value="${sort}">`);
+  });
+
+  it.each(['/', '/?sort=start'])('has no sort field in the filter form on %s', async (path) => {
+    expect(await listPage(path)).not.toContain('name="sort"');
   });
 
   const addTwo = () => {
