@@ -1,0 +1,67 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:08:57.888Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: design proportionate, criteria testable. Notes: the existing page test would pass unchanged, so assert visible text (added to Risks); set and restore TZ for criterion 4; test criterion 5 with a hand-built request; tests are not type-checked by npm test or build; 375px fit left to review.",
+    "at": "2026-12-24T01:09:17.756Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:31:39.394Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer APPROVE on the revised spec: covers ticket and feedback, no page with a date missed. Applied its minor point: a value that is not a real date is shown as plain escaped text, without a time element.",
+    "at": "2026-12-24T01:32:04.232Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:40:08.626Z",
+    "advisorError": "This harness has no advisor tool"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. All 8 criteria covered, expected fail and pass results checked by reading the code (no tests run), each task leaves the tree green. No changes made to the plan.",
+    "at": "2026-12-24T01:40:35.758Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:03:01.928Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: complete and safe for human review. All 8 criteria have tests, recorded npm test and build pass (152 tests), page values are escaped, pr.md matches the code. Narrow-page layout not checked in a browser; security review was manual.",
+    "at": "2026-12-24T02:03:20.280Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:03:23.777Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence verified, deploy is low risk. Only page output changes; no migration, data, API or dependency change, and reverting rolls it back. The deploy is the sandbox command with a temporary database.",
+    "at": "2026-12-24T02:03:24.496Z"
+  }
+]
