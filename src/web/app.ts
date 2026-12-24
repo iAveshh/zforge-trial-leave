@@ -56,7 +56,7 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
       const sort = given.length === 0 ? 'start' : given[0]!;
       if (given.length > 1 || !isSortKey(sort)) return sendText(res, 400, 'Unknown sort order');
       const requests = sortRequests(store.listRequests(), sort);
-      return sendHtml(res, 200, requestListPage(requests, store.listPeople(), currentPersonId(req, store)));
+      return sendHtml(res, 200, requestListPage(requests, store.listPeople(), currentPersonId(req, store), sort));
     }
 
     case 'GET /requests/new':

@@ -153,6 +153,22 @@ describe('pages', () => {
       }
     },
   );
+
+  it.each([
+    ['/', 'start'],
+    ['/?sort=name', 'name'],
+    ['/?sort=start', 'start'],
+    ['/?sort=days', 'days'],
+  ])('links the column titles and marks the order in use on %s', async (path, used) => {
+    addTwoToSort();
+    const html = await (await request(path)).text();
+    const cell = (key: string, title: string) =>
+      `<th${key === used ? ' aria-sort="ascending"' : ''}><a href="/?sort=${key}">${title}</a></th>`;
+    expect(html).toContain(
+      `<tr>${cell('name', 'Name')}${cell('start', 'Dates')}${cell('days', 'Days')}<th>Status</th></tr>`,
+    );
+    expect(html.match(/aria-sort/g)).toHaveLength(1);
+  });
 });
 
 describe('API', () => {
