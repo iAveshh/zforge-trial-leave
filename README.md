@@ -51,6 +51,8 @@ Set them as environment variables.
 
 A request counts Monday to Friday, both ends included. It needs at least one such day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC.
 
+The JSON routes, with their fields, examples and errors, are described in [docs/api.md](docs/api.md).
+
 The export holds all requests, or those with at least one day in the period. `from` and `to` are optional `YYYY-MM-DD` dates: leave a parameter out rather than empty. A date that is not real, or a `to` before `from`, is answered with 400. Two things may be unexpected: a name that starts with `=`, `+`, `-`, `@`, a tab or a line break gets a `'` in front, so that a spreadsheet does not run it as a formula; and Days counts the whole request, also when the period cuts it.
 
 ## Folders
@@ -64,7 +66,7 @@ The export holds all requests, or those with at least one day in the period. `fr
 | `db/migrations/` | the database schema |
 | `scripts/` | the sandbox deploy |
 | `test/` | the tests |
-| `docs/` | plans |
+| `docs/` | plans and the API description |
 
 ## Add a migration
 
