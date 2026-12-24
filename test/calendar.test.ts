@@ -74,4 +74,27 @@ describe('toCalendar', () => {
     expect(body.match(/^BEGIN:VEVENT\r$/gm)).toHaveLength(1);
     expect(body.match(/^END:VEVENT\r$/gm)).toHaveLength(1);
   });
+
+  it('leaves a line of 75 octets whole', () => {
+    const body = toCalendar([request({ personName: 'x'.repeat(67) })]);
+    expect(body).toContain(`\r\nSUMMARY:${'x'.repeat(67)}\r\n`);
+  });
+
+  it('folds a longer line into lines of at most 75 octets, the space included', () => {
+    const body = toCalendar([request({ personName: 'x'.repeat(200) })]);
+    expect(body).toContain(`\r\nSUMMARY:${'x'.repeat(67)}\r\n ${'x'.repeat(74)}\r\n ${'x'.repeat(59)}\r\n`);
+  });
+
+  it.each(['é', '€', '🌴'])('never splits the character %s', (character) => {
+    for (const prefix of ['', 'a', 'ab', 'abc']) {
+      const name = prefix + character.repeat(80);
+      const body = toCalendar([request({ personName: name })]);
+      for (const line of body.split('\r\n')) {
+        expect(Buffer.byteLength(line)).toBeLessThanOrEqual(75);
+        // Half of a surrogate pair does not survive the round trip through UTF-8.
+        expect(Buffer.from(line).toString()).toBe(line);
+      }
+      expect(body.replace(/\r\n /g, '')).toContain(`\r\nSUMMARY:${name}\r\n`);
+    }
+  });
 });

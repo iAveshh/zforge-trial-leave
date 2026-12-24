@@ -41,6 +41,24 @@ function toEvent(request: CalendarRequest): string[] {
   ];
 }
 
+const MAX_LINE_OCTETS = 75;
+
+/** Splits a long line between characters; each further line starts with a space, which counts. */
+function fold(line: string): string {
+  let folded = '';
+  let octets = 0;
+  for (const character of line) {
+    const size = Buffer.byteLength(character);
+    if (octets + size > MAX_LINE_OCTETS) {
+      folded += '\r\n ';
+      octets = 1;
+    }
+    folded += character;
+    octets += size;
+  }
+  return folded;
+}
+
 export function toCalendar(requests: CalendarRequest[]): string {
   const lines = [
     'BEGIN:VCALENDAR',
@@ -49,5 +67,5 @@ export function toCalendar(requests: CalendarRequest[]): string {
     ...requests.flatMap(toEvent),
     'END:VCALENDAR',
   ];
-  return lines.map((line) => `${line}\r\n`).join('');
+  return lines.map((line) => `${fold(line)}\r\n`).join('');
 }
