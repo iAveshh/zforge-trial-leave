@@ -10,7 +10,7 @@ A new route, GET /leave.ics, returns the pending and approved leave requests of 
 
 ## How verified
 
-npm test (913 tests passed) and npm run build passed on the head of the branch.
+npm test (929 tests passed) and npm run build passed on d7d51e2, the branch head with main merged in. This run happened after the pull request was merged.
 
 - AC1: test/app.test.ts "serves the requests of everyone as a calendar"; test/feed.test.ts "writes one all-day event inside the calendar, every line ending with CRLF" - passed
 - AC2: test/app.test.ts "serves the requests of everyone as a calendar" and "keeps pending and approved requests and leaves out declined and cancelled ones"; test/feed.test.ts "keeps one event per request, in the order of the list" - passed
@@ -24,7 +24,7 @@ npm test (913 tests passed) and npm run build passed on the head of the branch.
 
 Also tested: another method on /leave.ics answers 405 (test/app.test.ts, "answers 405 on %s, allowing %s").
 
-Not verified: the feed was not imported into a real calendar program. The security review was done by hand; no scanner was run.
+Not verified: the feed was not imported into a real calendar program. The security review was done by hand; no scanner was run. The recorded deploy was of c6411d9, before main was merged into the branch.
 
 ## Risk and rollback
 

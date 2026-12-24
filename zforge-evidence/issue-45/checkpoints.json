@@ -78,16 +78,29 @@
     "at": "2026-12-24T05:48:42.742Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T06:04:00.517Z",
+    "advisorError": "no advisor tool on this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: spec with d-1 and d-2 is met, no correctness or security blocker; 929 tests and build pass on d7d51e2. Post-merge check: PR 81 was already merged. Limits: manual security review, no calendar program tried, empty feed has no component.",
+    "at": "2026-12-24T06:04:27.675Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T05:48:45.344Z",
+    "at": "2026-12-24T06:04:36.818Z",
     "advisorError": "no advisor tool on this harness"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: one read-only route, no migration or new dependency, revert removes it. Once deployed, anyone who can reach the server can fetch names and leave dates, and copies taken by calendar programs cannot be recalled (accepted by the spec). The recorded test output predates the half-day fix until the workflow records it again.",
-    "at": "2026-12-24T05:48:45.961Z"
+    "summary": "CONCERNS, non-blocking: nothing risky or irreversible (one read-only route, no migration or dependency). PR 81 is already merged; the recorded deploy was of c6411d9, before main was merged in, and the recorded test output predates this run.",
+    "at": "2026-12-24T06:04:37.434Z"
   }
 ]
