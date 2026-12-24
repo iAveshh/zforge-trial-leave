@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "0b386e624103e6e8ef3ab6a272d305f015072a69c350b8313a3c10c84a0fc67a",
-  "at": "2026-12-24T00:56:02.342Z",
+  "round": 2,
+  "codeSig": "aa187bd67896b127b1b795e356d37ddc93a0578d4b506389b547347ec371ed2f",
+  "at": "2026-12-24T01:38:14.872Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -12,7 +12,7 @@
       "file": "PR description",
       "title": "Acceptance criteria without a verdict",
       "status": "open",
-      "body": "The spec lists 6 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 6:\n\n- Criterion 6: Screenshots of / and /requests/new show styled pages; form POSTs sent over HTTP returned 303 to /. The review tools cannot click a form in the browser or read its console: a person must submit both fo",
+      "body": "The spec lists 6 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 6:\n\n- Criterion 6: Screenshots of the list (empty and with a request) and the new-request page are styled; HTTP form posts to /act-as and /requests returned 303 to /. These tools cannot submit a form in the browser or r",
       "raisedRound": 1
     }
   ],
@@ -38,23 +38,40 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "aa187bd67896b127b1b795e356d37ddc93a0578d4b506389b547347ec371ed2f",
+      "at": "2026-12-24T01:38:14.872Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "GET / (200), GET /requests/new (200) and a rejected POST /requests (400) each returned nosniff, DENY and referrer-policy same-origin; test 'are sent with' in test/app.test.ts, npm test 114/114 passed."
+      "evidence": "GET / (200), GET /requests/new (200) and a rejected POST /requests (400) each returned nosniff, DENY and Referrer-Policy same-origin; test 'are sent with' (test/app.test.ts:156), npm test 114/114 passed."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "All three responses sent a CSP with default-src 'none', no script-src, no 'unsafe-inline' or 'unsafe-eval' (src/web/app.ts:26-32)."
+      "evidence": "The same three responses sent a CSP with default-src 'none', no script-src, no 'unsafe-inline' or 'unsafe-eval' (src/web/app.ts:26-32)."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "style-src is only 'sha256-SkKQ...' (src/web/html.ts:32); test recomputes it from the returned &lt;style> and passed; screenshots 1-3 show the styles applied in the browser."
+      "evidence": "style-src is only 'sha256-SkKQR8bl...' (src/web/html.ts:32); the test at test/app.test.ts:147-153 recomputes it from the returned style element and passed; screenshots show the styles applied."
     },
     {
       "criterion": 4,
@@ -64,12 +81,12 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "views.ts is not in the changed files; html.ts adds only an import and STYLES_SOURCE; test/app.test.ts only adds lines; npm test 114/114 passed."
+      "evidence": "views.ts is not in the changed files; the diff to html.ts adds only an import and STYLES_SOURCE; the diff to test/app.test.ts only adds lines; npm test 114/114 passed."
     },
     {
       "criterion": 6,
       "verdict": "unverified",
-      "evidence": "Screenshots of / and /requests/new show styled pages; form POSTs sent over HTTP returned 303 to /. The review tools cannot click a form in the browser or read its console: a person must submit both forms in a browser."
+      "evidence": "Screenshots of the list (empty and with a request) and the new-request page are styled; HTTP form posts to /act-as and /requests returned 303 to /. These tools cannot submit a form in the browser or read its console."
     }
   ]
 }
