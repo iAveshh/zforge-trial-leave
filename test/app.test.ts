@@ -115,6 +115,46 @@ describe('pages', () => {
   });
 });
 
+describe('the list filtered by person', () => {
+  const addTwo = () => {
+    store.addRequest({ personId: 1, ...week });
+    store.addRequest({ personId: 2, ...week });
+  };
+
+  it('lists the requests of that person only', async () => {
+    addTwo();
+    const response = await request('/?personId=2');
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('<td>Ben Okafor</td>');
+    expect(html).not.toContain('<td>Asha Verma</td>');
+  });
+
+  it.each(['/', '/?personId='])('lists everybody on %s', async (path) => {
+    addTwo();
+    const response = await request(path);
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('<td>Asha Verma</td>');
+    expect(html).toContain('<td>Ben Okafor</td>');
+  });
+
+  it('does not change who the reader acts as', async () => {
+    const response = await request('/?personId=2', { headers: { cookie: 'act_as=3' } });
+    expect(response.headers.get('set-cookie')).toBeNull();
+    const html = await response.text();
+    expect(html).toContain('<option value="3" selected>Carla Mendes (employee)</option>');
+    expect(html).not.toContain('<option value="2" selected>Ben Okafor (employee)</option>');
+  });
+
+  it('takes the first of a repeated personId and ignores other parameters', async () => {
+    addTwo();
+    const html = await (await request('/?other=1&personId=2&personId=1')).text();
+    expect(html).toContain('<td>Ben Okafor</td>');
+    expect(html).not.toContain('<td>Asha Verma</td>');
+  });
+});
+
 describe('API', () => {
   it('lists people', async () => {
     const response = await request('/api/people');

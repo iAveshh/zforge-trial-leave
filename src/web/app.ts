@@ -50,8 +50,12 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
   const [path = '', ...query] = (req.url ?? '').split('?');
 
   switch (`${req.method} ${path}`) {
-    case 'GET /':
-      return sendHtml(res, 200, requestListPage(store.listRequests(), store.listPeople(), currentPersonId(req, store)));
+    case 'GET /': {
+      const wanted = new URLSearchParams(query.join('?')).get('personId');
+      const person = wanted ? store.getPerson(toId(wanted)) : undefined;
+      const requests = store.listRequests(person ? { personId: person.id } : {});
+      return sendHtml(res, 200, requestListPage(requests, store.listPeople(), currentPersonId(req, store)));
+    }
 
     case 'GET /requests/new':
       return sendHtml(res, 200, newRequestPage(store.listPeople(), currentPersonId(req, store)));
