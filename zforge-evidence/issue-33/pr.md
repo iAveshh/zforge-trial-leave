@@ -6,19 +6,26 @@ With many leave requests the list page gets very long.
 
 ## What changed
 
-Planned, not built yet:
-
-- The list page shows at most 50 requests, with links to the previous and next page using the page query parameter.
-- A page below 1 or not a number is answered with 400. A page after the last one is empty and links back to the last page.
-- The API keeps returning all requests.
+- The list page shows at most 50 requests, ordered by start date and then id, with links to the previous and next page using the page query parameter.
+- A page that is below 1 or not a whole number in digits is answered with 400. A page after the last one is empty and links back to the last page.
+- The store can count requests and read one slice, so a page view no longer reads every request.
+- The API keeps returning all requests. The routes table in the README mentions the page parameter.
 
 ## How verified
 
-Not built yet. The plan is to add tests for the page boundaries, the order across pages, bad and very large page numbers and the unchanged API, then run the tests and the build.
+The tests (126 passed) and the build passed. No manual browser check was made.
+
+- AC1: test/app.test.ts "shows 50 requests on one page, without links" and "puts the 51st request on page 2" - passed
+- AC2: test/app.test.ts "links both ways from a middle page and shows every request once" and "keeps id order for one start date across a page boundary" - passed
+- AC3: test/app.test.ts "puts the 51st request on page 2" and "links both ways from a middle page and shows every request once" - passed
+- AC4: test/app.test.ts "puts the 51st request on page 2" and "links both ways from a middle page and shows every request once" - passed
+- AC5: test/app.test.ts "answers 400 to page %j" and "takes the first page value and ignores other parameters" - passed
+- AC6: test/app.test.ts "with %i requests, shows page %s as empty with a link back" - passed
+- AC7: test/app.test.ts "lists more than 50 requests, all or for one person" - passed
 
 ## Risk and rollback
 
-The list stays ordered by start date, so a newly saved request may not appear on the first page. No data or schema change; reverting the pull request rolls it back.
+The list is ordered oldest first and saving a request still returns to page 1, so with more than 50 requests a new one may not be visible there and someone may think it was not saved. Page 1 also fills with old leave over time. Please decide whether that is acceptable. No data or schema change; reverting the pull request rolls it back.
 
 ## Out of scope
 
