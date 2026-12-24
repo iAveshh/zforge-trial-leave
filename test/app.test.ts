@@ -155,6 +155,39 @@ describe('pages', () => {
     expect(html).toContain('@media (max-width: 30rem)');
   });
 
+  it('shows each request as a labelled block on a phone', async () => {
+    store.addRequest({ personId: 2, ...week, note: 'Moving house' });
+    store.addRequest({ personId: 3, startDate: '2027-01-04', endDate: '2027-01-04', dayPart: 'morning' });
+    store.addRequest({ personId: 4, ...week });
+    const html = await (await request('/', { headers: { cookie: 'act_as=6' } })).text();
+    expect(html.match(/name="decision" value="approved"/g)).toHaveLength(3);
+
+    const styles = /<style>([\s\S]*)<\/style>/.exec(html)![1]!;
+    const narrow = /@media \(max-width: 30rem\) \{[\s\S]*?\n  \}/.exec(styles)![0];
+    expect(styles.replace(narrow, '')).not.toContain('.requests');
+    for (const rule of [
+      '.requests { display: block; font-size: 1rem; }',
+      '.requests thead, .requests tbody, .requests tr, .requests td { display: block; }',
+      '.requests tr { padding: 0.4rem 0.25rem; border-bottom: 1px solid #d9e0e6; }',
+      '.requests th, .requests td { padding: 0.1rem 0; border-bottom: 0; }',
+      '.requests td { overflow-wrap: anywhere; }',
+      '.requests td::before { font-weight: 600; }',
+      '.requests thead tr { display: flex; flex-wrap: wrap; column-gap: 1rem; }',
+      ".requests thead tr::before { content: 'Sort by'; }",
+      '.requests th:nth-child(2), .requests th:nth-child(5), .requests th:nth-child(6) { display: none; }',
+      '.requests th:first-child::after { content: none; }',
+    ]) {
+      expect(narrow).toContain(rule);
+    }
+
+    // Each value is labelled with the heading of its column; only the headings that sort stay.
+    const head = /<thead><tr>(.*)<\/tr><\/thead>/.exec(html)![1]!;
+    const headings = [...head.matchAll(/<th[^>]*>(<a [^>]*>)?([^<]+)/g)];
+    const labels = [...narrow.matchAll(/\.requests td:nth-child\((\d)\)::before \{ content: '([^']*): '; \}/g)];
+    expect(labels.map((label) => [Number(label[1]), label[2]])).toEqual(headings.map((heading, i) => [i + 1, heading[2]]));
+    expect(headings.flatMap((heading, i) => (heading[1] ? [] : [i + 1]))).toEqual([2, 5, 6]);
+  });
+
   /** The content of the dates cell (the second one) of every row of the list. */
   const dateCells = async () => {
     const html = await (await request('/')).text();
