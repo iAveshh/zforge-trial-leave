@@ -1,33 +1,47 @@
 {
-  "round": 2,
-  "codeSig": "9cddb52bf043513fcc5a292668b6b2874655a3e3e26f91beed4537399695051d",
-  "at": "2026-12-24T04:58:23.989Z",
+  "round": 3,
+  "codeSig": "b18808326b04e2050bb972909b3391baa0e92d9c80196a8f8c8bff306ed5dd6e",
+  "at": "2026-12-24T05:30:37.045Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
+    {
+      "id": "f-2",
+      "severity": "high",
+      "file": "src/leave/feed.ts",
+      "title": "Half-day leave is titled with the name alone, against the answer to d-2",
+      "body": "The owner chose option B for d-2: a half day stays an all-day event, with the part added to the title as on the calendar page, for example \"Carla Mendes, morning\". The feed writes only the name, so a calendar program shows half a day as a whole day off. The pull request description says this is not done and that the change must not be merged without it. The spec (SUMMARY is the person's name, criterion 3), docs/api.md (`SUMMARY`: name of the person) and the description also need the new wording, and a test is missing.",
+      "status": "open",
+      "suggestion": "    `SUMMARY:${escapeText(request.dayPart === null ? request.personName : `${request.personName}, ${request.dayPart}`)}`,\n\nAlso add `dayPart: DayPart | null` to CalendarRequest (import the type from './rules.js') and `dayPart: null` to the test helper. Test both parts; the comma is escaped, so the line reads `SUMMARY:Carla Mendes\\, morning`. Update the spec, docs/api.md and the pull request description.",
+      "evidence": "Live: POST /api/requests (person 3, 2027-01-29, dayPart morning) gave 201; GET /leave.ics held SUMMARY:Carla Mendes. /calendar?month=2027-01 shows \"Carla Mendes, morning\" (review-e2e-1.png). src/leave/feed.ts:40.",
+      "line": 40,
+      "raisedRound": 3
+    }
+  ],
+  "bodyOnly": [
     {
       "id": "f-1",
       "severity": "high",
       "file": "src/web/app.ts",
       "title": "Declined and cancelled requests are still in the feed, against the answer to d-1",
-      "body": "The owner decided (d-1) that declined and cancelled requests are left out of the feed, and that pending and approved ones stay, with no STATUS line. The route passes every stored request to toCalendar, so people appear as away for leave that was refused or withdrawn. README.md (\"every request\") and docs/api.md (\"whatever its status\") say the same as the code, and no test covers the exclusion. The spec (design, criterion 2 and assumptions) also still says every request.",
-      "status": "open",
-      "suggestion": "Filter in the route (or in toCalendar, passing status) so that 'declined' and 'cancelled' are left out, for example `toCalendar(store.listRequests().filter((r) => r.status !== 'declined' && r.status !== 'cancelled'))`. Add a test with one request of each status. Update README.md, the GET /leave.ics section of docs/api.md, the spec wording and the PR description.",
-      "evidence": "src/web/app.ts:335 `toCalendar(store.listRequests())`. Live: request 1 declined and request 2 cancelled, then GET /leave.ics (200) still held UID:leave-1@​leave-planner and UID:leave-2@​leave-planner.",
-      "line": 335,
-      "raisedRound": 2
-    }
-  ],
-  "bodyOnly": [
+      "body": "F​ixed. The route now leaves out declined and cancelled requests, keeps pending and approved ones and writes no STATUS. A test covers all four statuses, and the spec, README.md and docs/api.md say the same.",
+      "status": "fixed",
+      "evidence": "src/web/app.ts:351 filters on status. Live: with request 4 declined and request 5 cancelled, GET /leave.ics (200) held only leave-3, leave-1 and leave-2 (approved).",
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
+    },
     {
       "id": "d-1",
       "severity": "decision",
       "file": "PR description",
       "title": "Open question: mark pending requests tentative, and leave out refused ones later?",
       "body": "From the spec (zforge-evidence/issue-45/spec.md, Open questions): \"Should pending requests be marked as tentative (STATUS:TENTATIVE), and refused ones left out once requests can be refused?\"\n\nToday every request is pending, and the feed gives each one as an event with no STATUS.\n\nOptions:\nA) Keep it as it is: no STATUS, every request is in the feed.\nB) Add STATUS:TENTATIVE to pending requests now, and leave refused ones out once refusing exists.\nC) No STATUS now; decide about both when approval and refusal are built.",
-      "status": "open",
+      "status": "fixed",
       "evidence": "src/leave/calendar.ts:33-42 (toEvent) writes no STATUS line; db/migrations/001_first.sql:12 `status TEXT NOT NULL DEFAULT 'pending'`.",
-      "raisedRound": 1
+      "raisedRound": 1,
+      "closedRound": 3,
+      "closedBy": "fix"
     },
     {
       "id": "d-2",
@@ -41,7 +55,7 @@
     }
   ],
   "e2e": {
-    "passed": 6,
+    "passed": 9,
     "failed": 0
   },
   "green": false,
@@ -75,53 +89,70 @@
         "low": 0,
         "decision": 2
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "b18808326b04e2050bb972909b3391baa0e92d9c80196a8f8c8bff306ed5dd6e",
+      "at": "2026-12-24T05:30:37.045Z",
+      "open": [
+        "src/leave/feed.ts\u0000Half-day leave is titled with the name alone, against the answer to d-2"
+      ],
+      "serious": [
+        "src/leave/feed.ts\u0000Half-day leave is titled with the name alone, against the answer to d-2"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "GET /leave.ics: 200, text/calendar; charset=utf-8, VCALENDAR with VERSION:2.0 and PRODID. CRLF: feed.ts:71; test 'serves every request of everyone as a calendar' is in app.test.ts, which passed."
+      "evidence": "Live GET /leave.ics: 200, text/calendar; charset=utf-8, VCALENDAR with VERSION:2.0 and PRODID. CRLF: feed.ts:71 and test 'serves the requests of everyone as a calendar' (app.test.ts passed)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "As written: 3 stored requests gave 3 VEVENTs, UID leave-1/2/3, DTSTAMP equal to createdAt; tests compare two reads. The d-1 answer changes which requests belong (f-1)."
+      "evidence": "Live: pending 1 and 3 and approved 2 gave one VEVENT each, declined 4 and cancelled 5 none; UIDs unique and equal over two reads, DTSTAMP equal to createdAt, no STATUS."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Live events had DTSTART;VALUE=DATE 20270129, 20271231, 20280228, matching the start dates, and SUMMARY equal to each personName; all are all-day."
+      "evidence": "Live: DTSTART;VALUE=DATE 20270129, 20271230, 20280228 match the start dates and SUMMARY is each personName. The half-day title decided in d-2 is finding f-2."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Live: end 2027-12-31 gave DTEND 20280101, end 2028-02-29 gave 20280301. Month end and 28 February: feed.test.ts 'ends the day after the last day across %s', passed."
+      "evidence": "Live: end 2027-12-31 gave DTEND 20280101, end 2028-02-29 gave 20280301, end 2027-01-29 gave 20270130. Month end: feed.test.ts 'ends the day after the last day across %s', file passed."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "feed.ts:26-30 escapes \\ ; , then CR/LF forms, then drops other controls but tab. Three escaping tests in feed.test.ts passed. The app has no route to add names."
+      "evidence": "feed.ts:28-30 escapes \\ ; , then line breaks, then removes other controls except tab; the three escaping tests in feed.test.ts passed. The app has no route that adds a name."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "feed.ts:48-61 folds by code point at 75 octets, leading space counted. feed.test.ts (16 tests passed) covers 75 whole, longer folded, and no split multi-byte character."
+      "evidence": "feed.ts:48-61 folds by code point at 75 octets, the leading space counted; feed.test.ts tests for 75 octets, longer lines and multi-byte characters passed (16 tests)."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "GET /leave.ics on the new database, before any POST: 200 with BEGIN:VCALENDAR, VERSION, PRODID, END:VCALENDAR and no VEVENT."
+      "evidence": "Live GET /leave.ics before any POST: 200 with BEGIN:VCALENDAR, VERSION, PRODID, END:VCALENDAR and no VEVENT."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "feed.ts:21 gives DURATION with no DTEND; feed.test.ts 'gives a duration to an event ending on the last date there is' (P5D) passed. Live POST is refused now (400, 730 days ahead)."
+      "evidence": "feed.ts:21 gives DURATION and no DTEND for 9999-12-31; feed.test.ts 'gives a duration to an event ending on the last date there is' (P5D) passed. Live POST of that date gives 400."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "README.md:58 has the route table row; docs/api.md:366 has the '## GET /leave.ics' section, which matches the responses seen."
+      "evidence": "README.md:59 has the route table row; docs/api.md:367 '## GET /leave.ics' describes it and matches the live responses."
     }
   ]
 }

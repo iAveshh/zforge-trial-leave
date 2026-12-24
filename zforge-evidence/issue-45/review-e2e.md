@@ -1,17 +1,13 @@
 # End to end, issue-45
 
-Requests sent with `review http` to the running app.
+Data: requests added through POST /api/requests; 2 approved, 4 declined, 5 cancelled.
 
-- AC1 pass: GET /leave.ics answered 200, `text/calendar; charset=utf-8`, calendar frame with VERSION and PRODID. CRLF was checked in code and tests.
-- AC2 pass (as the spec is written): 3 stored requests, 3 events with distinct UIDs and DTSTAMP equal to createdAt. Stability over two reads is covered by the app test.
-- AC3 pass: all-day events with the posted start dates and names.
-- AC4 pass: 2027-12-31 gave 20280101; 2028-02-29 gave 20280301.
-- AC5 not exercised live (no route adds names); unit tests passed.
-- AC6 not exercised live (same reason); unit tests passed.
-- AC7 pass: empty database gave 200 with no VEVENT.
-- AC8 not exercised live (POST of 9999-12-31 answered 400, over 730 days ahead); unit test passed.
-- AC9 pass: the docs match the responses seen.
-
-Outside the criteria: after request 1 was declined and request 2 cancelled, both were still in the feed, against the answer to d-1 (finding f-1). A morning request appeared as a whole day (decision d-2).
-
-Screenshot: review-e2e-1.png (the new request form; the feed has no page of its own).
+1. Pass: GET /leave.ics answered 200 with text/calendar; charset=utf-8 and the calendar frame. CRLF is covered by test/app.test.ts.
+2. Pass: events for requests 1, 2 and 3 only; no STATUS; same UIDs on a second read.
+3. Pass: all-day events with the start date and the name. The half day is titled without its part (finding f-2, against decision d-2; review-e2e-1.png shows the calendar page's title).
+4. Pass: DTEND across a year end and 29 February.
+5. Pass (unit tests only): no route adds a name.
+6. Pass (unit tests only): no route adds a long name.
+7. Pass: empty calendar before any request.
+8. Pass (unit test only): POST with 9999-12-31 answers 400, so it cannot be tried live.
+9. Pass (files read): README.md and docs/api.md describe the route.
