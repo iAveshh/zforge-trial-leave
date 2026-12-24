@@ -1127,7 +1127,7 @@ describe('the rest', () => {
     expect(await response.text()).toBe('Not found');
   });
 
-  it.each(['/requests', '/act-as', '/api/requests', '/api/requests/1/decision', '/requests/1/decision', '/api/requests/1/cancel'])('answers 413 to a body over 16 KB on %s', async (path) => {
+  it.each(['/requests', '/act-as', '/api/requests', '/api/requests/1/decision', '/requests/1/decision', '/api/requests/1/cancel', '/requests/1/cancel'])('answers 413 to a body over 16 KB on %s', async (path) => {
     const response = await request(path, { method: 'POST', body: 'x'.repeat(16 * 1024 + 1) });
     expect(response.status).toBe(413);
     expect(store.listRequests()).toEqual([]);
@@ -1457,6 +1457,51 @@ describe('API cancellation', () => {
       body: JSON.stringify({ decision: 'approved', actorId: 6 }),
       headers: { 'content-type': 'application/json' },
     });
+    expect(response.status).toBe(409);
+    expect(store.listRequests()).toMatchObject([{ status: 'cancelled' }]);
+  });
+});
+
+describe('page cancellation', () => {
+  const add = () => store.addRequest({ personId: 2, ...week }).id;
+  const cancel = (id: number | string, cookie = 'act_as=2', fields: Record<string, string> = {}) =>
+    postForm(`/requests/${id}/cancel`, fields, cookie);
+
+  it('cancels and goes to the list, which still shows the request', async () => {
+    const response = await cancel(add());
+    expect(response.status).toBe(303);
+    expect(response.headers.get('location')).toBe('/');
+    expect(await (await request('/')).text()).toContain('<td>cancelled');
+  });
+
+  it.each(['act_as=6', ''])('takes the actor from the cookie %j, not the form', async (cookie) => {
+    const response = await cancel(add(), cookie, { actorId: '2', personId: '2' });
+    expect(response.status).toBe(403);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it.each(['approved', 'declined', 'cancelled'])('answers 409 to a request that is %s', async (status) => {
+    const id = add();
+    if (status === 'cancelled') store.cancelRequest(id, 2);
+    else store.answerRequest(id, status, 6);
+    const response = await cancel(id);
+    expect(response.status).toBe(409);
+    expect(await response.text()).toBe('Only a pending request can be cancelled');
+    expect(store.listRequests()).toMatchObject([{ status }]);
+  });
+
+  it.each(['999', 'abc', '0'])('answers 404 to the id %j', async (id) => {
+    const response = await cancel(id);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(await response.text()).toBe('No such request');
+  });
+
+  it('refuses to have a cancelled request answered', async () => {
+    const id = add();
+    await cancel(id);
+    const response = await postForm(`/requests/${id}/decision`, { decision: 'approved' }, 'act_as=6');
     expect(response.status).toBe(409);
     expect(store.listRequests()).toMatchObject([{ status: 'cancelled' }]);
   });

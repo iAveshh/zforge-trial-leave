@@ -136,6 +136,20 @@ async function answerByPage(store: LeaveStore, req: IncomingMessage, res: Server
   return redirect(res, '/');
 }
 
+/** The actor is the person acted as. The form has no fields; the body is read for its size limit. */
+async function cancelByPage(store: LeaveStore, req: IncomingMessage, res: ServerResponse, idText: string): Promise<void> {
+  await readBody(req);
+  const id = toId(idText);
+  if (Number.isNaN(id)) return sendText(res, 404, 'No such request');
+  try {
+    store.cancelRequest(id, currentPersonId(req, store.listPeople()));
+  } catch (error) {
+    if (!(error instanceof DecisionError)) throw error;
+    return sendText(res, error.status, error.message);
+  }
+  return redirect(res, '/');
+}
+
 async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, res: ServerResponse): Promise<void> {
   const path = pathOf(req);
   const query = (req.url ?? '').slice(path.length + 1);
@@ -159,6 +173,8 @@ async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, 
   }
   const pageDecision = /^\/requests\/([^/]*)\/decision$/.exec(path);
   if (req.method === 'POST' && pageDecision) return answerByPage(store, req, res, pageDecision[1]!);
+  const pageCancel = /^\/requests\/([^/]*)\/cancel$/.exec(path);
+  if (req.method === 'POST' && pageCancel) return cancelByPage(store, req, res, pageCancel[1]!);
 
   switch (`${req.method} ${path}`) {
     case 'GET /': {
