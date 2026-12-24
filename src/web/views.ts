@@ -1,7 +1,15 @@
 import type { LeaveRequest, Person } from '../db/store.js';
+import type { SortKey } from '../leave/sort.js';
 import { escapeHtml, page } from './html.js';
 
-export function requestListPage(requests: LeaveRequest[], people: Person[], currentPersonId: number): string {
+export function requestListPage(
+  requests: LeaveRequest[],
+  people: Person[],
+  currentPersonId: number,
+  sort: SortKey,
+): string {
+  const column = (key: SortKey, title: string) =>
+    `<th${key === sort ? ' aria-sort="ascending"' : ''}><a href="/?sort=${key}">${title}</a></th>`;
   const rows = requests
     .map(
       (request) => `<tr>
@@ -16,7 +24,7 @@ export function requestListPage(requests: LeaveRequest[], people: Person[], curr
     requests.length === 0
       ? '<p>No leave requests yet.</p>'
       : `<table>
-<thead><tr><th>Name</th><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
+<thead><tr>${column('name', 'Name')}${column('start', 'Dates')}${column('days', 'Days')}<th>Status</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>
