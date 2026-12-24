@@ -39,16 +39,29 @@
     "at": "2026-12-24T00:59:59.241Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:34:31.715Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Code and tests match the spec; README.md and docs/api.md state the limit and the message matches the code; review.md has no open findings. The security review was manual. The reviewer read files only and took the 111 passing tests and the build on 0626ab0 from the run.",
+    "at": "2026-12-24T01:35:00.382Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T01:00:05.965Z",
+    "at": "2026-12-24T01:35:06.540Z",
     "advisorError": "No advisor tool is available in this harness"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
     "summary": "APPROVE. No migration, data, setting or dependency change; reverting the pull request rolls it back. The one behaviour change is that requests more than 730 days ahead are refused. This relies on the workflow's rerun of tests and build passing on the final commit.",
-    "at": "2026-12-24T01:00:08.150Z"
+    "at": "2026-12-24T01:35:07.130Z"
   }
 ]

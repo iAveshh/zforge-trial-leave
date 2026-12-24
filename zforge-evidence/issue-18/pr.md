@@ -6,11 +6,11 @@ A typing error in the year of a leave request, such as 2207, was accepted and sa
 
 ## What changed
 
-A request that starts more than 730 days after today (UTC) is now refused with a message that names the latest allowed date, in the form and in the API. Exactly 730 days ahead is accepted. The check is in the request rules, and the leave store reads an injectable clock for each request, so tests use fixed dates. The README states the limit. The rules now reuse the existing day-length constant instead of a second copy.
+A request that starts more than 730 days after today (UTC) is now refused with a message that names the latest allowed date, in the form and in the API. Exactly 730 days ahead is accepted. The check is in the request rules, and the leave store reads an injectable clock for each request, so tests use fixed dates. The README and the API description in docs state the limit. The rules now reuse the existing day-length constant instead of a second copy.
 
 ## How verified
 
-`npm test` (6 files, 111 tests) and `npm run build` passed. A code review found no bugs. The security review was done by hand, because the security review skill was denied in this run, and found no issues. The form was not tried in a real browser.
+After the merge of main, `npm test` (6 files, 111 tests) and `npm run build` passed. A code review of the source and test changes found no bugs; they have not changed since. The security review was done by hand, because the security review skill was denied in the first verify run, and found no issues. The form was not tried in a real browser in this run.
 
 - AC1: test/rules.test.ts "accepts a start 730 days ahead and refuses 731" - passed
 - AC2: test/rules.test.ts "accepts a start 730 days ahead and refuses 731" - passed
