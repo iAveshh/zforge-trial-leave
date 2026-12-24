@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, write
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { tempFolder } from './helpers.js';
+import { newestMigration, tempFolder } from './helpers.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -70,7 +70,7 @@ describe('copied app', { timeout: 60_000 }, () => {
     const server = await start(app, join(elsewhere, 'leave.db'), elsewhere);
     const health = await fetch(`${server.url}/health`);
     expect(health.status).toBe(200);
-    expect(await health.json()).toEqual({ ok: true, version: '9.9.9-<copy>' });
+    expect(await health.json()).toEqual({ ok: true, version: '9.9.9-<copy>', schema: newestMigration });
     const page = await (await fetch(`${server.url}/`)).text();
     expect(page).toContain('<footer>Version 9.9.9-&lt;copy&gt;</footer>');
     await server.stop('SIGTERM');

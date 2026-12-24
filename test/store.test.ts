@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { describe, expect, it, vi } from 'vitest';
+import { migrate } from '../src/db/migrate.js';
 import { openDatabase } from '../src/db/open.js';
 import { LeaveStore } from '../src/db/store.js';
 import { DecisionError, ValidationError } from '../src/leave/rules.js';
-import { migrations } from './helpers.js';
+import { migrations, tempFolder } from './helpers.js';
 
 const today = () => new Date('2027-01-04T12:00:00Z');
 const newStore = () => new LeaveStore(openDatabase(':memory:', migrations).db, today);
@@ -83,6 +87,20 @@ describe('LeaveStore', () => {
     store.addRequest({ personId: 2, startDate: '2027-02-01', endDate: '2027-02-02' });
     expect(store.listRequests().map((r) => r.personId)).toEqual([2, 1]);
     expect(store.listRequests({ personId: 1 }).map((r) => r.startDate)).toEqual(['2027-03-01']);
+  });
+
+  it('reads the unfiltered list in the order of the start date index', () => {
+    const { db } = openDatabase(':memory:', migrations);
+    const prepare = vi.spyOn(db, 'prepare');
+    new LeaveStore(db, today).listRequests();
+    expect(prepare).toHaveBeenCalledTimes(1);
+    const [sql] = prepare.mock.calls[0]!;
+    prepare.mockRestore();
+
+    const plan = db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all().map((row) => String(row.detail));
+    expect(plan.join('\n')).toMatch(/USING (COVERING )?INDEX leave_requests_start_date_id\b/);
+    expect(plan.join('\n')).not.toMatch(/TEMP B-TREE/);
+    db.close();
   });
 
   it('lists one team, alone or with one person', () => {
@@ -272,6 +290,86 @@ describe('LeaveStore', () => {
     );
     expect(store.listRequests()).toHaveLength(2);
   });
+
+  const day = '2027-01-13';
+  const takenDay = `This person already has a request from ${day} to ${day} that shares a day with this one`;
+  const addDay = (store: LeaveStore, dayPart: string | null) =>
+    store.addRequest({ personId: 1, startDate: day, endDate: day, dayPart });
+
+  it.each([
+    ['morning', 'afternoon'],
+    ['afternoon', 'morning'],
+  ])('accepts the other half of a day after the %s', (first, second) => {
+    const store = newStore();
+    addDay(store, first);
+    addDay(store, second);
+    expect(store.listRequests()).toMatchObject([
+      { dayPart: first, days: 0.5 },
+      { dayPart: second, days: 0.5 },
+    ]);
+  });
+
+  it.each(['morning', 'afternoon'])('refuses a second request for the %s', (dayPart) => {
+    const store = newStore();
+    addDay(store, dayPart);
+    expect(() => addDay(store, dayPart)).toThrow(new ValidationError(takenDay));
+    expect(store.listRequests()).toHaveLength(1);
+  });
+
+  it.each([
+    ['morning', '2027-01-11'],
+    ['morning', '2027-01-13'],
+    ['afternoon', '2027-01-15'],
+  ])('refuses the %s of %s inside a week of whole days', (dayPart, date) => {
+    const store = storeWithOneWeek();
+    expect(() => store.addRequest({ personId: 1, startDate: date, endDate: date, dayPart })).toThrow(
+      new ValidationError(taken),
+    );
+    expect(store.listRequests()).toHaveLength(1);
+  });
+
+  it.each(['morning', 'afternoon'])('refuses the %s of a day requested whole', (dayPart) => {
+    const store = newStore();
+    addDay(store, null);
+    expect(() => addDay(store, dayPart)).toThrow(new ValidationError(takenDay));
+    expect(store.listRequests()).toHaveLength(1);
+  });
+
+  it.each([
+    ['morning', day, day],
+    ['afternoon', day, day],
+    ['morning', '2027-01-11', '2027-01-15'],
+    ['afternoon', '2027-01-11', '2027-01-15'],
+  ])('refuses whole days over a %s request (%s to %s)', (dayPart, startDate, endDate) => {
+    const store = newStore();
+    addDay(store, dayPart);
+    expect(() => store.addRequest({ personId: 1, startDate, endDate })).toThrow(new ValidationError(takenDay));
+    expect(store.listRequests()).toHaveLength(1);
+  });
+
+  // The afternoon is stored first, so the other half comes first in the query's order.
+  it.each(['morning', 'afternoon', null])('refuses %j when both halves are stored', (dayPart) => {
+    const store = newStore();
+    addDay(store, 'afternoon');
+    addDay(store, 'morning');
+    expect(() => addDay(store, dayPart)).toThrow(new ValidationError(takenDay));
+    expect(store.listRequests()).toHaveLength(2);
+  });
+
+  it.each(['morning', 'afternoon'])('accepts either half after a declined %s', (declined) => {
+    for (const dayPart of ['morning', 'afternoon']) {
+      const store = newStore();
+      store.answerRequest(addDay(store, declined).id, 'declined', 6);
+      expect(addDay(store, dayPart)).toMatchObject({ dayPart });
+    }
+  });
+
+  it('treats an approved half like a pending one', () => {
+    const store = newStore();
+    store.answerRequest(addDay(store, 'morning').id, 'approved', 6);
+    expect(() => addDay(store, 'morning')).toThrow(new ValidationError(takenDay));
+    expect(addDay(store, 'afternoon')).toMatchObject({ dayPart: 'afternoon' });
+  });
 });
 
 describe('LeaveStore.answerRequest', () => {
@@ -331,5 +429,29 @@ describe('LeaveStore.answerRequest', () => {
     store.answerRequest(id, 'declined', 6);
     expect(refusal(() => store.answerRequest(id, 'approved', 6))).toBe(409);
     expect(store.listRequests()).toMatchObject([{ status: 'declined' }]);
+  });
+});
+
+describe('schemaVersion', () => {
+  it('is the highest recorded number, also when a lower one was applied later', () => {
+    const db = new DatabaseSync(':memory:');
+    const folder = tempFolder({ '001_a.sql': 'CREATE TABLE a (x);', '010_c.sql': 'CREATE TABLE c (x);' });
+    migrate(db, folder);
+    writeFileSync(join(folder, '005_b.sql'), 'CREATE TABLE b (x);');
+    expect(migrate(db, folder)).toEqual(['005_b.sql']);
+    // Both runs can fall in the same second, so make the later time of 005 certain.
+    db.exec("UPDATE schema_migrations SET applied_at = '2999-01-01 00:00:00' WHERE name = '005_b.sql'");
+    expect(new LeaveStore(db).schemaVersion()).toBe(10);
+  });
+
+  it('is 0 without a schema_migrations table', () => {
+    expect(new LeaveStore(new DatabaseSync(':memory:')).schemaVersion()).toBe(0);
+  });
+
+  it('is 0 when the table records nothing', () => {
+    const db = new DatabaseSync(':memory:');
+    migrate(db, tempFolder({ '001_a.sql': 'CREATE TABLE a (x);' }));
+    db.exec('DELETE FROM schema_migrations');
+    expect(new LeaveStore(db).schemaVersion()).toBe(0);
   });
 });

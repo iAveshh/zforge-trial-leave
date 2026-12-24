@@ -12,13 +12,14 @@ Error bodies of the routes on this page come in two forms:
 |---|---|---|
 | 400 | JSON `{"error": "..."}` | a route refuses the input; the messages are listed under each route |
 | 404 | JSON `{"error": "..."}` | the path names something that does not exist, as under [GET /api/requests/&lt;id&gt;](#get-apirequestsid) |
-| 404 | under `/api/`, JSON `{"error": "Not found"}`; elsewhere, plain text `Not found` | the server has no such method and path |
+| 404 | under `/api/`, JSON `{"error": "Not found"}`; elsewhere, plain text `Not found` | the server has no such path, or the method is `HEAD` or `OPTIONS` and it has no such method and path |
+| 405 | under `/api/`, JSON `{"error": "Method not allowed"}`; elsewhere, plain text `Method not allowed` | the path is served, but not for this method; the `Allow` header names the methods it serves |
 | 413 | plain text `The request body is too large` | the body sent to another `POST` route is over 16384 bytes |
 | 403, 404, 409, 415 | JSON `{"error": "..."}` | the decision route refuses the request; see [its errors](#post-apirequestsiddecision) |
 | 413 | JSON `{"error": "..."}` | the body sent to the decision route is over 16384 bytes |
 | 500 | plain text `Something went wrong` | an unexpected failure, such as a database error; the details go to the server log, not to the caller |
 
-The second 404 covers an unknown path, a known path with another method (there is no 405) and a path with a trailing slash, such as `/api/people/`.
+The second 404 covers an unknown path, including one with a trailing slash, such as `/api/people/`. A known path asked with another method gets 405 with an `Allow` header, such as `Allow: GET, POST` for `/api/requests`; this does not look at whether the id in the path exists. `HEAD` and `OPTIONS` get no 405: they still get 404, and `Allow` never lists them.
 
 These are the errors the application sends for these routes; the HTML pages and form routes answer in their own way. Answers that Node's HTTP server gives by itself to malformed or too slow requests are not listed.
 
@@ -217,7 +218,7 @@ The size of the body is checked first, then the causes of 400 in the order below
 | 400 | `Note must be a single line without control characters` | the trimmed `note` holds a control character, such as a line break, a tab or NUL |
 | 400 | `Note can be at most 200 characters` | the trimmed `note` is longer |
 | 400 | `No person has the id <personId>` | no person has that id; `<personId>` is the number sent |
-| 400 | `This person already has a request from <startDate> to <endDate> that shares a day with this one` | the period shares a calendar day, weekends included, with a request of the same person that is not declined; the dates are those of that request, the one that starts first if there are several |
+| 400 | `This person already has a request from <startDate> to <endDate> that shares a day with this one` | the period shares a calendar day, weekends included, with a request of the same person that is not declined, except that a morning and an afternoon of the same day do not overlap; the dates are those of the conflicting request, the one that starts first if there are several |
 | 500 | `Something went wrong` | unexpected failure |
 
 **Example**
@@ -311,6 +312,7 @@ Says that the server answers. It does not query the database.
 |---|---|---|
 | `ok` | boolean | always `true` |
 | `version` | string | the `version` field of the app's `package.json`, read when the server starts |
+| `schema` | number | the number of the newest migration recorded in the database, `0` when none is; read when the server starts |
 
 **Errors:** none of its own.
 
@@ -323,5 +325,5 @@ curl http://127.0.0.1:3000/health
 Status `200`:
 
 ```json
-{ "ok": true, "version": "0.1.0" }
+{ "ok": true, "version": "0.1.0", "schema": 4 }
 ```

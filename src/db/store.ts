@@ -1,6 +1,7 @@
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
 import { countLeaveDays } from '../leave/days.js';
 import { checkRequest, type DayPart, DecisionError, ValidationError } from '../leave/rules.js';
+import { newestApplied } from './migrate.js';
 
 export interface Person {
   id: number;
@@ -55,6 +56,11 @@ export class LeaveStore {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
+  /** The number of the newest migration recorded in the database, or 0 when none is. */
+  schemaVersion(): number {
+    return newestApplied(this.db);
+  }
+
   listPeople(): Person[] {
     return this.db.prepare('SELECT id, name, role, team FROM people ORDER BY id').all().map(toPerson);
   }
@@ -73,13 +79,15 @@ export class LeaveStore {
     const { personId, startDate, endDate, dayPart, note } = checkRequest(input, this.now());
     if (!this.getPerson(personId)) throw new ValidationError(`No person has the id ${personId}`);
     // Periods include both ends, so they share a calendar day when each starts no later than the other ends.
+    // Two half days with different parts do not conflict. A comparison with NULL is not true, so whole days are named.
     const other = this.db
       .prepare(
         `SELECT start_date, end_date FROM leave_requests
          WHERE person_id = ? AND status <> 'declined' AND start_date <= ? AND end_date >= ?
+           AND (? IS NULL OR day_part IS NULL OR day_part = ?)
          ORDER BY start_date, id LIMIT 1`,
       )
-      .get(personId, endDate, startDate);
+      .get(personId, endDate, startDate, dayPart, dayPart);
     if (other) {
       throw new ValidationError(
         `This person already has a request from ${other.start_date} to ${other.end_date} that shares a day with this one`,
