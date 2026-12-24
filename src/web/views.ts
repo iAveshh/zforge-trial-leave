@@ -59,7 +59,8 @@ function statusLabel(status: string): string {
 }
 
 function decisionForm(request: LeaveRequest): string {
-  const which = `${request.personName}, ${request.startDate} to ${request.endDate}`;
+  const half = request.dayPart === null ? '' : `, ${request.dayPart}`;
+  const which = `${request.personName}, ${request.startDate} to ${request.endDate}${half}`;
   const button = (value: string, label: string) =>
     `<button type="submit" name="decision" value="${value}" aria-label="${escapeHtml(`${label} ${which}`)}">${label}</button>`;
   return `

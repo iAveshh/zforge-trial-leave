@@ -357,6 +357,17 @@ describe('pages', () => {
     expect(store.listRequests()).toEqual([]);
   });
 
+  it('accepts the other half of a day from the form and refuses the same half', async () => {
+    expect((await postForm('/requests', { ...monday, dayPart: 'morning' })).status).toBe(303);
+    expect((await postForm('/requests', { ...monday, dayPart: 'afternoon' })).status).toBe(303);
+    const response = await postForm('/requests', { ...monday, dayPart: 'afternoon' });
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain(
+      'This person already has a request from 2027-01-04 to 2027-01-04 that shares a day with this one',
+    );
+    expect(store.listRequests()).toHaveLength(2);
+  });
+
   it('refuses an unknown part of the day from the form', async () => {
     const response = await postForm('/requests', { ...monday, dayPart: '"><script>' });
     expect(response.status).toBe(400);
@@ -924,6 +935,18 @@ describe('API', () => {
     expect(response.status).toBe(201);
     expect(await response.json()).toMatchObject({ dayPart, days: 0.5 });
     expect(store.listRequests()).toMatchObject([{ dayPart, days: 0.5 }]);
+  });
+
+  it('accepts the other half of a day and refuses the same half', async () => {
+    const send = (dayPart: string) => postJson(JSON.stringify({ ...oneDay, dayPart }));
+    expect((await send('morning')).status).toBe(201);
+    expect((await send('afternoon')).status).toBe(201);
+    const response = await send('morning');
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      error: 'This person already has a request from 2027-01-04 to 2027-01-04 that shares a day with this one',
+    });
+    expect(store.listRequests()).toHaveLength(2);
   });
 
   it.each([{}, { dayPart: null }])('adds whole days with %j', async (part) => {
@@ -1511,6 +1534,17 @@ describe('decision buttons', () => {
       expect(html).toContain(
         `<button type="submit" name="decision" value="${value}" aria-label="${label} Ben Okafor, 2027-01-04 to 2027-01-08">${label}</button>`,
       );
+    }
+  });
+
+  it('names the half of the day in the buttons of both halves', async () => {
+    for (const dayPart of ['morning', 'afternoon']) {
+      store.addRequest({ personId: 2, startDate: '2027-01-04', endDate: '2027-01-04', dayPart });
+    }
+    const html = await list(6);
+    for (const dayPart of ['morning', 'afternoon']) {
+      expect(html).toContain(`aria-label="Approve Ben Okafor, 2027-01-04 to 2027-01-04, ${dayPart}"`);
+      expect(html).toContain(`aria-label="Decline Ben Okafor, 2027-01-04 to 2027-01-04, ${dayPart}"`);
     }
   });
 
