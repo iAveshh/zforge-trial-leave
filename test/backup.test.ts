@@ -155,3 +155,13 @@ describe('backup script', { timeout: 60_000 }, () => {
     expect(contents(target).rows.leave_requests).toHaveLength(1);
   });
 });
+
+describe('README', () => {
+  it('says how to back up and restore', () => {
+    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+    const section = readme.split('\n## Back up and restore\n')[1]?.split('\n## ')[0] ?? '';
+    for (const text of ['node scripts/backup.mjs', 'DATABASE_FILE', 'overwrit', 'Stop the server', '-journal', '-wal', '-shm']) {
+      expect(section).toContain(text);
+    }
+  });
+});
