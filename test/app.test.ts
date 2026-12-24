@@ -63,7 +63,7 @@ function addRequests(count: number) {
 const mondays = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => monday(from + i));
 
 const rows = (html: string) =>
-  [...html.matchAll(/<tr>\n<td><a [^>]*>(.*?)<\/a><\/td>\n<td>.*?<\/td>\n<td><span class="date">(.*?)<\/span>/g)].map((match) => ({
+  [...html.matchAll(/<tr>\n<td><a [^>]*>(.*?)<\/a><\/td>\n<td>.*?<\/td>\n<td><time class="date" datetime="(.*?)"/g)].map((match) => ({
     name: match[1],
     start: match[2],
   }));
@@ -84,7 +84,7 @@ describe('pages', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
     const html = await response.text();
-    for (const text of ['Ben Okafor', '2027-01-04', '2027-01-08', '<td>5</td>', 'pending']) {
+    for (const text of ['Ben Okafor', '>4 Jan 2027</time>', '>8 Jan 2027</time>', '<td>5</td>', 'pending']) {
       expect(html).toContain(text);
     }
   });
@@ -155,6 +155,35 @@ describe('pages', () => {
     expect(html).toContain('@media (max-width: 30rem)');
   });
 
+  /** The content of the dates cell (the second one) of every row of the list. */
+  const dateCells = async () => {
+    const html = await (await request('/')).text();
+    return [...html.matchAll(/<tr>\n<td>.*<\/td>\n<td>.*<\/td>\n<td>(.*)<\/td>/g)].map((match) => match[1]!);
+  };
+  const time = (value: string, text: string) => `<time class="date" datetime="${value}">${text}</time>`;
+
+  it('shows the first and last day as readable text, keeping the stored value', async () => {
+    store.addRequest({ personId: 2, ...week });
+    const cells = await dateCells();
+    expect(cells).toEqual([`${time('2027-01-04', '4 Jan 2027')} to ${time('2027-01-08', '8 Jan 2027')}`]);
+    const visible = cells[0]!.replace(/<[^>]*>/g, '');
+    expect(visible).toBe('4 Jan 2027 to 8 Jan 2027');
+    expect(visible).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+  });
+
+  it('shows a single day once', async () => {
+    store.addRequest({ personId: 2, startDate: '2027-01-04', endDate: '2027-01-04' });
+    expect(await dateCells()).toEqual([time('2027-01-04', '4 Jan 2027')]);
+  });
+
+  it('shows a stored value that is not a date as escaped text, without a time element', async () => {
+    db.prepare('INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (1, ?, ?)').run(
+      '<b>soon</b>',
+      '2027-02-30',
+    );
+    expect(await dateCells()).toEqual(['&lt;b&gt;soon&lt;/b&gt; to 2027-02-30']);
+  });
+
   it('shows a form with a label on every field', async () => {
     const response = await request('/requests/new');
     expect(response.status).toBe(200);
@@ -183,8 +212,8 @@ describe('pages', () => {
     expect(response.status).toBe(400);
     const html = await response.text();
     expect(html).toContain('End date must not be before the start date');
-    expect(html).toContain('value="2027-01-08"');
-    expect(html).toContain('value="2027-01-04"');
+    expect(html).toContain('<input type="date" id="startDate" name="startDate" value="2027-01-08" required>');
+    expect(html).toContain('<input type="date" id="endDate" name="endDate" value="2027-01-04" required>');
     expect(store.listRequests()).toEqual([]);
   });
 
@@ -270,7 +299,7 @@ describe('pages', () => {
     expect(html).toContain('value="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;"');
   });
 
-  const datesCell = '<td><span class="date">2027-01-04</span> to <span class="date">2027-01-08</span>';
+  const datesCell = '<td><time class="date" datetime="2027-01-04">4 Jan 2027</time> to <time class="date" datetime="2027-01-08">8 Jan 2027</time>';
 
   it('shows a note under the dates, and nothing extra without one', async () => {
     store.addRequest({ personId: 1, ...week, note: 'Moving house' });
@@ -340,14 +369,14 @@ describe('pages', () => {
   it.each(['morning', 'afternoon'])('lists half a day in the %s with its date once and 0.5 days', async (dayPart) => {
     store.addRequest({ personId: 2, startDate: '2027-01-04', endDate: '2027-01-04', dayPart });
     const html = await (await request('/')).text();
-    expect(html).toContain(`<td><span class="date">2027-01-04</span>, ${dayPart}</td>`);
+    expect(html).toContain(`<td><time class="date" datetime="2027-01-04">4 Jan 2027</time>, ${dayPart}</td>`);
     expect(html).toContain('<td>0.5</td>');
   });
 
   it('lists whole days from the first to the last date', async () => {
     store.addRequest({ personId: 2, ...week });
     const html = await (await request('/')).text();
-    expect(html).toContain('<td><span class="date">2027-01-04</span> to <span class="date">2027-01-08</span></td>');
+    expect(html).toContain('<td><time class="date" datetime="2027-01-04">4 Jan 2027</time> to <time class="date" datetime="2027-01-08">8 Jan 2027</time></td>');
   });
 
   it('remembers who to act as in a cookie', async () => {
@@ -486,7 +515,7 @@ describe('marking my own requests', () => {
   it('keeps the order of the rows', async () => {
     addRequests();
     const dates = async (cookie: string) =>
-      (await rows(cookie)).map((row) => /<span class="date">([^<]*)<\/span>/.exec(row)![1]);
+      (await rows(cookie)).map((row) => /datetime="([^"]*)"/.exec(row)![1]);
     const order = ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07'];
     expect(await dates('')).toEqual(order);
     expect(await dates('act_as=2')).toEqual(order);
@@ -620,8 +649,8 @@ describe('person page', () => {
   const add = (personId: number, startDate: string, endDate = startDate) =>
     store.addRequest({ personId, startDate, endDate });
   const dates = (html: string) =>
-    [...html.matchAll(/<span class="date">([^<]*)<\/span> to <span class="date">([^<]*)<\/span>/g)].map(
-      (match) => `${match[1]} ${match[2]}`,
+    [...html.matchAll(/<td><time [^>]*datetime="([^"]*)">[^<]*<\/time>(?: to <time [^>]*datetime="([^"]*)">)?/g)].map(
+      (match) => `${match[1]} ${match[2] ?? match[1]}`,
     );
 
   it("shows the name, the role and only that person's requests, newest start date first", async () => {
@@ -770,6 +799,15 @@ describe('API', () => {
     const response = await request(`/api/requests?personId=${personId}`);
     expect(response.status).toBe(400);
     expect(await response.json()).toHaveProperty('error');
+  });
+
+  it.each([
+    ['several days', week],
+    ['a single day', { startDate: '2027-01-04', endDate: '2027-01-04' }],
+  ])('keeps ISO dates for %s', async (_name, dates) => {
+    const added = await postJson(JSON.stringify({ personId: 4, ...dates }));
+    expect(await added.json()).toMatchObject(dates);
+    expect(await (await request('/api/requests')).json()).toMatchObject([dates]);
   });
 
   it('adds a request', async () => {
