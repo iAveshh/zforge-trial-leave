@@ -39,16 +39,29 @@
     "at": "2026-12-24T01:07:21.413Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:10:44.519Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Complete and safe for human review: 114 of 114 tests and the build pass after the fix commit, AC1 to AC6 met, escaping intact. Limits: marked page not viewed in a browser, security review was manual, reviewer read the changed files but could not run git diff.",
+    "at": "2026-12-24T01:11:00.646Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T01:07:28.636Z",
+    "at": "2026-12-24T01:11:06.591Z",
     "advisorError": "No advisor tool is available in this harness"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Nothing risky or irreversible: no migration, schema, dependency or API change, rollback is a revert, and the sandbox deploy only runs a temporary local app and health check.",
-    "at": "2026-12-24T01:07:29.285Z"
+    "summary": "APPROVE. Display-only change with no migration, schema, dependency or API change; rollback is a revert and the sandbox deploy only runs a temporary local app and health check. Limits: marked page not viewed in a browser, security review was manual, end to end checks predate the fix commit.",
+    "at": "2026-12-24T01:11:24.038Z"
   }
 ]

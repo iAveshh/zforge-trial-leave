@@ -1,9 +1,9 @@
 # Review (issue-32)
 
-Diff reviewed: `origin/main...HEAD`, `src/` and `test/`.
+Diff reviewed: `origin/main...HEAD`, `src/` and `test/`, including the fix commit "Read the people once for the list page (#32)".
 
 ## Tests
-`test-result.json`: `npm test && npm run build` exit 0. `test-output.txt`: 111 of 111 tests passed, build passed.
+`npm test` run in this verify pass: 114 of 114 tests passed. `npm run build` passed. The recorded `test-output.txt` shows 111 tests because it predates the fix commit.
 
 ## Spec compliance
 - AC1: met. `views.ts` adds the word "you" after the name on each row of the chosen person.
@@ -15,10 +15,12 @@ Diff reviewed: `origin/main...HEAD`, `src/` and `test/`.
 
 ## Code review
 - `/code-review low`: no findings.
-- Cleanup pass (reuse, simplification, efficiency, altitude), done in this session rather than with the four agents `/simplify` asks for, because the diff is small.
+- Cleanup pass (reuse, simplification, efficiency, altitude), done by hand in this session because the diff is small.
 
 ## Findings
-- Open, minor, not fixed: `GET /` in `src/web/app.ts` reads the people list three times per request (once directly, and once in each of the two helper calls). The cost is small for this list. Passing the list into the helpers would avoid it.
+- Fixed: `GET /` read the people list more than once per request (AI review finding f-1: four times when nobody is chosen). It now reads it once and passes it to both helpers. Covered by the test "reads the people once for the list page", with no cookie, a known person and an unknown one.
+
+No open findings.
 
 ## Not verified
-The page was not viewed in a browser.
+The marked page was not viewed in a browser. The earlier end to end checks in `review-e2e.md` ran before the fix commit and were not repeated here.

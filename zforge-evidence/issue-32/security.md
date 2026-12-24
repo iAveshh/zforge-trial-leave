@@ -1,6 +1,6 @@
 # Security review (issue-32)
 
-Scan performed: manual review of `git diff origin/main...HEAD` for `src/` and `test/`. The `/security-review` skill was denied by the permission mode, so it did not run.
+Scan performed: manual review of `git diff origin/main...HEAD` for `src/` and `test/`, including the fix commit that reads the people once. The `/security-review` skill was denied by the permission mode, so it did not run.
 
 - Injection (HTML): no problem found. The person name and dates are still escaped with `escapeHtml`. The new class, span and CSS are constants. No request value is written into the page.
 - Injection (SQL): no problem found. No query was added or changed.
