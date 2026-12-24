@@ -1,0 +1,51 @@
+{
+  "round": 1,
+  "codeSig": "a9aa70cf893f27a615f2728663fbdf26f384cd34378967135161b8a30a414a8a",
+  "at": "2026-12-24T00:59:54.914Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 2,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "a9aa70cf893f27a615f2728663fbdf26f384cd34378967135161b8a30a414a8a",
+      "at": "2026-12-24T00:59:54.914Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET / (200), GET /requests/new (200) and invalid POST /requests (400) each end body with &lt;footer>Version 0.1.0&lt;/footer>, matching package.json; test 'ends %s with the version footer' in passing test/app.test.ts."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "GET /health answered 200 {\"ok\":true,\"version\":\"0.1.0\"}, equal to package.json line 3; src/web/app.ts:110; test 'answers the health check' in passing test/app.test.ts."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "src/version.ts:5 reads ../package.json relative to its own file; test/server.test.ts:67 copies dist, db, package.json, runs from another folder, checks /health and footer with a changed version; 'copied app (4)' passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "src/version.ts:7 throws on a missing, empty or non-string version at module load; test/server.test.ts:80 'does not start when the version is %j' expects exit 1 and the message; 'copied app (4)' passed."
+    }
+  ]
+}
