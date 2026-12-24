@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:51:08.285Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: migration, existing tests, acceptance criteria and rollback are sound (checked by reading, not run). Applied two minor points to the spec: no sideways scroll at 375 px, and README API row mentions team. A whitespace-only team is accepted; left as is since nothing in the app writes people.",
+    "at": "2026-12-24T00:51:35.098Z"
+  }
+]
