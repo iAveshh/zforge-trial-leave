@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:43:14.672Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: single enforcement point, inclusive overlap rule and no race in one process. Added to the spec: earlier rules keep their own message, and the several-overlaps test inserts the later start first.",
+    "at": "2026-12-24T00:43:33.171Z"
+  }
+]
