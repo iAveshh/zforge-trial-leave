@@ -331,8 +331,11 @@ async function handle(
       }
     }
 
-    case 'GET /leave.ics':
-      return send(res, 200, 'text/calendar', toCalendar(store.listRequests()));
+    case 'GET /leave.ics': {
+      // Leave that was refused or withdrawn is not time away.
+      const requests = store.listRequests().filter(({ status }) => status !== 'declined' && status !== 'cancelled');
+      return send(res, 200, 'text/calendar', toCalendar(requests));
+    }
 
     case 'GET /export.csv': {
       const params = new URLSearchParams(query);

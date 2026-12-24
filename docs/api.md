@@ -365,11 +365,11 @@ Status `200` (after the request in the `POST /api/requests` example was added to
 
 ## GET /leave.ics
 
-Every leave request, of all people and whatever its status, as an iCalendar (RFC 5545) file for calendar programs, ordered by `startDate`, then `id`. The success body is not JSON.
+Every pending and approved leave request, of all people, as an iCalendar (RFC 5545) file for calendar programs, ordered by `startDate`, then `id`. Declined and cancelled requests are left out, and events carry no `STATUS`. The success body is not JSON.
 
 **Request fields:** none. A query string is ignored.
 
-**Response** (200, `text/calendar; charset=utf-8`): one `VCALENDAR` with one all-day `VEVENT` per request. Lines end with CRLF, and a line longer than 75 octets is folded onto further lines that start with a space. With no requests the calendar holds no event.
+**Response** (200, `text/calendar; charset=utf-8`): one `VCALENDAR` with one all-day `VEVENT` per such request. Lines end with CRLF, and a line longer than 75 octets is folded onto further lines that start with a space. With no such requests the calendar holds no event.
 
 | Property | Meaning |
 |---|---|

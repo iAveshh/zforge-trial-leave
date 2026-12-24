@@ -1343,7 +1343,7 @@ describe('CSV export', () => {
 describe('calendar feed', () => {
   const read = async (path = '/leave.ics') => (await request(path)).text();
 
-  it('serves every request of everyone as a calendar', async () => {
+  it('serves the requests of everyone as a calendar', async () => {
     const one = store.addRequest({ personId: 1, ...week });
     const two = store.addRequest({ personId: 2, ...week });
     const response = await request('/leave.ics');
@@ -1359,6 +1359,20 @@ describe('calendar feed', () => {
       expect(body).toContain(`SUMMARY:${personName}\r\n`);
     }
     expect(await read()).toBe(body);
+  });
+
+  it('keeps pending and approved requests and leaves out declined and cancelled ones', async () => {
+    // Persons 2 to 5 have the manager 6.
+    const [pending, approved, declined, cancelled] = [2, 3, 4, 5].map((personId) => store.addRequest({ personId, ...week }));
+    store.answerRequest(approved!.id, 'approved', 6);
+    store.answerRequest(declined!.id, 'declined', 6);
+    store.cancelRequest(cancelled!.id, 5);
+    const body = await read();
+    expect(body.match(/^UID:.*$/gm)?.map((line) => line.trim())).toEqual([
+      `UID:leave-${pending!.id}@leave-planner`,
+      `UID:leave-${approved!.id}@leave-planner`,
+    ]);
+    expect(body).not.toContain('STATUS');
   });
 
   it('ignores a query string', async () => {
