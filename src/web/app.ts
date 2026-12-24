@@ -129,7 +129,13 @@ async function answerByPage(store: LeaveStore, req: IncomingMessage, res: Server
   return redirect(res, '/');
 }
 
-async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, res: ServerResponse): Promise<void> {
+async function handle(
+  store: LeaveStore,
+  schema: number,
+  now: () => Date,
+  req: IncomingMessage,
+  res: ServerResponse,
+): Promise<void> {
   const path = pathOf(req);
   const query = (req.url ?? '').slice(path.length + 1);
 
@@ -265,7 +271,7 @@ async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, 
     }
 
     case 'GET /health':
-      return sendJson(res, 200, { ok: true, version: VERSION });
+      return sendJson(res, 200, { ok: true, version: VERSION, schema });
 
     default: {
       const segment = req.method === 'GET' ? /^\/people\/([^/]+)$/.exec(path)?.[1] : undefined;
@@ -286,9 +292,11 @@ export function createApp(
   log: (line: string) => void = console.log,
   now: () => Date = () => new Date(),
 ): Server {
+  // Read once: the migrations have run by now, and the health check stays free of the database.
+  const schema = store.schemaVersion();
   return createServer((req, res) => {
     logRequest(req, res, log);
-    handle(store, now, req, res).catch((error: unknown) => {
+    handle(store, schema, now, req, res).catch((error: unknown) => {
       if (error instanceof BodyTooLarge) return sendText(res, 413, 'The request body is too large');
       console.error(error);
       if (res.headersSent) res.destroy();
