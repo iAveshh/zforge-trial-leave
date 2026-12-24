@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: design covers every ticket criterion; quoting, formula guard and overlap rule sound. Applied non-blocking notes: narrowed the semicolon risk, added the re-saved file risk, noted the raw-byte BOM test and the ValidationError catch in the route.",
     "at": "2026-12-23T22:31:10.567Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:34:58.363Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all ten acceptance criteria and design items covered, order respects dependencies, tests first, expected results checked by hand. Non-blocking: CI also type-checks test files, which the build's commands do not; no type error seen by reading. No change to the plan.",
+    "at": "2026-12-24T00:35:30.364Z"
   }
 ]
