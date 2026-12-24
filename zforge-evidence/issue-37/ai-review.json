@@ -1,7 +1,7 @@
 {
-  "round": 3,
-  "codeSig": "f5364b35b8fbc6d4b652117968198dcdf6028846621d03c06fa990fb9b33f026",
-  "at": "2026-12-24T02:11:43.177Z",
+  "round": 4,
+  "codeSig": "39ec5e7d0a8900c9cb954326c59c444f1ea95c0ab35f0f696c1c1d3661591ba0",
+  "at": "2026-12-24T03:47:12.839Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -45,9 +45,22 @@
       "file": "PR description",
       "title": "The d-1 answer says the list has pages, but this branch has none: is that expected?",
       "body": "The answer to d-1 says \"The list has pages now.\" The code on this branch has no paging: GET / renders every request. The new test requires 5,000 rows and 5,000 day counts from one GET / (test/start-page.test.ts:64-70, spec criterion 3). I could not check the default branch from this review.\n\nIf paging has been merged there, this test is likely to fail after the merge, and the spec's criterion 3 no longer describes the page.\n\nOptions: (a) paging is not on the default branch, or is elsewhere: merge as it is; (b) paging is on the default branch: bring this branch up to date and change the spec and test for a paged list before merging.",
-      "status": "open",
+      "status": "fixed",
       "evidence": "ai-review-decisions.json d-1: \"The list has pages now.\"; src/web/app.ts:57-58 passes all of store.listRequests() to requestListPage; src/db/store.ts:70 has no LIMIT; test/start-page.test.ts:69: expect(rows.match(/&lt;tr>/g)).toHaveLength(5000).",
-      "raisedRound": 2
+      "raisedRound": 2,
+      "closedRound": 4,
+      "closedBy": "fix"
+    },
+    {
+      "id": "f-2",
+      "severity": "low",
+      "file": "PR description",
+      "title": "The spec still describes the unpaged start page outside criterion 3",
+      "body": "In zforge-evidence/issue-37/spec.md, criterion 3 was updated for paging, but other text was not. Problem says each row is rendered into one table row and that GET / runs three statements, reading the people twice. Assumptions says \"one day count and one table row per request\". On the current code only up to 50 requests get a row, and GET / reads the people once. The description notes that the plan shows the old number but says nothing about this text in the spec. No test depends on it.",
+      "status": "open",
+      "suggestion": "Update those sentences of the spec for the paged list (two statements, one day count per stored request, one row per shown request), or note in the description that they are out of date.",
+      "evidence": "spec.md Problem: \"`GET /` runs three statements ... the list of people twice\"; Assumptions: \"one day count and one table row per request\". src/web/app.ts:158 calls listPeople() once; app.ts:172 slices to one page.",
+      "raisedRound": 4
     },
     {
       "id": "f-1",
@@ -110,28 +123,43 @@
         "low": 0,
         "decision": 4
       }
+    },
+    {
+      "round": 4,
+      "codeSig": "39ec5e7d0a8900c9cb954326c59c444f1ea95c0ab35f0f696c1c1d3661591ba0",
+      "at": "2026-12-24T03:47:12.839Z",
+      "open": [
+        "PR description\u0000The spec still describes the unpaged start page outside criterion 3"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 3
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires equal statement counts at 0, 1, 5,000. test/start-page.test.ts:53-62 calls GET / at each size and compares; passed in test-output.txt. Live GET / answered 200 with 0 and 1 requests."
+      "evidence": "Requires equal statement counts at 0, 1, 5,000. test/start-page.test.ts:54-63 calls GET / at each size and compares; passed in test-output.txt. Live GET / answered 200 with 0 and 1 requests."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires one statement reading leave_requests at each size. test/start-page.test.ts:58 asserts length 1 in that loop; app.ts:57 calls the joined query (store.ts:70) once; test passed."
+      "evidence": "Requires one statement reading leave_requests at each size. test/start-page.test.ts:59 asserts it in that loop; app.ts:170 calls listRequests once (store.ts:108); passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires 5,000 countLeaveDays calls and rows. test/start-page.test.ts:64-70 asserts both, wrapping the real function; passed. Live GET / with 1 request shows one row (review-e2e-1.png)."
+      "evidence": "Requires 5,000 day counts and 50 rows. test/start-page.test.ts:65-70 asserts both, wrapping the real function; passed. app.ts:172 slices to PAGE_SIZE=50 (views.ts:23). Live GET / with 1 request shows 1 row."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "count-statements.ts:15-29 wraps run, get, all, iterate and exec; count-statements.test.ts:18-27 runs prepared statements repeatedly and exec once and asserts the exact list; passed."
+      "evidence": "count-statements.ts:13-29 wraps run, get, all, iterate and exec; count-statements.test.ts:18-27 runs prepared statements twice each and exec, asserting the exact list; passed."
     },
     {
       "criterion": 5,
@@ -141,7 +169,7 @@
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires existing tests unchanged and test and build to succeed. Diff only adds files; test-result.json exit 0 for 'npm test && npm run build'; 127 tests passed."
+      "evidence": "Requires existing tests unchanged and test and build to succeed. Diff only adds files; test-result.json exit 0 for 'npm test && npm run build'; 536 tests passed."
     }
   ]
 }
