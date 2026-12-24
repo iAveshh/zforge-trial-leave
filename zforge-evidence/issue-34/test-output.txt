@@ -6,24 +6,24 @@ $ npm test
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-leave/zforge-trial-leave[39m
 
- [32m✓[39m test/migrate.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 37[2mms[22m[39m
- [32m✓[39m test/store.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 14[2mms[22m[39m
- [32m✓[39m test/app.test.ts [2m([22m[2m53 tests[22m[2m)[22m[32m 238[2mms[22m[39m
+ [32m✓[39m test/migrate.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m test/store.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 15[2mms[22m[39m
  [32m✓[39m test/rules.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 7[2mms[22m[39m
- [32m✓[39m test/days.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/app.test.ts [2m([22m[2m53 tests[22m[2m)[22m[32m 248[2mms[22m[39m
+ [32m✓[39m test/days.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 8[2mms[22m[39m
  [32m✓[39m test/docs.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
- [32m✓[39m test/server.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 2975[2mms[22m[39m
+ [32m✓[39m test/server.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 2925[2mms[22m[39m
    [32m✓[39m server [2m(2)[22m
-     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 514[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 502[2mms[22m[39m
    [32m✓[39m sandbox deploy [2m(10)[22m
-     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 444[2mms[22m[39m
-     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 437[2mms[22m[39m
-     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 423[2mms[22m[39m
+     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 428[2mms[22m[39m
+     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 435[2mms[22m[39m
+     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 416[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
 [2m      Tests [22m [1m[32m139 passed[39m[22m[90m (139)[39m
-[2m   Start at [22m 01:44:48
-[2m   Duration [22m 3.15s[2m (tests 91%, transform 5%, import 3%, worker 1%)[22m
+[2m   Start at [22m 01:46:58
+[2m   Duration [22m 3.05s[2m (tests 94%, import 3%, transform 2%, worker 1%)[22m
 
 
 [exit 0]
