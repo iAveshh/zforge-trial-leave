@@ -1,8 +1,10 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import type { LeaveStore } from '../db/store.js';
+import type { LeaveStore, Person } from '../db/store.js';
 import { checkPeriod, ValidationError } from '../leave/rules.js';
+import { isSortKey, sortRequests } from '../leave/sort.js';
+import { VERSION } from '../version.js';
 import { requestsCsv } from './csv.js';
-import { newRequestPage, requestListPage } from './views.js';
+import { filterErrorPage, newRequestPage, PAGE_SIZE, requestListPage } from './views.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
 
@@ -40,26 +42,86 @@ function redirect(res: ServerResponse, location: string, headers: Record<string,
 /** A positive whole number written in digits, or NaN. */
 const toId = (text: string) => (/^[1-9]\d*$/.test(text) ? Number(text) : NaN);
 
-/** The person named by the act_as cookie, or else the first one. This is a demo sign-in, not security. */
-function currentPersonId(req: IncomingMessage, store: LeaveStore): number {
+/** The request target up to the first `?`. Routing and the log both use it. */
+const pathOf = (req: IncomingMessage) => (req.url ?? '').split('?', 1)[0]!;
+
+/** Writes one line when the response closes. Only the method and the path are read from the request. */
+function logRequest(req: IncomingMessage, res: ServerResponse, log: (line: string) => void): void {
+  const path = pathOf(req);
+  const { method } = req;
+  if (method === 'GET' && path === '/health') return;
+  const time = new Date().toISOString();
+  const started = performance.now();
+  res.once('close', () => {
+    // statusCode is 200 until something else is set, so it says nothing if no response was started.
+    const status = res.headersSent ? res.statusCode : '-';
+    log(`${time} ${method} ${path} ${status} ${Math.round(performance.now() - started)}ms`);
+  });
+}
+
+/** Today's ISO date in UTC. */
+const todayUtc = () => new Date().toISOString().slice(0, 10);
+
+/** The person named by the act_as cookie, if that person exists. This is a demo sign-in, not security. */
+function chosenPersonId(req: IncomingMessage, people: Person[]): number | undefined {
   const cookie = /(?:^|;\s*)act_as=(\d+)(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
-  const people = store.listPeople();
-  return (people.find((person) => person.id === Number(cookie)) ?? people[0]!).id;
+  return people.find((person) => person.id === Number(cookie))?.id;
+}
+
+/** The chosen person, or else the first one. */
+function currentPersonId(req: IncomingMessage, people: Person[]): number {
+  return chosenPersonId(req, people) ?? people[0]!.id;
 }
 
 async function handle(store: LeaveStore, req: IncomingMessage, res: ServerResponse): Promise<void> {
-  const [path = '', ...query] = (req.url ?? '').split('?');
+  const path = pathOf(req);
+  const query = (req.url ?? '').slice(path.length + 1);
+
+  const wantedId = req.method === 'GET' ? /^\/api\/requests\/([^/]+)$/.exec(path)?.[1] : undefined;
+  if (wantedId !== undefined) {
+    const id = toId(wantedId);
+    if (Number.isNaN(id)) return sendJson(res, 400, { error: 'id must be a positive whole number' });
+    const found = store.getRequest(id);
+    if (!found) return sendJson(res, 404, { error: `No request has the id ${wantedId}` });
+    return sendJson(res, 200, found);
+  }
 
   switch (`${req.method} ${path}`) {
-    case 'GET /':
-      return sendHtml(res, 200, requestListPage(store.listRequests(), store.listPeople(), currentPersonId(req, store)));
+    case 'GET /': {
+      const params = new URLSearchParams(query);
+      const [sort = 'start', ...repeated] = params.getAll('sort');
+      if (repeated.length > 0 || !isSortKey(sort)) return sendText(res, 400, 'Unknown sort order');
+      const wantedPage = params.get('page');
+      const pageNumber = wantedPage === null ? 1 : toId(wantedPage);
+      if (Number.isNaN(pageNumber)) return sendText(res, 400, 'page must be a positive whole number');
+      const people = store.listPeople();
+      const actingAs = currentPersonId(req, people);
+      // An empty value is the form's "Everybody".
+      const wanted = params.get('personId') || undefined;
+      const personId = wanted === undefined ? undefined : toId(wanted);
+      if (Number.isNaN(personId)) {
+        return sendHtml(res, 400, filterErrorPage('personId must be a positive whole number', people, actingAs));
+      }
+      const filtered = people.find((person) => person.id === personId);
+      if (wanted !== undefined && !filtered) {
+        return sendHtml(res, 404, filterErrorPage(`No person has the id ${wanted}`, people, actingAs));
+      }
+      const requests = sortRequests(store.listRequests({ personId }), sort);
+      const lastPage = Math.max(1, Math.ceil(requests.length / PAGE_SIZE));
+      const shown = requests.slice((pageNumber - 1) * PAGE_SIZE, pageNumber * PAGE_SIZE);
+      const chosenId = chosenPersonId(req, people);
+      const view = { sort, chosenId, filtered, pageNumber, lastPage };
+      return sendHtml(res, 200, requestListPage(shown, people, actingAs, view));
+    }
 
-    case 'GET /requests/new':
-      return sendHtml(res, 200, newRequestPage(store.listPeople(), currentPersonId(req, store)));
+    case 'GET /requests/new': {
+      const people = store.listPeople();
+      return sendHtml(res, 200, newRequestPage(people, currentPersonId(req, people), todayUtc()));
+    }
 
     case 'POST /requests': {
       const form = await readForm(req);
-      const personId = currentPersonId(req, store);
+      const personId = currentPersonId(req, store.listPeople());
       const startDate = form.get('startDate') ?? '';
       const endDate = form.get('endDate') ?? '';
       try {
@@ -67,7 +129,7 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
       } catch (error) {
         if (!(error instanceof ValidationError)) throw error;
         const filled = { startDate, endDate, error: error.message };
-        return sendHtml(res, 400, newRequestPage(store.listPeople(), personId, filled));
+        return sendHtml(res, 400, newRequestPage(store.listPeople(), personId, todayUtc(), filled));
       }
       return redirect(res, '/');
     }
@@ -83,7 +145,7 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
       return sendJson(res, 200, store.listPeople());
 
     case 'GET /api/requests': {
-      const wanted = new URLSearchParams(query.join('?')).get('personId');
+      const wanted = new URLSearchParams(query).get('personId');
       if (wanted === null) return sendJson(res, 200, store.listRequests());
       const personId = toId(wanted);
       if (Number.isNaN(personId)) return sendJson(res, 400, { error: 'personId must be a positive whole number' });
@@ -107,7 +169,7 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
     }
 
     case 'GET /export.csv': {
-      const params = new URLSearchParams(query.join('?'));
+      const params = new URLSearchParams(query);
       let period;
       try {
         period = checkPeriod(params.get('from') ?? undefined, params.get('to') ?? undefined);
@@ -126,15 +188,17 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
     }
 
     case 'GET /health':
-      return sendJson(res, 200, { ok: true });
+      return sendJson(res, 200, { ok: true, version: VERSION });
 
     default:
+      if (path.startsWith('/api/')) return sendJson(res, 404, { error: 'Not found' });
       return sendText(res, 404, 'Not found');
   }
 }
 
-export function createApp(store: LeaveStore): Server {
+export function createApp(store: LeaveStore, log: (line: string) => void = console.log): Server {
   return createServer((req, res) => {
+    logRequest(req, res, log);
     handle(store, req, res).catch((error: unknown) => {
       if (error instanceof BodyTooLarge) return sendText(res, 413, 'The request body is too large');
       console.error(error);

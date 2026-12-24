@@ -43,7 +43,10 @@ function toRequest(row: Record<string, SQLOutputValue>): LeaveRequest {
 }
 
 export class LeaveStore {
-  constructor(private readonly db: DatabaseSync) {}
+  constructor(
+    private readonly db: DatabaseSync,
+    private readonly now: () => Date = () => new Date(),
+  ) {}
 
   listPeople(): Person[] {
     return this.db.prepare('SELECT id, name, role FROM people ORDER BY id').all().map(toPerson);
@@ -54,13 +57,31 @@ export class LeaveStore {
     return row && toPerson(row);
   }
 
+  getRequest(id: number): LeaveRequest | undefined {
+    const row = this.db.prepare(`${SELECT_REQUESTS} WHERE r.id = ?`).get(id);
+    return row && toRequest(row);
+  }
+
   addRequest(input: unknown): LeaveRequest {
-    const { personId, startDate, endDate } = checkRequest(input);
+    const { personId, startDate, endDate } = checkRequest(input, this.now());
     if (!this.getPerson(personId)) throw new ValidationError(`No person has the id ${personId}`);
+    // Periods include both ends, so they share a calendar day when each starts no later than the other ends.
+    const other = this.db
+      .prepare(
+        `SELECT start_date, end_date FROM leave_requests
+         WHERE person_id = ? AND status <> 'declined' AND start_date <= ? AND end_date >= ?
+         ORDER BY start_date, id LIMIT 1`,
+      )
+      .get(personId, endDate, startDate);
+    if (other) {
+      throw new ValidationError(
+        `This person already has a request from ${other.start_date} to ${other.end_date} that shares a day with this one`,
+      );
+    }
     const { lastInsertRowid } = this.db
       .prepare('INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (?, ?, ?)')
       .run(personId, startDate, endDate);
-    return toRequest(this.db.prepare(`${SELECT_REQUESTS} WHERE r.id = ?`).get(lastInsertRowid)!);
+    return this.getRequest(Number(lastInsertRowid))!;
   }
 
   /** `from` and `to` keep the requests that have at least one calendar day on that side of the date. */
