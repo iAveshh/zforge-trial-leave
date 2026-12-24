@@ -6,7 +6,7 @@ Success bodies are JSON. The server sends them on one line; the examples here ar
 
 ## Errors
 
-Error bodies come in two forms:
+Error bodies of the routes on this page come in two forms:
 
 | Status | Body | When |
 |---|---|---|
@@ -17,7 +17,7 @@ Error bodies come in two forms:
 
 A 404 covers an unknown path, a known path with another method (there is no 405) and a path with a trailing slash, such as `/api/people/`.
 
-These are the errors the application sends. Answers that Node's HTTP server gives by itself to malformed or too slow requests are not listed.
+These are the errors the application sends for these routes; the HTML pages and form routes answer in their own way. Answers that Node's HTTP server gives by itself to malformed or too slow requests are not listed.
 
 ## The request object
 
