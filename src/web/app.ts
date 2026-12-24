@@ -380,7 +380,9 @@ async function handle(
       const actingAs = currentPersonId(req, people);
       if (!person) return sendHtml(res, 404, personNotFoundPage(people, actingAs));
       const requests = store.listRequests({ personId: person.id });
-      return sendHtml(res, 200, personPage(person, requests, people, actingAs));
+      const year = todayUtc(now()).slice(0, 4);
+      const asked = leaveReport(year, [person], requests)[0]!.days.holiday;
+      return sendHtml(res, 200, personPage(person, requests, people, actingAs, { year, asked }));
     }
   }
 }

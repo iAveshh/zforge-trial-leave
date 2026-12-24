@@ -145,12 +145,30 @@ export function filterErrorPage(message: string, people: Person[], currentPerson
   return page('Leave requests', body, people, currentPersonId);
 }
 
+/** One year and the holiday days asked for in it. */
+export interface Balance {
+  year: string;
+  asked: number;
+}
+
+/** The allowance against the holiday asked for. */
+function balanceHtml({ allowanceDays }: Person, { year, asked }: Balance): string {
+  const left = allowanceDays - asked;
+  return `<ul class="balance">
+<li>Allowance: ${allowanceDays}</li>
+<li>Holiday asked for in ${year}: ${asked}</li>
+<li>Days left: ${left}</li>
+</ul>
+<p>Only holiday counts against the allowance. Sick and other leave do not. Pending and approved requests count, only with their days in ${year}.</p>`;
+}
+
 /** One person's leave. The requests come oldest first, as the store lists them, and are shown newest first. */
 export function personPage(
   person: Person,
   requests: LeaveRequest[],
   people: Person[],
   currentPersonId: number,
+  balance: Balance,
 ): string {
   const rows = [...requests]
     .reverse()
@@ -172,7 +190,8 @@ export function personPage(
 ${rows}
 </tbody>
 </table>`;
-  return page(person.name, `<p>Role: ${escapeHtml(person.role)}</p>\n${list}`, people, currentPersonId);
+  const body = `<p>Role: ${escapeHtml(person.role)}</p>\n${balanceHtml(person, balance)}\n${list}`;
+  return page(person.name, body, people, currentPersonId);
 }
 
 export function personNotFoundPage(people: Person[], currentPersonId: number): string {
