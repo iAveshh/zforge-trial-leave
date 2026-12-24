@@ -42,6 +42,16 @@ describe('LeaveStore', () => {
     expect(store.listRequests({ personId: 1 }).map((r) => r.startDate)).toEqual(['2027-03-01']);
   });
 
+  it('stores a note, or null without one', () => {
+    const store = newStore();
+    const dates = { startDate: '2027-01-04', endDate: '2027-01-08' };
+    const withNote = store.addRequest({ personId: 1, ...dates, note: '  Moving house  ' });
+    const without = store.addRequest({ personId: 2, ...dates });
+    expect(withNote.note).toBe('Moving house');
+    expect(without.note).toBeNull();
+    expect(store.listRequests()).toEqual([withNote, without]);
+  });
+
   it('refuses an unknown person', () => {
     const store = newStore();
     expect(() => store.addRequest({ personId: 99, startDate: '2027-01-04', endDate: '2027-01-04' })).toThrow(

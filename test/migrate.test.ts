@@ -1,9 +1,10 @@
-import { existsSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { migrate } from '../src/db/migrate.js';
 import { openDatabase } from '../src/db/open.js';
+import { LeaveStore } from '../src/db/store.js';
 import { migrations, tempFolder } from './helpers.js';
 
 const tables = (db: DatabaseSync) =>
@@ -122,6 +123,19 @@ describe('openDatabase', () => {
     const { db } = openDatabase(file, migrations);
     db.close();
     expect(existsSync(file)).toBe(true);
+  });
+
+  it('keeps requests from before the note column and gives them a null note', () => {
+    const file = join(tempFolder(), 'leave.db');
+    const before = tempFolder({ '001_first.sql': readFileSync(join(migrations, '001_first.sql'), 'utf8') });
+    const old = openDatabase(file, before);
+    old.db.exec("INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (1, '2027-01-04', '2027-01-08')");
+    old.db.close();
+
+    const { db, applied } = openDatabase(file, migrations);
+    expect(applied).toContain('002_add_note.sql');
+    expect(new LeaveStore(db).listRequests()).toMatchObject([{ personId: 1, startDate: '2027-01-04', note: null }]);
+    db.close();
   });
 
   it('keeps the data and runs no migration twice when opened again', () => {

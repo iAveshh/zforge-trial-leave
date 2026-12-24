@@ -142,6 +142,33 @@ describe('API', () => {
   });
 
   it.each([
+    ['no note', undefined, null],
+    ['a null note', null, null],
+    ['an empty note', '', null],
+    ['a blank note', '   ', null],
+    ['a note with spaces around it', '  Moving house  ', 'Moving house'],
+    ['a note of 200 emoji', '😀'.repeat(200), '😀'.repeat(200)],
+    ['a note holding HTML', '<b>&</b>', '<b>&</b>'],
+  ])('adds and lists %s', async (_name, note, stored) => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...week, note }));
+    expect(response.status).toBe(201);
+    expect(await response.json()).toHaveProperty('note', stored);
+    expect(await (await request('/api/requests')).json()).toMatchObject([{ note: stored }]);
+  });
+
+  it.each([
+    ['a'.repeat(201), 'Note can be at most 200 characters'],
+    [7, 'Note must be text'],
+    ['a\nb', 'Note must be a single line without control characters'],
+    ['a\u0000b', 'Note must be a single line without control characters'],
+  ])('refuses the note %j and saves nothing', async (note, error) => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...week, note }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error });
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it.each([
     ['bad JSON', '{"personId":'],
     ['an empty body', ''],
     ['JSON that is not an object', '7'],
