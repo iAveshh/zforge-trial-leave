@@ -39,9 +39,22 @@
     "at": "2026-12-24T01:05:48.757Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:30:30.967Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change matches spec and plan; all three acceptance criteria tested inside main; tests 106/106 and build pass in this run; static markup, no security issue. Security check was manual only (/security-review denied); reviewer could not run commands.",
+    "at": "2026-12-24T01:30:58.754Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence complete and consistent; static text change with no data, API, dependency or access change, nothing irreversible; revert rolls it back. Security review was manual only and the page was not viewed in a browser.",
-    "at": "2026-12-24T01:06:11.870Z"
+    "summary": "APPROVE: evidence complete and consistent; static text change with no data, API, dependency or access change; the sandbox deploy is local with a temporary database, nothing irreversible, revert rolls back. Security review was manual only.",
+    "at": "2026-12-24T01:31:04.606Z"
   }
 ]

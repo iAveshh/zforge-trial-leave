@@ -1,6 +1,6 @@
 # Security review of issue-30
 
-scan performed: manual review of the diff (`src/web/views.ts`, `test/app.test.ts`) with `src/web/html.ts` for context. `/security-review` was not run: the harness denied it in this run. No automated security scanner was run.
+scan performed: manual review of the diff of `src/web/views.ts` and `test/app.test.ts`. `/security-review` was not run: the harness denied it in this run. No automated security scanner was run.
 
 | Item | Examined | Result |
 | --- | --- | --- |
