@@ -50,6 +50,8 @@ Set them as environment variables.
 
 A request counts Monday to Friday, both ends included. It needs at least one such day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC.
 
+The JSON routes, with their fields, examples and errors, are described in [docs/api.md](docs/api.md).
+
 A request for one day can be for half of it: `dayPart` is `morning` or `afternoon` (on the form, "Part of the day"), and the request counts 0.5 days. The first and last day must be the same. Without `dayPart`, or with `null`, a request is for whole days. Every request the API returns carries `dayPart`.
 
 ## Folders
@@ -63,7 +65,7 @@ A request for one day can be for half of it: `dayPart` is `morning` or `afternoo
 | `db/migrations/` | the database schema |
 | `scripts/` | the sandbox deploy |
 | `test/` | the tests |
-| `docs/` | plans |
+| `docs/` | plans and the API description |
 
 ## Add a migration
 
