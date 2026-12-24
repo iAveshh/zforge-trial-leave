@@ -6,25 +6,23 @@ $ npm test
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-leave/zforge-trial-leave[39m
 
- [32m✓[39m test/migrate.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 63[2mms[22m[39m
- [32m✓[39m test/store.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 15[2mms[22m[39m
- [32m✓[39m test/days.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m test/app.test.ts [2m([22m[2m56 tests[22m[2m)[22m[33m 311[2mms[22m[39m
- [32m✓[39m test/rules.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m test/server.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 3449[2mms[22m[39m
+ [32m✓[39m test/migrate.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m test/days.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/store.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m test/app.test.ts [2m([22m[2m56 tests[22m[2m)[22m[32m 282[2mms[22m[39m
+ [32m✓[39m test/rules.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/server.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 2834[2mms[22m[39m
    [32m✓[39m server [2m(2)[22m
-     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 719[2mms[22m[39m
-     [33m[2m✓[22m[39m keeps requests over a stop with SIGINT[33m 333[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 491[2mms[22m[39m
    [32m✓[39m sandbox deploy [2m(10)[22m
-     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 477[2mms[22m[39m
-     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 496[2mms[22m[39m
-     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGTERM[33m 312[2mms[22m[39m
-     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 463[2mms[22m[39m
+     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 435[2mms[22m[39m
+     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 430[2mms[22m[39m
+     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 413[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
 [2m      Tests [22m [1m[32m126 passed[39m[22m[90m (126)[39m
-[2m   Start at [22m 01:15:27
-[2m   Duration [22m 3.61s[2m (tests 95%, import 3%, transform 2%, worker 1%)[22m
+[2m   Start at [22m 01:34:19
+[2m   Duration [22m 3.02s[2m (tests 91%, transform 6%, import 3%, worker 1%)[22m
 
 
 [exit 0]

@@ -39,9 +39,22 @@
     "at": "2026-12-24T01:14:57.772Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:33:30.933Z",
+    "advisorError": "No advisor tool is available on this harness in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all seven acceptance criteria are met and tested, security claims hold, source unchanged since the last review. The new-request visibility behaviour was accepted in the decision (option a). The security review was manual, with no scanner.",
+    "at": "2026-12-24T01:33:59.472Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence complete; sandbox-only deploy with a temporary database, no migration or dependency change, revert rolls back. Notes: the deploy checks only /health, and the new-request visibility question is still open before merge.",
-    "at": "2026-12-24T01:15:15.371Z"
+    "summary": "APPROVE: evidence complete. Sandbox-only deploy with a temporary database and a /health check; no migration, dependency or config change, and a revert rolls it back.",
+    "at": "2026-12-24T01:34:02.970Z"
   }
 ]

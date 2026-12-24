@@ -13,7 +13,7 @@ With many leave requests the list page gets very long.
 
 ## How verified
 
-The tests (126 passed) and the build passed. No manual browser check was made.
+The tests (126 passed) and the build passed. An earlier end-to-end run of the AI review against the running app, on the same source code, passed all seven criteria with screenshots. A narrow 375 pixel screen was not tried.
 
 - AC1: test/app.test.ts "shows 50 requests on one page, without links" and "puts the 51st request on page 2" - passed
 - AC2: test/app.test.ts "links both ways from a middle page and shows every request once" and "keeps id order for one start date across a page boundary" - passed
@@ -25,7 +25,7 @@ The tests (126 passed) and the build passed. No manual browser check was made.
 
 ## Risk and rollback
 
-The list is ordered oldest first and saving a request still returns to page 1, so with more than 50 requests a new one may not be visible there and someone may think it was not saved. Page 1 also fills with old leave over time. Please decide whether that is acceptable. No data or schema change; reverting the pull request rolls it back.
+The list is ordered oldest first and saving a request still returns to page 1, so with more than 50 requests a new one may not be visible there and someone may think it was not saved. Page 1 also fills with old leave over time. This behaviour was accepted for this change in the decision on the pull request. No data or schema change; reverting the pull request rolls it back.
 
 ## Out of scope
 

@@ -1,20 +1,23 @@
 # Review of issue-33
 
-Reviewed `origin/main...HEAD` with `/code-review` and `/simplify` (four cleanup passes).
+Reviewed `origin/main...HEAD`. The first pass used `/code-review` and `/simplify` (four cleanup passes). This second pass re-read the diff after main was merged in: `src`, `test`, `README.md` and the package and TypeScript settings are unchanged since commit f8775dd, so the two tools were not run again.
 
 ## Spec compliance and correctness
 
-All seven acceptance criteria are implemented and have tests. No crash, off-by-one or query-handling error was found. After the fix below, `npm test` passed (126 tests) and `npm run build` passed.
+All seven acceptance criteria are implemented and have tests. No crash, off-by-one or query-handling error was found. In this run `npm test` passed (126 tests) and `npm run build` passed.
 
 ## Fixed
 
 - The page-after-the-last case built the table rows and body and then threw them away. The check now comes first; the output is unchanged (commit f8775dd).
 
-## Open, for the reviewer to decide
+## Decided
 
-- A new request may not be on page 1: saving redirects to `/`, which shows the 50 earliest by start date, so the person may think it was not saved and send it again. The code review rated this important. Not changed: the spec keeps the redirect and order, and lists this as an open question.
+- A new request may not be on page 1: saving redirects to `/`, which shows the 50 earliest by start date. The code review rated this important. The AI review raised it as a decision and iAveshh answered "Option a": accept the current behaviour for this change. No code change.
+
+## Open, minor
+
 - As history grows, page 1 shows the oldest leave and there is no link to the last page. A known risk in the spec.
-- Switching person from page 2 or later returns to page 1. Minor; not changed, as the spec does not ask for it.
+- Switching person from page 2 or later returns to page 1. The spec does not ask for it.
 
 ## Cleanup suggestions not applied
 
