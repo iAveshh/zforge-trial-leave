@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "CONCERNS: the test list missed the store test 'lists the requests that overlap a period', which adds December 2026 starts under a 4 January 2027 clock. Confirmed and added to the spec, with a note to keep a public holiday in the moved no-working-day periods. No other findings.",
     "at": "2026-12-24T02:07:35.481Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:30:39.174Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: revised spec matches the ticket and revision, rule placement fits the code, list of tests affected by the 7-day limit is complete by reading; tests not run. No changes to the spec.",
+    "at": "2026-12-24T03:31:13.656Z"
   }
 ]
