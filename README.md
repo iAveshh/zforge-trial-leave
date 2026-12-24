@@ -42,18 +42,20 @@ Set them as environment variables.
 |---|---|
 | `GET /?sort=&personId=&page=` | list of requests, 50 per page, all or one person's, ordered by `start` (the default), `name` or `days`, ascending; any other order gets 400 |
 | `GET /calendar?month=` | who is away, one month as `YYYY-MM`; without `month`, the current month in UTC. Half a day shows as the name with `morning` or `afternoon`; declined and cancelled requests are left out |
+| `GET /report?year=` | days of holiday, sick and other leave and their total for each person in one year, as four digits; without `year`, the current year in UTC. Pending and approved requests are counted, declined and cancelled ones are not; only the days inside the year count; any other `year` gets 400 |
 | `GET /people/<id>` | one person's name, role and requests, newest start date first |
 | `GET /requests/new`, `POST /requests` | form for a new request |
 | `POST /act-as` | choose who you act as (form field `personId`) |
 | `POST /requests/<id>/decision` | a manager approves or declines (form field `decision`; the actor is the person acted as) |
 | `POST /requests/<id>/cancel` | cancel your own pending request (the actor is the person acted as) |
-| `GET /api/people` | the people, each with their team |
+| `GET /api/people` | the people, each with their team and `allowanceDays`, the days of leave per year |
 | `GET /api/requests?personId=&team=` | requests: all, or narrowed by person, by team or by both |
 | `GET /api/requests/<id>` | one request; 404 if there is none, 400 if the id is not a positive whole number |
 | `GET /export.csv?from=&to=` | download requests as `leave.csv`; see below |
 | `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08", "note": "Moving house"}`; an optional `type` is `holiday` (the default), `sick` or `other`; `note` is optional, one line of at most 200 characters, and so is `dayPart` |
 | `POST /api/requests/<id>/decision` | the same as JSON: `{"decision": "approved", "actorId": 6}`, sent as `application/json` |
 | `POST /api/requests/<id>/cancel` | the same as JSON: `{"actorId": 1}`, sent as `application/json` |
+| `GET /health` | `{"ok": true, "version": "0.1.0", "schema": 7}`, with the version from `package.json` and the number of the newest migration that ran on the database |
 | `GET /health` | `{"ok": true, "version": "0.1.0", "schema": 4}`, with the version from `package.json` and the number of the newest migration that ran on the database |
 | `GET /leave.ics` | every pending and approved request as an iCalendar file |
 | `GET /favicon.svg` | the icon of the browser tab, as SVG |
@@ -98,7 +100,7 @@ The query, headers, cookies and body are not logged. The path is logged as sent,
 
 ## Add a migration
 
-1. Add a file to `db/migrations/` named `NNN_name.sql`, with the next free three-digit number, for example `007_add_reason.sql`. Name it with letters, digits, `_` and `-`.
+1. Add a file to `db/migrations/` named `NNN_name.sql`, with the next free three-digit number, for example `008_add_reason.sql`. Name it with letters, digits, `_` and `-`.
 2. Restart the server. It applies new files in number order and records them in the `schema_migrations` table.
 
 Each file runs in one transaction, so do not write `BEGIN` or `COMMIT` in it. Never rename or delete a file that has been applied, and do not edit one: the edit would not run again. The server does not start if two files share a number, a name does not fit the pattern, or an applied file is missing.

@@ -272,6 +272,24 @@ describe('pages', () => {
     expect(await response.text()).toContain('<option value="other" selected>');
   });
 
+  it('titles the new request page', async () => {
+    const response = await request('/requests/new');
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('<title>New request - Leave planner</title>');
+  });
+
+  it('keeps the title when the form is shown again with an error', async () => {
+    const response = await postForm('/requests', { startDate: '2027-01-08', endDate: '2027-01-04' });
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain('<title>New request - Leave planner</title>');
+  });
+
+  it('titles the list page', async () => {
+    const response = await request('/');
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('<title>Leave requests - Leave planner</title>');
+  });
+
   it('saves the form for the person acted as, then goes to the list', async () => {
     const response = await postForm('/requests', week, 'other=1; act_as=3');
     expect(response.status).toBe(303);
@@ -918,8 +936,8 @@ describe('API', () => {
   it('gives every person a team next to id, name and role', async () => {
     const people = await (await request('/api/people')).json();
     expect(people).toHaveLength(6);
-    expect(people[0]).toEqual({ id: 1, name: 'Asha Verma', role: 'employee', team: 'Maple' });
-    expect(people[5]).toEqual({ id: 6, name: 'Farid Haddad', role: 'manager', team: 'Cedar' });
+    expect(people[0]).toEqual({ id: 1, name: 'Asha Verma', role: 'employee', team: 'Maple', allowanceDays: 25 });
+    expect(people[5]).toEqual({ id: 6, name: 'Farid Haddad', role: 'manager', team: 'Cedar', allowanceDays: 25 });
     expect(people.map((person: { team: string }) => person.team)).toEqual([
       'Maple',
       'Maple',
@@ -928,6 +946,13 @@ describe('API', () => {
       'Cedar',
       'Cedar',
     ]);
+  });
+
+  it('gives each person an allowance of 25 days', async () => {
+    const response = await request('/api/people');
+    expect(response.status).toBe(200);
+    const people = (await response.json()) as { allowanceDays: unknown }[];
+    expect(people.map((person) => person.allowanceDays)).toEqual([25, 25, 25, 25, 25, 25]);
   });
 
   it('lists requests, all or for one person', async () => {
@@ -1480,6 +1505,7 @@ describe('wrong method', () => {
     ['/', 'GET'],
     ['/?sort=name', 'GET'],
     ['/calendar', 'GET'],
+    ['/report', 'GET'],
     ['/requests/new', 'GET'],
     ['/requests', 'POST'],
     ['/act-as', 'POST'],

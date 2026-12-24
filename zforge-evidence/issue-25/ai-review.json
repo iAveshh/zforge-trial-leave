@@ -1,0 +1,86 @@
+{
+  "round": 2,
+  "codeSig": "9ced41a5e427ae77dddb1bdfbb990a64c54b120fca616caa6fce7b2862cb4c6c",
+  "at": "2026-12-24T01:35:34.559Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "src/db/store.ts",
+      "title": "Each person's leave allowance is readable by anyone who can reach the server",
+      "body": "Stored: a yearly leave allowance per named person, in the people.allowance_days column of the SQLite database, kept as long as the person's row. Read by: anyone who can reach the server, through GET /api/people, with no access check. The spec notes this under Risks (demo sign-in, made-up people), but its non-goals do not settle it. Question: is that acceptable? Options: (a) accept it while the app is a demo with made-up people; (b) restrict who can read the allowance, which needs real sign-in; (c) leave allowanceDays out of the API until then, which changes acceptance criterion 3.",
+      "status": "open",
+      "evidence": "GET /api/people with no cookie or credentials: 200, {\"id\":1,\"name\":\"Asha Verma\",\"role\":\"employee\",\"allowanceDays\":25}, and the same field for the other five people.",
+      "line": 23,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "ed3cfb4dcf9691c31a9074efa9ea74e074df8efadd8086fd9f49377d7eb75329",
+      "at": "2026-12-24T01:10:18.210Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "9ced41a5e427ae77dddb1bdfbb990a64c54b120fca616caa6fce7b2862cb4c6c",
+      "at": "2026-12-24T01:35:34.559Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "New database: app.log shows 001 and 002 applied; GET /api/people 200 with allowanceDays 25 for all six. Test 'is 25 days for everybody at the start' (test/store.test.ts:76); trusted run 114 passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "002_allowance.sql:3 only adds a column with DEFAULT 25. test/migrate.test.ts:140 upgrades a 001-only database with a request, asserts requests unchanged and six values of 25; trusted run passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "GET /api/people answered 200; each of the six people has numeric allowanceDays 25 (src/db/store.ts:34, src/web/app.ts:82)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "CHECK allowance_days >= 0 (002_allowance.sql:4); test/store.test.ts:93 refuses -1 on insert and update; trusted run passed. No app route writes allowances (PATCH /api/people is 404)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "CHECK allows 0 (002_allowance.sql:4); test/store.test.ts:86 'may be 0, on insert and on update' passed in the trusted run. No app route writes allowances."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "NOT NULL and typeof(allowance_days) = 'integer' (002_allowance.sql:3-4); test/store.test.ts:93 refuses null, 2.5 and 'abc' on insert and update; trusted run passed."
+    }
+  ]
+}
