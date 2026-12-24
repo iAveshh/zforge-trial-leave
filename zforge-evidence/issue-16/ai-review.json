@@ -1,0 +1,66 @@
+{
+  "round": 1,
+  "codeSig": "5f963084d20795699b854a57e3220bdb931236fa61e59caa46bbad39bb5c5a51",
+  "at": "2026-12-24T01:03:40.574Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 7,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "5f963084d20795699b854a57e3220bdb931236fa61e59caa46bbad39bb5c5a51",
+      "at": "2026-12-24T01:03:40.574Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /?sort=name 200: Asha (03-01, 04-05), Ben (01-01, 01-04), Carla. Letter case ignored: Intl.Collator sensitivity 'accent' (src/leave/sort.ts:4), test/sort.test.ts 'orders by name without regard to letter case' in a passing run."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "GET /?sort=start 200: rows in start date order 01-01, 01-04, 02-01, 03-01, 04-05; store orders by start_date, id (src/db/store.ts:67)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "GET /?sort=days 200: days 1, 2, 5, 5, 10 (numeric); the two 5s in start date order 03-01, 04-05 (src/leave/sort.ts:9)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "GET / 200: same start date order as ?sort=start; default 'start' at src/web/app.ts:55."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Served header links Name, Dates, Days to /?sort=name, /?sort=start, /?sort=days; Status is plain text (GET /, review-e2e-1.png; src/web/views.ts:27)."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Exactly one aria-sort=\"ascending\" per response: Name on ?sort=name, Dates on ?sort=start and /, Days on ?sort=days (src/web/views.ts:12)."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "400 text/plain 'Unknown sort order' for Name and empty (empty list), status and toString. Repeated values: app.ts:56 and test/app.test.ts 'refuses sort=name&sort=name, with or without requests' (passing run); not sendable with the review tool."
+    }
+  ]
+}
