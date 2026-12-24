@@ -206,6 +206,22 @@ describe('person page', () => {
     expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
     expect(await response.text()).toBe('Not found');
   });
+
+  it('is linked from each name on the list', async () => {
+    add(2, '2027-01-04');
+    add(3, '2027-02-01');
+    const html = await (await request('/')).text();
+    expect(html).toContain('<td><a href="/people/2">Ben Okafor</a></td>');
+    expect(html).toContain('<td><a href="/people/3">Carla Mendes</a></td>');
+  });
+
+  it('shows a name holding HTML as text inside the link on the list', async () => {
+    db.prepare("INSERT INTO people (id, name, role) VALUES (7, ?, 'employee')").run('<script>alert(1)</script>');
+    add(7, '2027-01-04');
+    const html = await (await request('/')).text();
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('<a href="/people/7">&lt;script&gt;alert(1)&lt;/script&gt;</a>');
+  });
 });
 
 describe('API', () => {

@@ -5,7 +5,7 @@ export function requestListPage(requests: LeaveRequest[], people: Person[], curr
   const rows = requests
     .map(
       (request) => `<tr>
-<td>${escapeHtml(request.personName)}</td>
+<td><a href="/people/${escapeHtml(request.personId)}">${escapeHtml(request.personName)}</a></td>
 <td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span></td>
 <td>${escapeHtml(request.days)}</td>
 <td>${escapeHtml(request.status)}</td>
