@@ -111,7 +111,7 @@ describe('pages', () => {
     ).run(2, week.startDate, week.endDate, '2026-11-30T23:59:58Z');
     const html = await (await request('/')).text();
     expect(html).toContain('<th>Asked on</th></tr>');
-    expect(html).toContain('<td>pending</td>\n<td><span class="date">2026-11-30</span></td>\n</tr>');
+    expect(html).toContain('<td><span class="status status-pending">pending</span></td>\n<td><span class="date">2026-11-30</span></td>\n</tr>');
     expect(html).not.toContain('23:59');
   });
 
@@ -1420,7 +1420,7 @@ describe('page decisions', () => {
     const response = await answer(add(), { decision });
     expect(response.status).toBe(303);
     expect(response.headers.get('location')).toBe('/');
-    expect(await (await request('/')).text()).toContain(`<td>${decision}`);
+    expect(await (await request('/')).text()).toContain(`<td><span class="status status-${decision}">${decision}</span></td>`);
     expect(await (await request('/api/requests')).json()).toMatchObject([{ status: decision }]);
   });
 
@@ -1477,7 +1477,7 @@ describe('decision buttons', () => {
     store.addRequest({ personId: 2, ...week });
     const html = await list(1);
     expect(html).not.toContain('name="decision"');
-    expect(html).toContain('<td>pending</td>');
+    expect(html).toContain('<td><span class="status status-pending">pending</span></td>');
   });
 
   it('shows no button for an answered request', async () => {
@@ -1485,7 +1485,7 @@ describe('decision buttons', () => {
     store.answerRequest(id, 'approved', 6);
     const html = await list(6);
     expect(html).not.toContain('name="decision"');
-    expect(html).toContain('<td>approved</td>');
+    expect(html).toContain('<td><span class="status status-approved">approved</span></td>');
   });
 
   it('shows a manager no button for their own request', async () => {
@@ -1503,6 +1503,76 @@ describe('decision buttons', () => {
 
   it('lets the buttons wrap inside the table', async () => {
     expect(await list(6)).toContain('form.decide { display: flex; flex-wrap: wrap;');
+  });
+});
+
+describe('status labels', () => {
+  const label = (kind: string, word: string) => `<span class="status status-${kind}">${word}</span>`;
+  const setStatus = (id: number, status: string) =>
+    db.prepare('UPDATE leave_requests SET status = ? WHERE id = ?').run(status, id);
+
+  it.each(['pending', 'approved', 'declined'])('labels a %s request with its own class', async (status) => {
+    setStatus(store.addRequest({ personId: 2, ...week }).id, status);
+    expect(await listPage('/')).toContain(`<td>${label(status, status)}</td>`);
+  });
+
+  it.each([
+    ['cancelled', 'cancelled'],
+    ['constructor', 'constructor'],
+    ['Pending', 'Pending'],
+    ['"><script>', '&quot;&gt;&lt;script&gt;'],
+  ])('shows the unknown status %j, escaped, in the neutral label', async (status, shown) => {
+    setStatus(store.addRequest({ personId: 2, ...week }).id, status);
+    const html = await listPage('/');
+    expect(html).toContain(`<td>${label('unknown', shown)}</td>`);
+    expect(html).not.toContain('<script>');
+  });
+
+  it('keeps the buttons after the label in the same cell', async () => {
+    const { id } = store.addRequest({ personId: 2, ...week });
+    const html = await (await request('/', { headers: { cookie: 'act_as=6' } })).text();
+    expect(html).toContain(
+      `<td>${label('pending', 'pending')}\n<form class="decide" method="post" action="/requests/${id}/decision">`,
+    );
+    expect(html).toMatch(/>Approve<\/button><button [^>]*>Decline<\/button><\/form><\/td>/);
+  });
+
+  /** The text and background colour of each label, read from the served styles. */
+  const colours = async () => {
+    const html = await listPage('/');
+    return ['pending', 'approved', 'declined', 'unknown'].map((kind) => {
+      const rule = new RegExp(`\\.status-${kind} \\{ color: (#[0-9a-f]{6}); background: (#[0-9a-f]{6}); \\}`).exec(html);
+      expect(rule, kind).not.toBeNull();
+      return { kind, text: rule![1]!, background: rule![2]! };
+    });
+  };
+
+  /** WCAG relative luminance of a #rrggbb colour. */
+  const luminance = (colour: string) => {
+    const [red, green, blue] = [1, 3, 5].map((at) => {
+      const part = parseInt(colour.slice(at, at + 2), 16) / 255;
+      return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
+  };
+
+  it('gives each label its own text and background colour', async () => {
+    const all = await colours();
+    expect(new Set(all.map((colour) => colour.text)).size).toBe(4);
+    expect(new Set(all.map((colour) => colour.background)).size).toBe(4);
+  });
+
+  it('keeps every label at a contrast of at least 4.5 to 1', async () => {
+    for (const { kind, text, background } of await colours()) {
+      const [dark, light] = [luminance(text), luminance(background)].sort((a, b) => a - b);
+      expect((light! + 0.05) / (dark! + 0.05), kind).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('keeps a known label in one piece and lets an unknown one wrap', async () => {
+    const html = await listPage('/');
+    expect(html).toContain('.status { display: inline-block; padding: 0 0.3em; border-radius: 0.4em; overflow-wrap: anywhere; }');
+    expect(html).toContain('.status-pending, .status-approved, .status-declined { white-space: nowrap; }');
   });
 });
 

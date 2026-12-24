@@ -52,6 +52,12 @@ const STYLES = `
   .holidays li { overflow-wrap: anywhere; }
   tr.mine { background: #e8f1fb; }
   .you { white-space: nowrap; font-size: 0.85em; font-weight: 600; }
+  .status { display: inline-block; padding: 0 0.3em; border-radius: 0.4em; overflow-wrap: anywhere; }
+  .status-pending, .status-approved, .status-declined { white-space: nowrap; }
+  .status-pending { color: #7a4d00; background: #fdf0c8; }
+  .status-approved { color: #14532d; background: #dcfce7; }
+  .status-declined { color: #8a1c13; background: #fde2e0; }
+  .status-unknown { color: #364152; background: #e4e7eb; }
   @media (max-width: 30rem) {
     table { font-size: 0.75rem; }
     th, td { padding: 0.4rem 0.25rem; }
