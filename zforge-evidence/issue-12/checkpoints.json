@@ -39,16 +39,29 @@
     "at": "2026-12-24T00:56:29.786Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:33:43.674Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: 106 of 106 tests and the build pass on the merged branch, code matches the spec, no security problem. The 375 px layout (AC3, AC4) is not measured and the person reviewing should look at it. Security review was manual only.",
+    "at": "2026-12-24T01:34:08.670Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T00:56:32.090Z",
+    "at": "2026-12-24T01:34:11.076Z",
     "advisorError": "No advisor tool is available in this run"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
     "summary": "APPROVE: evidence is complete and states its gaps. Display-only change with no data or dependency change, reverted by reverting the pull request; the deploy is a local sandbox and nothing is irreversible. The health check says nothing about the 375 px layout.",
-    "at": "2026-12-24T00:56:32.954Z"
+    "at": "2026-12-24T01:34:11.669Z"
   }
 ]

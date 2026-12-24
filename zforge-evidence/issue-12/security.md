@@ -1,6 +1,6 @@
 # Security review: issue-12
 
-Scan performed: manual review of the source and test diff `origin/main...HEAD` (`src/web/views.ts`, `src/web/html.ts`, `test/app.test.ts`). The `/security-review` skill was not permitted in this run, and no automated scanner was run.
+Scan performed: manual review of the source and test diff `origin/main...HEAD` (`src/web/views.ts`, `src/web/html.ts`, `test/app.test.ts`), repeated after `main` was merged into the branch. No automated scanner was run.
 
 | Item | Examined | Result |
 | --- | --- | --- |
