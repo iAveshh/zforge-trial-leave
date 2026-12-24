@@ -39,9 +39,22 @@
     "at": "2026-12-24T00:57:14.516Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:02:22.443Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: diff matches the spec and the d-1 answer, no blocking finding in review.md or security.md. npm test (146) and build passed in this run; the workflow's recorded run (144) predates the last commits and is rerun after this run. Not checked: browser layout of the list fix and hint; no dependency audit.",
+    "at": "2026-12-24T01:02:47.054Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence present, recorded test and build run exit 0, deploy runs the app on loopback with a temporary database, migration only adds a nullable column. Roll back by reverting code and keeping the migration file. Non-blocking: notes readable by anyone who can reach the server; no browser check or dependency audit; a competing 002 migration would need renumbering.",
-    "at": "2026-12-24T00:57:43.576Z"
+    "summary": "APPROVE, on condition the workflow's test rerun passes on the final commit: deploy is a sandbox with a temporary database, the migration only adds a nullable column. Roll back by reverting code and keeping the migration file. Check before merge that main has no other 002 migration. Notes are readable by anyone who can reach the server.",
+    "at": "2026-12-24T01:02:49.273Z"
   }
 ]
