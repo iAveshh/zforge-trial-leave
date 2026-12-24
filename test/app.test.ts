@@ -53,7 +53,7 @@ describe('pages', () => {
     expect(response.status).toBe(200);
     const html = await response.text();
     expect(html).toContain('name="viewport"');
-    for (const id of ['person', 'startDate', 'endDate']) {
+    for (const id of ['person', 'startDate', 'endDate', 'dayPart']) {
       expect(html).toContain(`<label for="${id}">`);
       expect(html).toContain(`id="${id}"`);
     }
@@ -97,6 +97,48 @@ describe('pages', () => {
       expect(html).not.toContain('<script>');
       expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     }
+  });
+
+  const monday = { startDate: '2027-01-04', endDate: '2027-01-04' };
+
+  it('offers the whole day first and by default', async () => {
+    const html = await (await request('/requests/new')).text();
+    expect(html).toContain('<label for="dayPart">Part of the day</label>');
+    expect(html).toContain(
+      '<option value="" selected>Whole day</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option>',
+    );
+  });
+
+  it.each(['morning', 'afternoon'])('saves half a day in the %s from the form', async (dayPart) => {
+    const response = await postForm('/requests', { ...monday, dayPart });
+    expect(response.status).toBe(303);
+    expect(store.listRequests()).toMatchObject([{ dayPart, days: 0.5 }]);
+  });
+
+  it('saves whole days when "Whole day" is chosen', async () => {
+    const response = await postForm('/requests', { ...week, dayPart: '' });
+    expect(response.status).toBe(303);
+    expect(store.listRequests()).toMatchObject([{ dayPart: null, days: 5 }]);
+  });
+
+  it('refuses half a day over two days and keeps the choice', async () => {
+    const response = await postForm('/requests', { ...monday, endDate: '2027-01-05', dayPart: 'afternoon' });
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).toContain('Half a day needs the same first and last day');
+    expect(html).toContain('<option value="afternoon" selected>');
+    expect(html).toContain('value="2027-01-04"');
+    expect(html).toContain('value="2027-01-05"');
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('refuses an unknown part of the day from the form', async () => {
+    const response = await postForm('/requests', { ...monday, dayPart: '"><script>' });
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).toContain('Part of the day must be morning or afternoon');
+    expect(html).not.toContain('<script>');
+    expect(store.listRequests()).toEqual([]);
   });
 
   it('remembers who to act as in a cookie', async () => {

@@ -61,11 +61,13 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
       const personId = currentPersonId(req, store);
       const startDate = form.get('startDate') ?? '';
       const endDate = form.get('endDate') ?? '';
+      const dayPart = form.get('dayPart') ?? '';
       try {
-        store.addRequest({ personId, startDate, endDate });
+        // The empty choice is "Whole day".
+        store.addRequest({ personId, startDate, endDate, dayPart: dayPart || undefined });
       } catch (error) {
         if (!(error instanceof ValidationError)) throw error;
-        const filled = { startDate, endDate, error: error.message };
+        const filled = { startDate, endDate, dayPart, error: error.message };
         return sendHtml(res, 400, newRequestPage(store.listPeople(), personId, filled));
       }
       return redirect(res, '/');

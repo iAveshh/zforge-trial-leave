@@ -24,13 +24,27 @@ ${rows}
   return page('Leave requests', body, people, currentPersonId);
 }
 
+const DAY_PART_CHOICES = [
+  ['', 'Whole day'],
+  ['morning', 'Morning'],
+  ['afternoon', 'Afternoon'],
+] as const;
+
 export function newRequestPage(
   people: Person[],
   currentPersonId: number,
-  form: { startDate: string; endDate: string; error?: string } = { startDate: '', endDate: '' },
+  form: { startDate: string; endDate: string; dayPart: string; error?: string } = {
+    startDate: '',
+    endDate: '',
+    dayPart: '',
+  },
 ): string {
   const name = people.find((person) => person.id === currentPersonId)?.name ?? '';
   const error = form.error ? `<p class="error" role="alert">${escapeHtml(form.error)}</p>\n` : '';
+  const dayParts = DAY_PART_CHOICES.map(([value, label]) => {
+    const selected = value === form.dayPart ? ' selected' : '';
+    return `<option value="${value}"${selected}>${label}</option>`;
+  }).join('');
   const body = `${error}<p>Requesting leave for ${escapeHtml(name)}.</p>
 <form method="post" action="/requests">
 <div class="field">
@@ -40,6 +54,10 @@ export function newRequestPage(
 <div class="field">
 <label for="endDate">Last day</label>
 <input type="date" id="endDate" name="endDate" value="${escapeHtml(form.endDate)}" required>
+</div>
+<div class="field">
+<label for="dayPart">Part of the day</label>
+<select id="dayPart" name="dayPart">${dayParts}</select>
 </div>
 <button type="submit">Send request</button>
 </form>`;
