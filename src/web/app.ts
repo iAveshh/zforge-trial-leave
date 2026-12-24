@@ -196,12 +196,14 @@ async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, 
       const personId = currentPersonId(req, store.listPeople());
       const startDate = form.get('startDate') ?? '';
       const endDate = form.get('endDate') ?? '';
+      const dayPart = form.get('dayPart') ?? '';
       const note = form.get('note') ?? '';
       try {
-        store.addRequest({ personId, startDate, endDate, note });
+        // The empty choice is "Whole day".
+        store.addRequest({ personId, startDate, endDate, dayPart: dayPart || undefined, note });
       } catch (error) {
         if (!(error instanceof ValidationError)) throw error;
-        const filled = { startDate, endDate, note, error: error.message };
+        const filled = { startDate, endDate, dayPart, note, error: error.message };
         return sendHtml(res, 400, newRequestPage(store.listPeople(), personId, todayUtc(), filled));
       }
       return redirect(res, '/');

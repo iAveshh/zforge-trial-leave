@@ -36,6 +36,10 @@ function checkNote(note: unknown): string | null {
   return trimmed;
 }
 
+export type DayPart = 'morning' | 'afternoon';
+
+const isDayPart = (value: unknown): value is DayPart => value === 'morning' || value === 'afternoon';
+
 export function checkRequest(
   input: unknown,
   today: Date,
@@ -43,12 +47,13 @@ export function checkRequest(
   personId: number;
   startDate: string;
   endDate: string;
+  dayPart: DayPart | null;
   note: string | null;
 } {
   if (typeof input !== 'object' || input === null || Array.isArray(input)) {
     throw new ValidationError('A request must be an object');
   }
-  const { personId, startDate, endDate, note } = input as Record<string, unknown>;
+  const { personId, startDate, endDate, dayPart = null, note } = input as Record<string, unknown>;
   if (typeof personId !== 'number' || !Number.isSafeInteger(personId) || personId < 1) {
     throw new ValidationError('Person must be a positive whole number');
   }
@@ -66,6 +71,12 @@ export function checkRequest(
   if (endDate < startDate) {
     throw new ValidationError('End date must not be before the start date');
   }
+  if (dayPart !== null && !isDayPart(dayPart)) {
+    throw new ValidationError('Part of the day must be morning or afternoon');
+  }
+  if (dayPart !== null && startDate !== endDate) {
+    throw new ValidationError('Half a day needs the same first and last day');
+  }
   const calendarDays = (Date.parse(endDate) - Date.parse(startDate)) / DAY_MS + 1;
   if (calendarDays > MAX_CALENDAR_DAYS) {
     throw new ValidationError(`A request can cover at most ${MAX_CALENDAR_DAYS} calendar days`);
@@ -73,7 +84,7 @@ export function checkRequest(
   if (countLeaveDays(startDate, endDate) === 0) {
     throw new ValidationError('The period has no working day');
   }
-  return { personId, startDate, endDate, note: checkNote(note) };
+  return { personId, startDate, endDate, dayPart, note: checkNote(note) };
 }
 
 /** The period of an export. Either end may be left out; there is no length limit. */

@@ -43,6 +43,18 @@ describe('LeaveStore', () => {
     expect(store.listRequests()).toEqual([added]);
   });
 
+  it.each(['morning', 'afternoon'])('stores half a day in the %s as 0.5 days', (dayPart) => {
+    const store = newStore();
+    const added = store.addRequest({ personId: 2, startDate: '2027-01-04', endDate: '2027-01-04', dayPart });
+    expect(added).toMatchObject({ dayPart, days: 0.5 });
+    expect(store.listRequests()).toEqual([added]);
+  });
+
+  it('stores whole days with no part of the day', () => {
+    const added = newStore().addRequest({ personId: 2, startDate: '2027-01-04', endDate: '2027-01-08' });
+    expect(added).toMatchObject({ dayPart: null, days: 5 });
+  });
+
   it('lists by start date, and one person when asked', () => {
     const store = newStore();
     store.addRequest({ personId: 1, startDate: '2027-03-01', endDate: '2027-03-02' });

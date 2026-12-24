@@ -6,7 +6,7 @@ const today = new Date('2027-01-04T12:00:00Z');
 
 describe('checkRequest', () => {
   it('returns the four fields and nothing else', () => {
-    expect(checkRequest({ ...good, note: 'Moving house', extra: 'x' }, today)).toEqual({ ...good, note: 'Moving house' });
+    expect(checkRequest({ ...good, note: 'Moving house', extra: 'x' }, today)).toEqual({ ...good, dayPart: null, note: 'Moving house' });
   });
 
   it.each([
@@ -35,6 +35,38 @@ describe('checkRequest', () => {
     ['a C1 control character', 'a\u0085b', 'Note must be a single line without control characters'],
   ])('refuses a note that is %s', (_name, note, message) => {
     expect(() => checkRequest({ ...good, note }, today)).toThrow(new ValidationError(message));
+  });
+
+  const oneDay = { personId: 1, startDate: '2027-01-04', endDate: '2027-01-04' };
+
+  it.each(['morning', 'afternoon', null])('accepts the part of the day %j on one day', (dayPart) => {
+    expect(checkRequest({ ...oneDay, dayPart }, today)).toEqual({ ...oneDay, dayPart, note: null });
+  });
+
+  it.each(['evening', '', 'Morning', 1, false])('refuses the part of the day %j', (dayPart) => {
+    expect(() => checkRequest({ ...oneDay, dayPart }, today)).toThrow('Part of the day must be morning or afternoon');
+  });
+
+  it.each([
+    ['two working days', '2027-01-04', '2027-01-05'],
+    ['Saturday to Sunday', '2027-01-09', '2027-01-10'],
+    ['over 366 calendar days', '2028-01-01', '2029-01-01'],
+  ])('refuses half a day over %s', (_name, startDate, endDate) => {
+    expect(() => checkRequest({ personId: 1, startDate, endDate, dayPart: 'morning' }, today)).toThrow(
+      'Half a day needs the same first and last day',
+    );
+  });
+
+  it.each(['2027-01-09', '2027-01-10'])('refuses half a day on the weekend day %s', (day) => {
+    expect(() => checkRequest({ personId: 1, startDate: day, endDate: day, dayPart: 'morning' }, today)).toThrow(
+      'The period has no working day',
+    );
+  });
+
+  it('reports the date order before the part of the day', () => {
+    expect(() => checkRequest({ ...oneDay, endDate: '2027-01-01', dayPart: 'evening' }, today)).toThrow(
+      'End date must not be before the start date',
+    );
   });
 
   it('accepts 366 calendar days', () => {
@@ -69,7 +101,7 @@ describe('checkRequest', () => {
     'accepts a start 730 days ahead and refuses 731 at %s',
     (time) => {
       const now = new Date(time);
-      expect(checkRequest(lastStart, now)).toEqual({ ...lastStart, note: null });
+      expect(checkRequest(lastStart, now)).toEqual({ ...lastStart, dayPart: null, note: null });
       expect(() => checkRequest(tooLate, now)).toThrow(ValidationError);
       expect(() => checkRequest(tooLate, now)).toThrow(limitMessage);
     },

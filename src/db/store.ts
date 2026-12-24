@@ -1,6 +1,6 @@
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
 import { countLeaveDays } from '../leave/days.js';
-import { checkRequest, DecisionError, ValidationError } from '../leave/rules.js';
+import { checkRequest, type DayPart, DecisionError, ValidationError } from '../leave/rules.js';
 
 export interface Person {
   id: number;
@@ -14,14 +14,16 @@ export interface LeaveRequest {
   personName: string;
   startDate: string;
   endDate: string;
+  dayPart: DayPart | null;
   note: string | null;
   status: string;
   createdAt: string;
+  /** 0.5 for half a day, otherwise the Monday to Friday count. */
   days: number;
 }
 
 const SELECT_REQUESTS = `
-  SELECT r.id, r.person_id, p.name, r.start_date, r.end_date, r.note, r.status, r.created_at
+  SELECT r.id, r.person_id, p.name, r.start_date, r.end_date, r.day_part, r.note, r.status, r.created_at
   FROM leave_requests r JOIN people p ON p.id = r.person_id`;
 
 function toPerson(row: Record<string, SQLOutputValue>): Person {
@@ -31,16 +33,18 @@ function toPerson(row: Record<string, SQLOutputValue>): Person {
 function toRequest(row: Record<string, SQLOutputValue>): LeaveRequest {
   const startDate = String(row.start_date);
   const endDate = String(row.end_date);
+  const dayPart = row.day_part as DayPart | null;
   return {
     id: Number(row.id),
     personId: Number(row.person_id),
     personName: String(row.name),
     startDate,
     endDate,
+    dayPart,
     note: row.note === null ? null : String(row.note),
     status: String(row.status),
     createdAt: String(row.created_at),
-    days: countLeaveDays(startDate, endDate),
+    days: dayPart === null ? countLeaveDays(startDate, endDate) : 0.5,
   };
 }
 
@@ -65,7 +69,7 @@ export class LeaveStore {
   }
 
   addRequest(input: unknown): LeaveRequest {
-    const { personId, startDate, endDate, note } = checkRequest(input, this.now());
+    const { personId, startDate, endDate, dayPart, note } = checkRequest(input, this.now());
     if (!this.getPerson(personId)) throw new ValidationError(`No person has the id ${personId}`);
     // Periods include both ends, so they share a calendar day when each starts no later than the other ends.
     const other = this.db
@@ -81,8 +85,8 @@ export class LeaveStore {
       );
     }
     const { lastInsertRowid } = this.db
-      .prepare('INSERT INTO leave_requests (person_id, start_date, end_date, note) VALUES (?, ?, ?, ?)')
-      .run(personId, startDate, endDate, note);
+      .prepare('INSERT INTO leave_requests (person_id, start_date, end_date, day_part, note) VALUES (?, ?, ?, ?, ?)')
+      .run(personId, startDate, endDate, dayPart, note);
     return this.getRequest(Number(lastInsertRowid))!;
   }
 

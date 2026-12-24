@@ -138,7 +138,7 @@ describe('pages', () => {
     expect(response.status).toBe(200);
     const html = await response.text();
     expect(html).toContain('name="viewport"');
-    for (const id of ['person', 'startDate', 'endDate', 'note']) {
+    for (const id of ['person', 'startDate', 'endDate', 'dayPart', 'note']) {
       expect(html).toContain(`<label for="${id}">`);
       expect(html).toContain(`id="${id}"`);
     }
@@ -271,6 +271,61 @@ describe('pages', () => {
     const html = await (await request('/')).text();
     expect(html).not.toContain('<script>');
     expect(html).toContain('<div class="note">&lt;script&gt;alert(1)&lt;/script&gt;</div>');
+  });
+
+  const monday = { startDate: '2027-01-04', endDate: '2027-01-04' };
+
+  it('offers the whole day first and by default', async () => {
+    const html = await (await request('/requests/new')).text();
+    expect(html).toContain('<label for="dayPart">Part of the day</label>');
+    expect(html).toContain(
+      '<option value="" selected>Whole day</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option>',
+    );
+  });
+
+  it.each(['morning', 'afternoon'])('saves half a day in the %s from the form', async (dayPart) => {
+    const response = await postForm('/requests', { ...monday, dayPart });
+    expect(response.status).toBe(303);
+    expect(store.listRequests()).toMatchObject([{ dayPart, days: 0.5 }]);
+  });
+
+  it('saves whole days when "Whole day" is chosen', async () => {
+    const response = await postForm('/requests', { ...week, dayPart: '' });
+    expect(response.status).toBe(303);
+    expect(store.listRequests()).toMatchObject([{ dayPart: null, days: 5 }]);
+  });
+
+  it('refuses half a day over two days and keeps the choice', async () => {
+    const response = await postForm('/requests', { ...monday, endDate: '2027-01-05', dayPart: 'afternoon' });
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).toContain('Half a day needs the same first and last day');
+    expect(html).toContain('<option value="afternoon" selected>');
+    expect(html).toContain('value="2027-01-04"');
+    expect(html).toContain('value="2027-01-05"');
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('refuses an unknown part of the day from the form', async () => {
+    const response = await postForm('/requests', { ...monday, dayPart: '"><script>' });
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).toContain('Part of the day must be morning or afternoon');
+    expect(html).not.toContain('<script>');
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it.each(['morning', 'afternoon'])('lists half a day in the %s with its date once and 0.5 days', async (dayPart) => {
+    store.addRequest({ personId: 2, startDate: '2027-01-04', endDate: '2027-01-04', dayPart });
+    const html = await (await request('/')).text();
+    expect(html).toContain(`<td><span class="date">2027-01-04</span>, ${dayPart}</td>`);
+    expect(html).toContain('<td>0.5</td>');
+  });
+
+  it('lists whole days from the first to the last date', async () => {
+    store.addRequest({ personId: 2, ...week });
+    const html = await (await request('/')).text();
+    expect(html).toContain('<td><span class="date">2027-01-04</span> to <span class="date">2027-01-08</span></td>');
   });
 
   it('remembers who to act as in a cookie', async () => {
@@ -630,6 +685,33 @@ describe('API', () => {
     ['a\u0000b', 'Note must be a single line without control characters'],
   ])('refuses the note %j and saves nothing', async (note, error) => {
     const response = await postJson(JSON.stringify({ personId: 1, ...week, note }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error });
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  const oneDay = { personId: 4, startDate: '2027-01-04', endDate: '2027-01-04' };
+
+  it.each(['morning', 'afternoon'])('adds half a day in the %s', async (dayPart) => {
+    const response = await postJson(JSON.stringify({ ...oneDay, dayPart }));
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ dayPart, days: 0.5 });
+    expect(store.listRequests()).toMatchObject([{ dayPart, days: 0.5 }]);
+  });
+
+  it.each([{}, { dayPart: null }])('adds whole days with %j', async (part) => {
+    const response = await postJson(JSON.stringify({ personId: 4, ...week, ...part }));
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ dayPart: null, days: 5 });
+  });
+
+  it.each([
+    [{ ...oneDay, endDate: '2027-01-05', dayPart: 'morning' }, 'Half a day needs the same first and last day'],
+    [{ ...oneDay, dayPart: 'evening' }, 'Part of the day must be morning or afternoon'],
+    [{ ...oneDay, dayPart: '' }, 'Part of the day must be morning or afternoon'],
+    [{ ...oneDay, startDate: '2027-01-09', endDate: '2027-01-09', dayPart: 'morning' }, 'The period has no working day'],
+  ])('refuses %j and stores nothing', async (input, error) => {
+    const response = await postJson(JSON.stringify(input));
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error });
     expect(store.listRequests()).toEqual([]);

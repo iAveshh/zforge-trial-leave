@@ -49,13 +49,15 @@ Set them as environment variables.
 | `GET /api/requests?personId=` | requests, all or one person's |
 | `GET /api/requests/<id>` | one request; 404 if there is none, 400 if the id is not a positive whole number |
 | `GET /export.csv?from=&to=` | download requests as `leave.csv`; see below |
-| `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08", "note": "Moving house"}`; `note` is optional, one line of at most 200 characters |
+| `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08", "note": "Moving house"}`; `note` is optional, one line of at most 200 characters, and so is `dayPart` |
 | `POST /api/requests/<id>/decision` | the same as JSON: `{"decision": "approved", "actorId": 6}`, sent as `application/json` |
 | `GET /health` | `{"ok": true, "version": "0.1.0"}`, with the version from `package.json` |
 
 A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 366 calendar days. It can start at most 730 days after today (UTC). It is refused if it shares a calendar day, weekends included, with another request of the same person that is not declined. Dates are `YYYY-MM-DD`, handled in UTC.
 
 An unmatched request under `/api/` (an unknown path or an unsupported method) gets status 404 with `{"error":"Not found"}`; any other unmatched request gets a plain-text `Not found`.
+
+A request for one day can be for half of it: `dayPart` is `morning` or `afternoon` (on the form, "Part of the day"), and the request counts 0.5 days. The first and last day must be the same. Without `dayPart`, or with `null`, a request is for whole days. Every request the API returns carries `dayPart`.
 
 Managers answer requests: a pending request becomes approved or declined. Nobody can answer their own request, and an answer cannot be changed.
 

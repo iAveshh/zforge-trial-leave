@@ -118,6 +118,23 @@ describe('migrate', () => {
 });
 
 describe('openDatabase', () => {
+  it('adds the part of the day to a filled database, and limits its values', () => {
+    const before = tempFolder({ '001_first.sql': readFileSync(join(migrations, '001_first.sql'), 'utf8') });
+    const file = join(tempFolder(), 'leave.db');
+    const old = openDatabase(file, before);
+    old.db.exec("INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (1, '2027-01-04', '2027-01-08')");
+    old.db.close();
+
+    const { db, applied } = openDatabase(file, migrations);
+    expect(applied).toEqual(readdirSync(migrations).sort().slice(1));
+    expect(db.prepare('SELECT day_part FROM leave_requests').all().map((row) => row.day_part)).toEqual([null]);
+    expect(new LeaveStore(db).listRequests()).toMatchObject([{ dayPart: null, days: 5 }]);
+    expect(() => db.exec("UPDATE leave_requests SET day_part = 'evening'")).toThrow(/CHECK/);
+    db.exec("UPDATE leave_requests SET day_part = 'morning'");
+    db.exec("UPDATE leave_requests SET day_part = 'afternoon'");
+    db.close();
+  });
+
   it('makes the folder of the database file', () => {
     const file = join(tempFolder(), 'not', 'yet', 'leave.db');
     const { db } = openDatabase(file, migrations);

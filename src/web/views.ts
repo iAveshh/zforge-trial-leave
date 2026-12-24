@@ -5,6 +5,13 @@ import type { SortKey } from '../leave/sort.js';
 import { holidaysFrom } from '../leave/holidays.js';
 import { escapeHtml, page } from './html.js';
 
+const date = (value: string) => `<span class="date">${escapeHtml(value)}</span>`;
+
+function period(request: LeaveRequest): string {
+  if (request.dayPart !== null) return `${date(request.startDate)}, ${escapeHtml(request.dayPart)}`;
+  return `${date(request.startDate)} to ${date(request.endDate)}`;
+}
+
 export const PAGE_SIZE = 50;
 
 /** The address of the list, with the parts that differ from the default. */
@@ -74,7 +81,7 @@ export function requestListPage(
       const mine = request.personId === chosenId;
       return `<tr${mine ? ' class="mine"' : ''}>
 <td>${escapeHtml(request.personName)}${mine ? ' <span class="you">you</span>' : ''}</td>
-<td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span>${note}</td>
+<td>${period(request)}${note}</td>
 <td>${escapeHtml(request.days)}</td>
 <td>${escapeHtml(request.status)}${canAnswer(request) ? decisionForm(request) : ''}</td>
 <td><span class="date">${escapeHtml(request.createdAt.slice(0, 10))}</span></td>
@@ -112,14 +119,29 @@ function comingHolidays(today: string): string {
   return `<h2>Coming public holidays</h2>\n${list}`;
 }
 
+const DAY_PART_CHOICES = [
+  ['', 'Whole day'],
+  ['morning', 'Morning'],
+  ['afternoon', 'Afternoon'],
+] as const;
+
 export function newRequestPage(
   people: Person[],
   currentPersonId: number,
   today: string,
-  form: { startDate: string; endDate: string; note: string; error?: string } = { startDate: '', endDate: '', note: '' },
+  form: { startDate: string; endDate: string; dayPart: string; note: string; error?: string } = {
+    startDate: '',
+    endDate: '',
+    dayPart: '',
+    note: '',
+  },
 ): string {
   const name = people.find((person) => person.id === currentPersonId)?.name ?? '';
   const error = form.error ? `<p class="error" role="alert">${escapeHtml(form.error)}</p>\n` : '';
+  const dayParts = DAY_PART_CHOICES.map(([value, label]) => {
+    const selected = value === form.dayPart ? ' selected' : '';
+    return `<option value="${value}"${selected}>${label}</option>`;
+  }).join('');
   const body = `${error}<p>Requesting leave for ${escapeHtml(name)}.</p>
 <form method="post" action="/requests">
 <div class="field">
@@ -129,6 +151,10 @@ export function newRequestPage(
 <div class="field">
 <label for="endDate">Last day</label>
 <input type="date" id="endDate" name="endDate" value="${escapeHtml(form.endDate)}" required>
+</div>
+<div class="field">
+<label for="dayPart">Part of the day</label>
+<select id="dayPart" name="dayPart">${dayParts}</select>
 </div>
 <div class="field">
 <label for="note">Note (optional, at most 200 characters)</label>
