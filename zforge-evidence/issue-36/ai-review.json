@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "e09b9500cf22c9566caba007363e2388fa2618800218e66385871de9c8bab329",
-  "at": "2026-12-24T04:26:21.879Z",
+  "at": "2026-12-24T04:32:20.294Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -22,12 +22,25 @@
     "passed": 5,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "e09b9500cf22c9566caba007363e2388fa2618800218e66385871de9c8bab329",
       "at": "2026-12-24T04:26:21.879Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "e09b9500cf22c9566caba007363e2388fa2618800218e66385871de9c8bab329",
+      "at": "2026-12-24T04:32:20.294Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -47,7 +60,7 @@
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires the exact type word. After adding one request of each type, GET /export.csv rows held holiday, sick and other in the Type column; csv.ts:15 writes request.type as stored."
+      "evidence": "Requires the exact type word. After POSTing one request of each type, GET /export.csv rows held holiday, sick and other in the Type column (src/web/csv.ts:15)."
     },
     {
       "criterion": 3,
@@ -57,12 +70,12 @@
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires header only when nothing matches. GET /export.csv on the empty database and GET /export.csv?from=2028-01-01 with three requests stored both answered 200 with just the new header."
+      "evidence": "Requires header only when nothing matches. GET /export.csv on the empty database and GET /export.csv?from=2028-01-01 with three requests stored both answered 200 with only the new header."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires README to name Type and its values. README.md:77 lists the columns Name, First day, Last day, Days, Type, Status and says Type is holiday, sick or other, matching csv.ts:18."
+      "evidence": "Requires the README to name Type and its values. README.md:77 (diff) lists Name, First day, Last day, Days, Type, Status and says Type is holiday, sick or other, matching src/web/csv.ts:18."
     }
   ]
 }
