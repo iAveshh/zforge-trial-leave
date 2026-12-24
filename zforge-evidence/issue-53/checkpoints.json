@@ -37,5 +37,24 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: two tasks meet criteria 1-5; dates, expected failures and existing tests checked against the code; baseline npm test and npm run build pass. No change to the plan.",
     "at": "2026-12-24T03:38:45.532Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:48:50.369Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-5 met and tested, review.md and security.md have no open findings; the workflow reruns tests on the final commit.",
+    "at": "2026-12-24T03:49:19.649Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete; no migration, data or dependency change, rollback is a revert. New requests of 91 to 366 days now get 400, named for the approver.",
+    "at": "2026-12-24T03:49:22.070Z"
   }
 ]
