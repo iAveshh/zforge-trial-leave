@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "f60c351e6264bf48a521a314b46002c152ababd9bd55636084d1f98285b84aa6",
-  "at": "2026-12-24T01:11:35.560Z",
+  "round": 3,
+  "codeSig": "33c73f2cc2efe8c73eea1bf5aaf5cd2ed31be308e384de1b170497659eeb4599",
+  "at": "2026-12-24T01:35:30.132Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -32,7 +32,7 @@
     }
   ],
   "e2e": {
-    "passed": 18,
+    "passed": 16,
     "failed": 0
   },
   "green": true,
@@ -64,18 +64,31 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "33c73f2cc2efe8c73eea1bf5aaf5cd2ed31be308e384de1b170497659eeb4599",
+      "at": "2026-12-24T01:35:30.132Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "GET / with act_as=6 showed Approve and Decline on each pending request of Ben Okafor (ids 1-3); views.ts:13-15, 22."
+      "evidence": "GET / with act_as=6 showed Approve and Decline on each pending request of Ben Okafor (ids 1-3); views.ts:14-15, 22."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Screenshot review-e2e-1.png (acting as employee Asha Verma): four pending requests, no buttons."
+      "evidence": "GET / with act_as=1 showed four pending requests and no button; screenshot review-e2e-1.png shows the same."
     },
     {
       "criterion": 3,
@@ -90,12 +103,12 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Form posts to /requests/2 (approved) and /requests/5 (declined) returned 303; GET /api/requests showed those statuses; list page shows the status (views.ts:22)."
+      "evidence": "Form posts to /requests/2 (approved) and /requests/5 (declined) returned 303; GET /api/requests showed those statuses; views.ts:22 renders the status."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "POST /api/requests/1/decision approved and /3/decision declined with actorId 6 returned 200 with the updated request."
+      "evidence": "POST /api/requests/1/decision (approved) and /3/decision (declined) with actorId 6 returned 200 with the updated request."
     },
     {
       "criterion": 7,
@@ -110,7 +123,7 @@
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Second answer to request 1 returned 409 (API and page); GET /api/requests still showed 'approved'."
+      "evidence": "Second answers returned 409 (API on request 1, page on request 2); GET /api/requests still showed 'approved' for both."
     },
     {
       "criterion": 10,
@@ -125,7 +138,7 @@
     {
       "criterion": 12,
       "verdict": "met",
-      "evidence": "POST /requests/1/decision as act_as=1 with form actorId=6 and personId=6 returned 403; app.ts:87 uses currentPersonId."
+      "evidence": "POST /requests/1/decision as act_as=1 returned 403; app.ts:87 takes the actor from currentPersonId; test 'takes the actor from the cookie %j, not the form' covers extra form fields."
     },
     {
       "criterion": 13,
@@ -135,7 +148,7 @@
     {
       "criterion": 14,
       "verdict": "met",
-      "evidence": "Path id 'abc' returned 404. 413 not resent this round: tests 'answers 413 to a body over 16 KB on %s' (both decision routes) and 'answers 413 with a JSON error...' passed in the trusted run; app.ts:52-56, 170."
+      "evidence": "Path id 'abc' returned 404. 413 was not sent: tests 'answers 413 to a body over 16 KB on %s' (both decision routes) and 'answers 413 with a JSON error...' are in the passing run; app.ts:52-56, 170."
     },
     {
       "criterion": 15,
@@ -150,7 +163,7 @@
     {
       "criterion": 17,
       "verdict": "met",
-      "evidence": "Judged from CSS and test, as the review rule directs: form.decide has flex-wrap: wrap (html.ts:21) in the Status cell of a width:100% table; test 'lets the buttons wrap inside the table' is in the passing run."
+      "evidence": "Judged from CSS and test, as the review rule directs: form.decide has flex-wrap: wrap (html.ts:21) in the Status cell of a width:100% table; test 'lets the buttons wrap inside the table' is in app tests, which passed."
     },
     {
       "criterion": 18,
