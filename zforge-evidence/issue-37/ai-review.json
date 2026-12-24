@@ -13,8 +13,8 @@
       "title": "Is a guard test enough, or should a further change tackle the slowness?",
       "body": "On zforge-evidence/issue-37/spec.md (not a file this change touches):\n\nSpec open question: the page already uses one query and formats each request once. Is a guard test enough, or should a further change tackle the slowness, such as paging the list?\n\nThis pull request adds tests only and does not make the page faster. The issue snapshot's only acceptance criterion is \"The app is faster.\"\n\nOptions: (a) accept the guard test as the whole of this ticket; (b) accept it and open a follow-up ticket for the slowness (for example paging the list, which changes what users see); (c) ask for the speed work before this ticket is c​losed, which needs a changed spec.",
       "status": "open",
-      "outside": true,
       "evidence": "spec.md, Open questions, first item; pr.md: \"This pull request does not make the page faster, and the cause of the slowness is not known.\"; changed-files.txt lists only three files under test/.",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -24,8 +24,8 @@
       "title": "How slow is the page with 5,000 requests, and what time would be acceptable?",
       "body": "On zforge-evidence/issue-37/spec.md (not a file this change touches):\n\nSpec open question: how slow is the page with 5,000 requests, and what time would be acceptable?\n\nNothing was timed against a target, and the new tests make no claim about time.\n\nOptions: (a) give the measured time and a target, to be handled in a follow-up ticket; (b) state that no target is needed and the guard test is enough.",
       "status": "open",
-      "outside": true,
       "evidence": "spec.md, Open questions, second item; test/start-page.test.ts:62: \"the test makes no claim about time\".",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -35,8 +35,8 @@
       "title": "How long are those requests usually?",
       "body": "On zforge-evidence/issue-37/spec.md (not a file this change touches):\n\nSpec open question: how long are those requests usually? Long ones make the day count cost more.\n\nThe tests seed two-day requests only. That is enough for counting statements and calls, but it says nothing about the cost of long requests. countLeaveDays was excluded from change by the requester, according to the spec.\n\nOptions: (a) give the usual length, to inform a follow-up on speed; (b) state that it does not matter for this ticket.",
       "status": "open",
-      "outside": true,
       "evidence": "spec.md, Open questions, third item; test/start-page.test.ts:21 inserts '2027-01-04' to '2027-01-05' for every row.",
+      "outside": true,
       "raisedRound": 1
     },
     {
@@ -55,10 +55,13 @@
       "file": "PR description",
       "title": "The description still lists answered questions as open",
       "body": "The \"Out of scope\" section says the requester still has to decide whether to page the list and what response time would be acceptable. Both were answered on the pull request (d-1: accept the guard test; d-2: no target needed).",
-      "status": "open",
       "suggestion": "Replace that sentence with the answers: the guard test is accepted as the whole of this ticket, and no response time target is needed.",
+      "status": "accepted",
       "evidence": "pr.md: \"Still open for the requester: whether to page the list, and what response time would be acceptable.\"; ai-review-decisions.json d-1 and d-2.",
-      "raisedRound": 2
+      "raisedRound": 2,
+      "closedRound": 2,
+      "closedBy": "reply",
+      "closedAt": "2026-12-24T02:10:29.399Z"
     }
   ],
   "e2e": {
