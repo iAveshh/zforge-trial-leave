@@ -1,6 +1,19 @@
 import type { LeaveRequest, Person } from '../db/store.js';
 import type { SortKey } from '../leave/sort.js';
 import { escapeHtml, page } from './html.js';
+import { isIsoDate } from '../leave/days.js';
+import { formatDate } from './dates.js';
+
+/** A stored date for the reader, with the exact value kept. Anything else is shown as it is, escaped. */
+function dateHtml(value: string): string {
+  if (!isIsoDate(value)) return escapeHtml(value);
+  return `<time class="date" datetime="${escapeHtml(value)}">${escapeHtml(formatDate(value))}</time>`;
+}
+
+/** The first and last day, or the one day when they are the same. */
+function datesHtml({ startDate, endDate }: LeaveRequest): string {
+  return startDate === endDate ? dateHtml(startDate) : `${dateHtml(startDate)} to ${dateHtml(endDate)}`;
+}
 
 export function requestListPage(
   requests: LeaveRequest[],
@@ -14,7 +27,7 @@ export function requestListPage(
     .map(
       (request) => `<tr>
 <td>${escapeHtml(request.personName)}</td>
-<td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span></td>
+<td>${datesHtml(request)}</td>
 <td>${escapeHtml(request.days)}</td>
 <td>${escapeHtml(request.status)}</td>
 </tr>`,

@@ -43,9 +43,38 @@ describe('pages', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
     const html = await response.text();
-    for (const text of ['Ben Okafor', '2027-01-04', '2027-01-08', '<td>5</td>', 'pending']) {
+    for (const text of ['Ben Okafor', '>4 Jan 2027</time>', '>8 Jan 2027</time>', '<td>5</td>', 'pending']) {
       expect(html).toContain(text);
     }
+  });
+
+  /** The content of the dates cell (the second one) of every row of the list. */
+  const dateCells = async () => {
+    const html = await (await request('/')).text();
+    return [...html.matchAll(/<tr>\n<td>.*<\/td>\n<td>(.*)<\/td>/g)].map((match) => match[1]!);
+  };
+  const time = (value: string, text: string) => `<time class="date" datetime="${value}">${text}</time>`;
+
+  it('shows the first and last day as readable text, keeping the stored value', async () => {
+    store.addRequest({ personId: 2, ...week });
+    const cells = await dateCells();
+    expect(cells).toEqual([`${time('2027-01-04', '4 Jan 2027')} to ${time('2027-01-08', '8 Jan 2027')}`]);
+    const visible = cells[0]!.replace(/<[^>]*>/g, '');
+    expect(visible).toBe('4 Jan 2027 to 8 Jan 2027');
+    expect(visible).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+  });
+
+  it('shows a single day once', async () => {
+    store.addRequest({ personId: 2, startDate: '2027-01-04', endDate: '2027-01-04' });
+    expect(await dateCells()).toEqual([time('2027-01-04', '4 Jan 2027')]);
+  });
+
+  it('shows a stored value that is not a date as escaped text, without a time element', async () => {
+    db.prepare('INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (1, ?, ?)').run(
+      '<b>soon</b>',
+      '2027-02-30',
+    );
+    expect(await dateCells()).toEqual(['&lt;b&gt;soon&lt;/b&gt; to 2027-02-30']);
   });
 
   it('shows a form with a label on every field', async () => {
