@@ -47,6 +47,7 @@ The people, ordered by `id`.
 | `id` | number | id of the person |
 | `name` | string | name |
 | `role` | string | `employee` or `manager` |
+| `team` | string | name of the person's team |
 
 **Errors:**
 
@@ -64,12 +65,12 @@ Status `200`:
 
 ```json
 [
-  { "id": 1, "name": "Asha Verma", "role": "employee" },
-  { "id": 2, "name": "Ben Okafor", "role": "employee" },
-  { "id": 3, "name": "Carla Mendes", "role": "employee" },
-  { "id": 4, "name": "Dmitri Sokolov", "role": "employee" },
-  { "id": 5, "name": "Elin Haugen", "role": "employee" },
-  { "id": 6, "name": "Farid Haddad", "role": "manager" }
+  { "id": 1, "name": "Asha Verma", "role": "employee", "team": "Maple" },
+  { "id": 2, "name": "Ben Okafor", "role": "employee", "team": "Maple" },
+  { "id": 3, "name": "Carla Mendes", "role": "employee", "team": "Maple" },
+  { "id": 4, "name": "Dmitri Sokolov", "role": "employee", "team": "Cedar" },
+  { "id": 5, "name": "Elin Haugen", "role": "employee", "team": "Cedar" },
+  { "id": 6, "name": "Farid Haddad", "role": "manager", "team": "Cedar" }
 ]
 ```
 
