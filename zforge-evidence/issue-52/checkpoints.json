@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:09:04.819Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: design sound, criteria testable; planner expected to use the index without a query change (reasoning, not measured). Changed: the test now rejects any TEMP B-TREE step, not only the full ORDER BY sort.",
+    "at": "2026-12-24T02:09:28.190Z"
+  }
+]
