@@ -1507,6 +1507,37 @@ describe('page cancellation', () => {
   });
 });
 
+describe('cancel button', () => {
+  const list = async (cookie: string) => (await request('/', { headers: { cookie } })).text();
+  const actions = (html: string) => [...html.matchAll(/action="\/requests\/(\d+)\/cancel"/g)].map((m) => Number(m[1]));
+
+  it('is shown on each own pending request only', async () => {
+    const add = (personId: number, weeks: number) =>
+      store.addRequest({ personId, startDate: monday(weeks), endDate: monday(weeks) }).id;
+    const own = [add(2, 0), add(2, 1)];
+    store.answerRequest(add(2, 2), 'approved', 6);
+    store.answerRequest(add(2, 3), 'declined', 6);
+    store.cancelRequest(add(2, 4), 2);
+    add(3, 0);
+    const html = await list('act_as=2');
+    expect(actions(html)).toEqual(own);
+    expect(html).toContain(
+      `<button type="submit" aria-label="Cancel Ben Okafor, ${monday(0)} to ${monday(0)}">Cancel</button>`,
+    );
+  });
+
+  it('is shown to a manager on their own request only', async () => {
+    const own = store.addRequest({ personId: 6, ...week }).id;
+    store.addRequest({ personId: 2, ...week });
+    expect(actions(await list('act_as=6'))).toEqual([own]);
+  });
+
+  it('is shown to the first person before anyone has been picked', async () => {
+    const own = store.addRequest({ personId: 1, ...week }).id;
+    expect(actions(await list(''))).toEqual([own]);
+  });
+});
+
 describe('escapeHtml', () => {
   it('escapes the five special characters', () => {
     expect(escapeHtml(`&<>"'`)).toBe('&amp;&lt;&gt;&quot;&#39;');

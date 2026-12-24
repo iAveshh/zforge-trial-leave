@@ -50,8 +50,17 @@ ${kept}<label for="filter-person">Show requests of</label>
 </form>`;
 }
 
+/** Says in a button's accessible name which request it acts on. */
+const whichRequest = (request: LeaveRequest) => `${request.personName}, ${request.startDate} to ${request.endDate}`;
+
+function cancelForm(request: LeaveRequest): string {
+  const label = escapeHtml(`Cancel ${whichRequest(request)}`);
+  return `
+<form class="decide" method="post" action="/requests/${request.id}/cancel"><button type="submit" aria-label="${label}">Cancel</button></form>`;
+}
+
 function decisionForm(request: LeaveRequest): string {
-  const which = `${request.personName}, ${request.startDate} to ${request.endDate}`;
+  const which = whichRequest(request);
   const button = (value: string, label: string) =>
     `<button type="submit" name="decision" value="${value}" aria-label="${escapeHtml(`${label} ${which}`)}">${label}</button>`;
   return `
@@ -83,6 +92,7 @@ export function requestListPage(
   const isManager = people.find((person) => person.id === currentPersonId)?.role === 'manager';
   const canAnswer = (request: LeaveRequest) =>
     isManager && request.status === 'pending' && request.personId !== currentPersonId;
+  const canCancel = (request: LeaveRequest) => request.status === 'pending' && request.personId === currentPersonId;
   const teams = new Map(people.map((person) => [person.id, person.team]));
   const rows = requests
     .map((request) => {
@@ -93,7 +103,7 @@ export function requestListPage(
 <td>${escapeHtml(teams.get(request.personId) ?? '')}</td>
 <td>${period(request)}${note}</td>
 <td>${escapeHtml(request.days)}</td>
-<td>${escapeHtml(request.status)}${canAnswer(request) ? decisionForm(request) : ''}</td>
+<td>${escapeHtml(request.status)}${canAnswer(request) ? decisionForm(request) : ''}${canCancel(request) ? cancelForm(request) : ''}</td>
 <td><span class="date">${escapeHtml(request.createdAt.slice(0, 10))}</span></td>
 </tr>`;
     })
