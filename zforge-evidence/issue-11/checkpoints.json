@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE. Applied its non-blocking points: refuse control characters in a note, own wrap rule for the note, emoji counting and wrapping in the acceptance criteria, update the README migration example.",
     "at": "2026-12-24T00:40:40.666Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:47:04.625Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the plan covers all spec requirements and 11 acceptance criteria, tests first, in a sensible order, no blocking gap. Minor notes, no change made: the form tests send NUL but no line break (form and API share one check, covered by rule and API tests); npm run build does not type-check test files.",
+    "at": "2026-12-24T00:47:31.573Z"
   }
 ]
