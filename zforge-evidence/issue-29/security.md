@@ -1,6 +1,6 @@
 # Security review: issue-29
 
-Scan performed: manual review of `git diff origin/main...HEAD` and of `src/web/app.ts`. The `/security-review` skill was not permitted in this run.
+Scan performed: manual review of `git diff origin/main...HEAD` and of `src/web/app.ts`, repeated after `main` was merged and `docs/api.md` was updated. The `/security-review` skill was not permitted in the earlier verify run and was not used.
 
 | Item | Result |
 |---|---|

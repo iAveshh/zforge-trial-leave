@@ -6,11 +6,11 @@ Unknown paths under `/api/` answered with plain text, which breaks API clients.
 
 ## What changed
 
-An unmatched request under `/api/` now gets 404 with the JSON body `{"error":"Not found"}`. This includes an unsupported method on a known API path, such as `DELETE /api/requests`. Other unmatched requests keep the plain-text answer. Tests and a README sentence come with it.
+An unmatched request under `/api/` now gets 404 with the JSON body `{"error":"Not found"}`. This includes an unsupported method on a known API path, such as `DELETE /api/requests`; the approver chose to keep that for now. Other unmatched requests keep the plain-text answer. Tests, a README sentence and the error table in docs/api.md come with it.
 
 ## How verified
 
-`npm test` (119 of 119 tests passed) and `npm run build` (passed), as recorded by the workflow. The diff was reviewed against the spec with no findings, and the security review was done by hand because the security-review skill was not permitted in this run. No separate manual run of the app and no deploy was done in this stage.
+`npm test` (119 of 119 tests passed) and `npm run build` (passed), run after the docs/api.md update. The diff was reviewed against the spec; one stale statement in docs/api.md was found and fixed. The security review was done by hand. No separate manual run of the app and no deploy was done in this stage.
 
 - AC1: test/app.test.ts, "answers a JSON 404 to GET ..." (four paths) - passed
 - AC2: test/app.test.ts, "answers a JSON 404 to POST, PUT and DELETE /api/nothing" and "answers a JSON 404 without a body to HEAD under /api/" - passed
