@@ -24,5 +24,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE. All nine criteria are covered, in a sensible order, tests first; reverse ordering with ties, routing and escaping checked against the code. Non-blocking notes: the wrap test only checks the CSS string (check 375px visually if possible), td:first-child wrap also applies to the Dates column (date spans stay nowrap), tests are not type-checked. No change to the plan.",
     "at": "2026-12-24T00:58:10.419Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:08:33.688Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all nine criteria are covered, 123 of 123 tests pass and the build is clean, inputs are bound or escaped. Non-blocking limits: 375px wrap not checked in a browser; security-review skill, simplify and dependency audit not run; the page shows leave to anyone who can reach the server, as the list and API already do.",
+    "at": "2026-12-24T01:08:55.997Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:09:03.138Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is sufficient, nothing irreversible; no migration or SQL change, rollback is reverting the pull request. The sandbox deploy only checks /health, so the new page rests on the tests.",
+    "at": "2026-12-24T01:09:03.870Z"
   }
 ]
