@@ -1,0 +1,77 @@
+{
+  "round": 1,
+  "codeSig": "8237866ab162d01afd4ae25e5ce14074603e6c0846e04d5ad57ab364f96e05d9",
+  "at": "2026-12-24T01:17:29.699Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-new-request-visibility",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "After saving a request, where should the person land, or what should the list show first?",
+      "body": "Open question in zforge-evidence/issue-33/spec.md: after saving a request, should the app go to the page that holds it, or should the list show the newest or upcoming leave first? The change keeps the redirect to `/` (page 1) and the order by start date, oldest first. So with more than 50 requests a new one may not be on page 1, and the person may think it was not saved. Old leave also fills page 1 over time.\n\nOptions:\n(a) Accept the current behaviour for this change.\n(b) After saving, redirect to the page that holds the new request.\n(c) Show the newest or upcoming leave first (this changes the sort order, which the spec lists as a non-goal).",
+      "status": "open",
+      "evidence": "src/web/app.ts:80 `return redirect(res, '/');` and src/db/store.ts:26 `const REQUEST_ORDER = 'ORDER BY r.start_date, r.id';`",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 7,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "8237866ab162d01afd4ae25e5ce14074603e6c0846e04d5ad57ab364f96e05d9",
+      "at": "2026-12-24T01:17:29.699Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Needs first 50 by start date, then id. GET / with 51 rows showed 50 (48 Feb, 2 Mar); the April row, added first (id 1), was on page 2. Test 'shows 50 requests on one page' passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Needs each request on one page, at most 50. With 101: page 1 is 50 Asha, page 2 is 1 Asha + 49 Ben, page 3 is 1 Carla (review-e2e-3, 2, 4). store.ts:82 bound LIMIT/OFFSET; boundary-order tests passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Needs a next link except on the last page. Page 1 has 'Next page' (href /?page=2 in the HTML), page 2 of 3 has it, page 3 has none (review-e2e-2/3/4); views.ts:42; test 'links both ways from a middle page' passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Needs a previous link from page 2, none on page 1. Page 1 has none, pages 2 and 3 have 'Previous page' (review-e2e-2/3/4; HTML href /?page=1 at 51 rows); views.ts:41."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Needs 400 for bad page. GET /?page=0, -1, abc, 1.5 and empty each returned 400 text/plain 'page must be a positive whole number'; app.ts:54-56."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Needs 200, no rows, link back. Empty DB ?page=2 gave 200 linking /?page=1; 51 rows with a 32-digit page gave 200 linking /?page=2. Test with 400 digits passed."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Needs all matching requests. GET /api/requests returned all 51 rows at 51; GET /api/requests?personId=1 returned all 51 of that person's rows at 101 total. Test 'lists more than 50 requests' passed."
+    }
+  ]
+}
