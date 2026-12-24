@@ -52,16 +52,29 @@
     "at": "2026-12-24T01:11:00.646Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:32:51.601Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Complete and safe for human review: 114 of 114 tests and the build pass after the merge of main, AC1 to AC6 met, escaping intact. Limits: marked page not viewed in a browser, security review was manual, reviewer read the files but could not run git diff.",
+    "at": "2026-12-24T01:33:22.168Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T01:11:06.591Z",
+    "at": "2026-12-24T01:33:24.380Z",
     "advisorError": "No advisor tool is available in this harness"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Display-only change with no migration, schema, dependency or API change; rollback is a revert and the sandbox deploy only runs a temporary local app and health check. Limits: marked page not viewed in a browser, security review was manual, end to end checks predate the fix commit.",
-    "at": "2026-12-24T01:11:24.038Z"
+    "summary": "APPROVE. Display-only change with no migration, schema, dependency or API change; rollback is a revert and the sandbox deploy only runs a temporary local app and health check. Limits: marked page not viewed in a browser, security review was manual, recorded test output predates the merge of main, which touched no src or test file.",
+    "at": "2026-12-24T01:33:25.046Z"
   }
 ]
