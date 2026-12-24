@@ -2,24 +2,31 @@
 
 ## Why
 
-A public holiday inside a leave request is charged as a leave day.
+A public holiday that fell on a weekday inside a leave request was charged as a leave day.
 
 ## What changed
 
-Planned, not built yet:
-
-- A fixed list of public holidays in code, starting with four 2027 dates.
-- The one shared day count skips listed holidays, so the list page, the API and the check on a new request agree.
-- The new request page shows the coming holidays.
+- The app has one fixed list of public holidays in `src/leave/holidays.ts`, with four 2027 dates.
+- The shared day count skips listed dates, so the check on a new request, the list page and the API agree. A period with only weekend days and holidays is refused.
+- The new request page shows the coming holidays below the form, or says that none are listed.
 - The README describes the new counting rule.
 
 ## How verified
 
-Not built yet. Planned: unit tests for the count and the holiday list, store and HTTP tests for the refusal, the page section and matching counts, then the test and build commands.
+The workflow ran the test command (121 of 121 tests passed) and the build command (passed). The diff was reviewed for correctness and security with no findings; the security review was done by reading, without an automated scan.
+
+- AC1: test/holidays.test.ts "holds the fixed list, in date order" - passed
+- AC2: test/days.test.ts "does not count a holiday on a weekday" - passed
+- AC3: test/days.test.ts "is not changed by a holiday on a weekend" - passed
+- AC4: test/app.test.ts "refuses a period with no working day on the form" and "refuses a period with no working day through the API" - passed
+- AC5: test/app.test.ts "lists holidays from today on, in date order, on %s" and "says when none is left" - passed
+- AC6: test/app.test.ts "reports the same count on the list page and from the API" - passed
+
+Not verified: the page was not opened in a browser, so the layout at 375 pixels rests on the CSS and its test. Type checking of the test files was not run.
 
 ## Risk and rollback
 
-Saved requests that include a listed holiday will show fewer days. The list covers 2027 only. There are no schema or data changes, so reverting restores the old behaviour.
+Saved requests that include a listed holiday now show one day less for each, and one made only of holidays and weekend days shows 0 days. The list covers 2027 only, so holidays in other years are still counted. "Today" is the UTC date. There are no schema or data changes, so reverting the pull request restores the old behaviour.
 
 ## Out of scope
 

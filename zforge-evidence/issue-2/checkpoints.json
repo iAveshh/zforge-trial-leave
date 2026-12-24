@@ -24,5 +24,24 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: the three tasks meet all six criteria, existing counts are unaffected, red/green expectations and types hold (static check). No changes to the plan.",
     "at": "2026-12-24T00:38:55.193Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:54:10.929Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Diff covers AC1-6; npm test 121/121 and build pass; no review or security findings. Disclosed gaps: no 375px browser check, test files not type-checked here, security review was manual.",
+    "at": "2026-12-24T00:54:34.012Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence complete; sandbox deploy only, no schema, data or dependency changes; reverting restores old counts. Saved requests with a listed holiday show fewer days, as the spec intends.",
+    "at": "2026-12-24T00:54:37.212Z"
   }
 ]
