@@ -1,0 +1,66 @@
+{
+  "round": 1,
+  "codeSig": "744b4bdb09d775a25d594c5bf10431820e85685a53230ec9d2e7b977659967c2",
+  "at": "2026-12-24T01:01:11.474Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 7,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "744b4bdb09d775a25d594c5bf10431820e85685a53230ec9d2e7b977659967c2",
+      "at": "2026-12-24T01:01:11.474Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "After a POST, GET /api/requests/1 answered 200 with JSON equal to item 1 of GET /api/requests; test 'returns one request as it is in the list' is in test/app.test.ts and the trusted run passed (116/116)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "GET /api/requests/99 and /123456789012345678901 answered 404 with {\"error\":\"No request has the id &lt;id as sent>\"} (src/web/app.ts:57)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "GET /api/requests/abc, /0, /-1, /1.5 and /01 each answered 400 with {\"error\":\"id must be a positive whole number\"}."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "List answered 200, ?personId=2 returned request 1, ?personId=abc answered 400, POST answered 201; those routes are unchanged in src/web/app.ts and addRequest still returns the new row; existing tests passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "GET /api/requests/, GET /api/requests/1/x and DELETE /api/requests/1 each answered 404 text/plain 'Not found'."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "README.md:48 has a route table row for GET /api/requests/&lt;id> with its 404 and 400 cases."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "With ?x=1: /api/requests/1 answered 200 with the same body, /99 answered the same 404 and /abc the same 400."
+    }
+  ]
+}
