@@ -14,6 +14,10 @@ export function requestListPage(
   currentPersonId: number,
   { pageNumber, lastPage }: { pageNumber: number; lastPage: number },
 ): string {
+  if (pageNumber > lastPage) {
+    const back = pagingNav([pageLink(lastPage, 'Back to the last page')]);
+    return page('Leave requests', `<p>There are no requests on this page.</p>${back}`, people, currentPersonId);
+  }
   const rows = requests
     .map(
       (request) => `<tr>
@@ -33,10 +37,6 @@ export function requestListPage(
 ${rows}
 </tbody>
 </table>`;
-  if (pageNumber > lastPage) {
-    const back = pagingNav([pageLink(lastPage, 'Back to the last page')]);
-    return page('Leave requests', `<p>There are no requests on this page.</p>${back}`, people, currentPersonId);
-  }
   const links: string[] = [];
   if (pageNumber > 1) links.push(pageLink(pageNumber - 1, 'Previous page'));
   if (pageNumber < lastPage) links.push(pageLink(pageNumber + 1, 'Next page'));
