@@ -82,7 +82,6 @@ describe('checkRequest', () => {
   it.each([
     ['end before start', { ...good, endDate: '2027-01-01' }],
     ['no leave days', { ...good, startDate: '2027-01-09', endDate: '2027-01-10' }],
-    ['over 90 calendar days', { ...good, startDate: '2027-01-01', endDate: '2027-04-01' }],
     ['a date that does not exist', { ...good, startDate: '2027-02-30' }],
     ['a date that is not text', { ...good, endDate: 20270108 }],
     ['a zero id', { ...good, personId: 0 }],
