@@ -39,16 +39,29 @@
     "at": "2026-12-24T01:09:32.585Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:13:21.591Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all six acceptance criteria are met and tested, 112 of 112 tests and the build pass on the current head, and no security defect was found. The team visibility decision f-1 is left open for a person. Not verified: the 375 px layout in a browser; no automated security scan.",
+    "at": "2026-12-24T01:13:50.176Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T01:09:41.769Z",
+    "at": "2026-12-24T01:13:52.147Z",
     "advisorError": "No advisor tool is available in this harness run"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
     "summary": "APPROVE: the verified evidence is complete. The deploy is a local sandbox with a temporary database, so nothing irreversible happens. Before merge, check that migration 002 is still free on main; after it is applied, a rollback must keep that file. The 375 px layout was not seen in a browser.",
-    "at": "2026-12-24T01:09:53.808Z"
+    "at": "2026-12-24T01:13:52.825Z"
   }
 ]
