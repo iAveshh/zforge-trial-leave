@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:03:43.972Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Noted: the holiday CSS rule must beat .day in the wide layout; say how a weekend holiday is tested and use one holiday lookup; CSS tests cannot prove the visual result. All added to the spec Design section.",
+    "at": "2026-12-24T02:04:09.589Z"
+  }
+]
