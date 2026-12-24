@@ -306,6 +306,54 @@ describe('page decisions', () => {
   });
 });
 
+describe('decision buttons', () => {
+  const list = async (personId: number) =>
+    (await request('/', { headers: { cookie: `act_as=${personId}` } })).text();
+
+  it("shows a manager both buttons for another person's pending request", async () => {
+    const { id } = store.addRequest({ personId: 2, ...week });
+    const html = await list(6);
+    expect(html).toContain(`<form class="decide" method="post" action="/requests/${id}/decision">`);
+    for (const [value, label] of [['approved', 'Approve'], ['declined', 'Decline']]) {
+      expect(html).toContain(
+        `<button type="submit" name="decision" value="${value}" aria-label="${label} Ben Okafor, 2027-01-04 to 2027-01-08">${label}</button>`,
+      );
+    }
+  });
+
+  it('shows an employee no button', async () => {
+    store.addRequest({ personId: 2, ...week });
+    const html = await list(1);
+    expect(html).not.toContain('name="decision"');
+    expect(html).toContain('<td>pending</td>');
+  });
+
+  it('shows no button for an answered request', async () => {
+    const { id } = store.addRequest({ personId: 2, ...week });
+    store.answerRequest(id, 'approved', 6);
+    const html = await list(6);
+    expect(html).not.toContain('name="decision"');
+    expect(html).toContain('<td>approved</td>');
+  });
+
+  it('shows a manager no button for their own request', async () => {
+    store.addRequest({ personId: 6, ...week });
+    expect(await list(6)).not.toContain('name="decision"');
+  });
+
+  it('escapes the name in the button label', async () => {
+    db.prepare("INSERT INTO people (id, name, role) VALUES (7, ?, 'employee')").run('"><img>');
+    store.addRequest({ personId: 7, ...week });
+    const html = await list(6);
+    expect(html).not.toContain('<img>');
+    expect(html).toContain('aria-label="Approve &quot;&gt;&lt;img&gt;, 2027-01-04 to 2027-01-08"');
+  });
+
+  it('lets the buttons wrap inside the table', async () => {
+    expect(await list(6)).toContain('form.decide { display: flex; flex-wrap: wrap;');
+  });
+});
+
 describe('escapeHtml', () => {
   it('escapes the five special characters', () => {
     expect(escapeHtml(`&<>"'`)).toBe('&amp;&lt;&gt;&quot;&#39;');
