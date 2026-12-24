@@ -47,14 +47,17 @@ export interface Absence {
   personName: string;
   startDate: string;
   endDate: string;
+  status: string;
 }
 
-/** The people away on a day, once each, in alphabetical order. Nobody at a weekend. Every status counts. */
+/** The people away on a day, once each, in alphabetical order. Nobody at a weekend. Declined requests do not count. */
 export function namesAway(day: Day, requests: Absence[]): string[] {
   if (isWeekend(day.weekday)) return [];
   const people = new Map<number, string>();
   for (const request of requests) {
-    if (request.startDate <= day.date && day.date <= request.endDate) people.set(request.personId, request.personName);
+    if (request.status !== 'declined' && request.startDate <= day.date && day.date <= request.endDate) {
+      people.set(request.personId, request.personName);
+    }
   }
   return [...people.values()].sort((a, b) => a.localeCompare(b, 'en'));
 }

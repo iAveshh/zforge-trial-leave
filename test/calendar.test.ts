@@ -8,6 +8,7 @@ import {
   parseMonth,
   previousMonth,
 } from '../src/leave/calendar.js';
+import type { DayPart } from '../src/leave/rules.js';
 
 const month = (text: string) => parseMonth(text)!;
 
@@ -65,12 +66,14 @@ describe('months', () => {
   });
 });
 
-const leave = (personId: number, personName: string, startDate: string, endDate: string) => ({
-  personId,
-  personName,
-  startDate,
-  endDate,
-});
+const leave = (
+  personId: number,
+  personName: string,
+  startDate: string,
+  endDate: string,
+  dayPart: DayPart | null = null,
+  status = 'approved',
+) => ({ personId, personName, startDate, endDate, dayPart, status });
 
 describe('who is away', () => {
   const away = (requests: ReturnType<typeof leave>[]) =>
@@ -97,5 +100,14 @@ describe('who is away', () => {
       leave(1, 'Asha', '2027-01-04', '2027-01-04'),
     ];
     expect(away(requests)).toEqual({ 4: ['Asha', 'émile', 'Zoe'] });
+  });
+
+  it('leaves out declined requests and keeps pending and approved ones', () => {
+    const requests = [
+      leave(1, 'Asha', '2027-01-04', '2027-01-04', null, 'declined'),
+      leave(2, 'Ben', '2027-01-04', '2027-01-04', null, 'pending'),
+      leave(3, 'Cleo', '2027-01-04', '2027-01-04', null, 'approved'),
+    ];
+    expect(away(requests)).toEqual({ 4: ['Ben', 'Cleo'] });
   });
 });

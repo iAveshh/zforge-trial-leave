@@ -99,6 +99,14 @@ describe('calendar page', () => {
     expect(daysIn(html)[3]?.names).toEqual(['&lt;img src=x&gt;']);
   });
 
+  it('leaves a declined request off the calendar and keeps it on the list', async () => {
+    const { id } = store.addRequest({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-04' });
+    store.answerRequest(id, 'declined', 6);
+    const days = daysIn((await get('/calendar?month=2027-01')).html);
+    expect(days.flatMap((day) => day.names)).toEqual([]);
+    expect((await get('/')).html).toContain('<td>declined</td>');
+  });
+
   it.each(['2027-13', '2027-00', '2027-1', 'january', '2027-01-01', ''])('refuses month %j', async (value) => {
     const { status, type, html } = await get(`/calendar?month=${value}`);
     expect(status).toBe(400);
