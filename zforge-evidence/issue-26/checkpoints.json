@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:59:22.908Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE, nothing blocking. Added the explanatory line to criterion 1. For the plan and tests: a year-end case across the 2027-01-01 holiday, and a clock test where the figures differ between the two years. Sick and other leave counting stays an open question for the spec gate.",
+    "at": "2026-12-24T04:59:46.592Z"
+  }
+]
