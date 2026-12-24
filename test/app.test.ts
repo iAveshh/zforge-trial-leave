@@ -1413,6 +1413,17 @@ describe('skip link', () => {
     expect(html).toContain('<main id="content" tabindex="-1">');
     expect(html.match(/<main\b/g)).toHaveLength(1);
   });
+
+  it('is clipped out of view only while it does not have the focus', async () => {
+    const html = await (await request('/')).text();
+    expect(html).toContain(
+      '.skip:not(:focus) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }',
+    );
+    // No other .skip rule exists, so with the focus the link shows as an ordinary link.
+    expect(html.match(/\.skip\b/g)).toHaveLength(1);
+    // Either of these would take the link out of the tab order.
+    expect(html).not.toMatch(/display: *none|visibility: *hidden/);
+  });
 });
 
 describe('escapeHtml', () => {
