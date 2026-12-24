@@ -1,21 +1,33 @@
-# Keep the start page's database work flat as requests grow (issue-37)
+# Guard the start page's database work as requests grow (issue-37)
 
 ## Why
 
-The start page is reported to be slow with 5,000 requests. The requester asked for one query for the list, each request formatted once, and a test that the number of SQL statements does not grow. The code already behaves this way, but no test protects it.
+The start page is reported to be slow with 5,000 requests. The requester asked for one query for the list, each request formatted once, and a test that the number of SQL statements does not grow. The code already behaves this way, but no test protected it.
+
+This pull request does not make the page faster, and the cause of the slowness is not known.
 
 ## What changed
 
-Planned: tests only. They count the SQL statements run for the start page with 0, 1 and 5,000 requests, and check that each request is counted and shown once. The day count is left as it is.
+Three new test files and no change to the app's code or data:
+
+- a test helper that records every SQL statement execution on a database, with its own test;
+- a test of the start page with 0, 1 and 5,000 requests that checks the statement count stays the same, exactly one statement reads the requests, and each request is counted and shown once.
 
 ## How verified
 
-Not built yet. Planned: the new tests, the existing tests, and a build.
+The tests and the build passed (127 tests). To check that the new start page tests can fail, the list function was temporarily changed to do extra work for each request: both tests failed, and the change was then removed. The code and security reviews had no findings. A simplification pass left a few minor, optional points, listed in the review evidence. The security review was done by reading the diff, and no dependency scanner was run. The page was not timed against a target.
+
+- AC1: test/start-page.test.ts, "runs as many statements for 5,000 requests as for none, one of them reading the requests" - passed
+- AC2: test/start-page.test.ts, "runs as many statements for 5,000 requests as for none, one of them reading the requests" - passed
+- AC3: test/start-page.test.ts, "counts the days of each request once and gives it one row" - passed
+- AC4: test/count-statements.test.ts, "counts every execution, also repeated ones of one prepared statement, and exec" - passed
+- AC5: manual check that the day count source file is not in the diff against the base branch - passed
+- AC6: manual check that the diff adds only new test files, and the test and build commands exit 0 - passed
 
 ## Risk and rollback
 
-There is no change to the app's code or data. Reverting the pull request undoes it.
+There is no change to the app's code or data. The 5,000-request test adds a little time to the test run. Reverting the pull request undoes it.
 
 ## Out of scope
 
-Making the page measurably faster, paging, reading the list of people once, database indexes, caching and hosting changes. The reported slowness will probably remain.
+Making the page measurably faster, paging, reading the list of people once, database indexes, caching and hosting changes. The reported slowness will probably remain. Still open for the requester: whether to page the list, and what response time would be acceptable.
