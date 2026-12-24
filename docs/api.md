@@ -172,7 +172,7 @@ Adds a request.
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `personId` | number | yes | a positive whole number; the string `"1"` is refused |
-| `startDate` | string | yes | first day, a real date as `YYYY-MM-DD` |
+| `startDate` | string | yes | first day, a real date as `YYYY-MM-DD`, at most 730 days after today (UTC) |
 | `endDate` | string | yes | last day, a real date as `YYYY-MM-DD`, not before `startDate` |
 
 The `Content-Type` header is not checked, and other fields in the object are ignored.
@@ -191,6 +191,7 @@ The size of the body is checked first, then the causes of 400 in the order below
 | 400 | `Person must be a positive whole number` | `personId` is missing, is not a number, or is not a positive whole number |
 | 400 | `Start date must be a real date as YYYY-MM-DD` | `startDate` is missing, is not a string, or is not a real date in that form |
 | 400 | `End date must be a real date as YYYY-MM-DD` | `endDate` is missing, is not a string, or is not a real date in that form |
+| 400 | `Start date must be no later than <date> (730 days after today)` | `startDate` is more than 730 days after today (UTC); `<date>` is the latest accepted start date |
 | 400 | `End date must not be before the start date` | `endDate` is earlier than `startDate` |
 | 400 | `A request can cover at most 366 calendar days` | the period is longer, counting both ends |
 | 400 | `The period has no working day` | the period holds no day from Monday to Friday that is not a listed public holiday |

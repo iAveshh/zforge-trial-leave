@@ -20,7 +20,7 @@ let lines: string[];
 
 beforeEach(async () => {
   db = openDatabase(':memory:', migrations).db;
-  store = new LeaveStore(db);
+  store = new LeaveStore(db, () => new Date('2027-01-04T12:00:00Z'));
   lines = [];
   server = createApp(store, (line) => lines.push(line));
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -43,6 +43,8 @@ const postJson = (body: string) =>
   request('/api/requests', { method: 'POST', body, headers: { 'content-type': 'application/json' } });
 
 const week = { startDate: '2027-01-04', endDate: '2027-01-08' };
+const tooLate = { startDate: '2029-01-04', endDate: '2029-01-05' };
+const tooLateMessage = 'Start date must be no later than 2029-01-03 (730 days after today)';
 
 // The header also links to the form, so look only inside <main>.
 const mainOf = (html: string) => /<main>([\s\S]*)<\/main>/.exec(html)?.[1] ?? '';
@@ -126,6 +128,16 @@ describe('pages', () => {
     expect(html).toContain('End date must not be before the start date');
     expect(html).toContain('value="2027-01-08"');
     expect(html).toContain('value="2027-01-04"');
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('refuses a start too far ahead in the form and keeps the typed dates', async () => {
+    const response = await postForm('/requests', tooLate);
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).toContain(tooLateMessage);
+    expect(html).toContain('value="2029-01-04"');
+    expect(html).toContain('value="2029-01-05"');
     expect(store.listRequests()).toEqual([]);
   });
 
@@ -359,6 +371,13 @@ describe('API', () => {
     const response = await postJson(body);
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: expect.any(String) });
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('refuses a start too far ahead', async () => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...tooLate }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: tooLateMessage });
     expect(store.listRequests()).toEqual([]);
   });
 });
