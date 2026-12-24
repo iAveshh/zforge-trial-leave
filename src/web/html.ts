@@ -1,4 +1,5 @@
 import type { Person } from '../db/store.js';
+import { VERSION } from '../version.js';
 
 export function escapeHtml(value: string | number): string {
   return String(value)
@@ -12,19 +13,50 @@ export function escapeHtml(value: string | number): string {
 const STYLES = `
   * { box-sizing: border-box; }
   body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1f2933; background: #fff; }
-  header, main { max-width: 40rem; margin: 0 auto; padding: 0.75rem; }
+  header, main, footer { max-width: 40rem; margin: 0 auto; padding: 0.75rem; }
   header { border-bottom: 1px solid #d9e0e6; }
+  footer { border-top: 1px solid #d9e0e6; }
   h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.15rem; }
   a { color: #0b5cad; }
-  nav { display: flex; gap: 1rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 1rem; }
   form.picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+  form.decide { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.25rem; }
   input, select, button { font: inherit; max-width: 100%; padding: 0.35rem 0.5rem; }
   .field { display: flex; flex-direction: column; margin-bottom: 0.75rem; }
   .error { border-left: 4px solid #b42318; padding: 0.5rem 0.75rem; background: #fef3f2; }
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.3rem; border-bottom: 1px solid #d9e0e6; }
   td:first-child { overflow-wrap: anywhere; }
+  .note { width: 0; min-width: 100%; overflow-wrap: anywhere; }
   .date { white-space: nowrap; }
+  .months { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+  .calendar { list-style: none; margin: 0; padding: 0; }
+  .day { display: flex; gap: 0.75rem; padding: 0.4rem 0.5rem; border-bottom: 1px solid #d9e0e6; }
+  .day-label { flex: none; width: 4rem; font-weight: 600; }
+  .names { flex: 1; min-width: 0; list-style: none; margin: 0; padding: 0; }
+  .names li { overflow-wrap: anywhere; }
+  .weekend { background: #eef1f4; color: #52606d; }
+  @media (min-width: 40rem) {
+    .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+    .day { flex-direction: column; gap: 0.25rem; min-height: 5rem; padding: 0.3rem; border: 1px solid #d9e0e6; font-size: 0.85rem; }
+    .day-label { width: auto; }
+    .starts-1 { grid-column-start: 1; }
+    .starts-2 { grid-column-start: 2; }
+    .starts-3 { grid-column-start: 3; }
+    .starts-4 { grid-column-start: 4; }
+    .starts-5 { grid-column-start: 5; }
+    .starts-6 { grid-column-start: 6; }
+    .starts-7 { grid-column-start: 7; }
+  }
+  .holidays li { overflow-wrap: anywhere; }
+  tr.mine { background: #e8f1fb; }
+  .you { white-space: nowrap; font-size: 0.85em; font-weight: 600; }
+  @media (max-width: 30rem) {
+    table { font-size: 0.75rem; }
+    th, td { padding: 0.4rem 0.25rem; }
+    th:first-child::after { content: ''; display: block; width: 4.5em; }
+  }
 `;
 
 /** A whole page. The title and the people are escaped here; the body must already be safe HTML. */
@@ -45,7 +77,7 @@ export function page(title: string, body: string, people: Person[], currentPerso
 </head>
 <body>
 <header>
-<nav><a href="/">Requests</a> <a href="/requests/new">New request</a></nav>
+<nav><a href="/">Requests</a> <a href="/requests/new">New request</a> <a href="/calendar">Calendar</a></nav>
 <form class="picker" method="post" action="/act-as">
 <label for="person">Acting as</label>
 <select id="person" name="personId">${options}</select>
@@ -56,6 +88,7 @@ export function page(title: string, body: string, people: Person[], currentPerso
 <h1>${escapeHtml(title)}</h1>
 ${body}
 </main>
+<footer>Version ${escapeHtml(VERSION)}</footer>
 </body>
 </html>
 `;

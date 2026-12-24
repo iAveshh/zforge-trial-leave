@@ -1,0 +1,174 @@
+{
+  "round": 3,
+  "codeSig": "33c73f2cc2efe8c73eea1bf5aaf5cd2ed31be308e384de1b170497659eeb4599",
+  "at": "2026-12-24T01:35:30.132Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "src/web/app.ts",
+      "title": "API decision route answers 413 as plain text, not as a JSON error",
+      "body": "F​ixed: answerByApi now catches BodyTooLarge and answers 413 with a JSON error.",
+      "status": "fixed",
+      "evidence": "src/web/app.ts:52-56 `return sendJson(res, 413, { error: 'The request body is too large' });`; test 'answers 413 with a JSON error to a body over 16 KB' is in test/app.test.ts and the trusted run passed all 80 app tests.",
+      "line": 51,
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Open question: the only manager's own requests stay pending",
+      "body": "Spec open question: there is one manager in the seed data, so that manager's own requests stay `pending` until a second manager exists. Is that acceptable for now? The spec assumes yes, and the change follows that assumption. Options: (a) accept it for now; (b) change it, for example by adding a second manager to the seed data or by giving another way to answer a manager's request.",
+      "status": "open",
+      "evidence": "spec.md, Open questions. POST /api/requests/4/decision with actorId 6 (request 4 belongs to person 6) returned 403 \"You cannot answer your own request\"; GET /api/people shows one manager.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 16,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "484b075423de58e2a8ee2a369bf88c0db6dd9cfc1b67f1328ef497350f11e289",
+      "at": "2026-12-24T01:02:18.426Z",
+      "open": [
+        "src/web/app.ts\u0000API decision route answers 413 as plain text, not as a JSON error"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "f60c351e6264bf48a521a314b46002c152ababd9bd55636084d1f98285b84aa6",
+      "at": "2026-12-24T01:11:35.560Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "33c73f2cc2efe8c73eea1bf5aaf5cd2ed31be308e384de1b170497659eeb4599",
+      "at": "2026-12-24T01:35:30.132Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET / with act_as=6 showed Approve and Decline on each pending request of Ben Okafor (ids 1-3); views.ts:14-15, 22."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "GET / with act_as=1 showed four pending requests and no button; screenshot review-e2e-1.png shows the same."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "GET / with act_as=6 after answering requests 1 and 2 showed 'approved' with no form."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "GET / with act_as=6: the manager's own request 4 showed 'pending' with no form."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Form posts to /requests/2 (approved) and /requests/5 (declined) returned 303; GET /api/requests showed those statuses; views.ts:22 renders the status."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "POST /api/requests/1/decision (approved) and /3/decision (declined) with actorId 6 returned 200 with the updated request."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "actorId 1 and 99 on request 1 returned 403; GET /api/requests then showed it pending."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "POST /api/requests/999/decision with actorId 6 returned 404."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Second answers returned 409 (API on request 1, page on request 2); GET /api/requests still showed 'approved' for both."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "Request 4: API with actorId 6 and page route with act_as=6 both returned 403; status stayed pending."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "Array, non-JSON, decision 'maybe', actorId \"6\" and missing actorId each returned 400; request 1 stayed pending."
+    },
+    {
+      "criterion": 12,
+      "verdict": "met",
+      "evidence": "POST /requests/1/decision as act_as=1 returned 403; app.ts:87 takes the actor from currentPersonId; test 'takes the actor from the cookie %j, not the form' covers extra form fields."
+    },
+    {
+      "criterion": 13,
+      "verdict": "met",
+      "evidence": "POST /api/requests/1/decision with text/plain returned 415; request 1 stayed pending."
+    },
+    {
+      "criterion": 14,
+      "verdict": "met",
+      "evidence": "Path id 'abc' returned 404. 413 was not sent: tests 'answers 413 to a body over 16 KB on %s' (both decision routes) and 'answers 413 with a JSON error...' are in the passing run; app.ts:52-56, 170."
+    },
+    {
+      "criterion": 15,
+      "verdict": "met",
+      "evidence": "Page route returned text/plain 400, 403, 404 and 409, each with a message."
+    },
+    {
+      "criterion": 16,
+      "verdict": "met",
+      "evidence": "GET / as manager: aria-label=\"Approve Ben Okafor, 2027-01-04 to 2027-01-08\" and the matching Decline label."
+    },
+    {
+      "criterion": 17,
+      "verdict": "met",
+      "evidence": "Judged from CSS and test, as the review rule directs: form.decide has flex-wrap: wrap (html.ts:21) in the Status cell of a width:100% table; test 'lets the buttons wrap inside the table' is in app tests, which passed."
+    },
+    {
+      "criterion": 18,
+      "verdict": "met",
+      "evidence": "README.md:46 and :50 list both decision routes; lines 3 and 53 say managers answer requests."
+    }
+  ]
+}

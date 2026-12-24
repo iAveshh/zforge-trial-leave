@@ -142,6 +142,19 @@ describe('openDatabase', () => {
     expect(existsSync(file)).toBe(true);
   });
 
+  it('keeps requests from before the note column and gives them a null note', () => {
+    const file = join(tempFolder(), 'leave.db');
+    const before = tempFolder({ '001_first.sql': readFileSync(join(migrations, '001_first.sql'), 'utf8') });
+    const old = openDatabase(file, before);
+    old.db.exec("INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (1, '2027-01-04', '2027-01-08')");
+    old.db.close();
+
+    const { db, applied } = openDatabase(file, migrations);
+    expect(applied).toContain('002_add_note.sql');
+    expect(new LeaveStore(db).listRequests()).toMatchObject([{ personId: 1, startDate: '2027-01-04', note: null }]);
+    db.close();
+  });
+
   it('keeps the data and runs no migration twice when opened again', () => {
     const file = join(tempFolder(), 'leave.db');
     const first = openDatabase(file, migrations);

@@ -1,0 +1,130 @@
+{
+  "round": 3,
+  "codeSig": "623a918ede5038ccbf788cef2d18ece16be500387cad3bb9bbc16bcc0fc028d0",
+  "at": "2026-12-24T01:37:22.593Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-days-period",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should Days count only the days inside from to to?",
+      "body": "On zforge-evidence/issue-4/spec.md (not a file this change touches):\n\nOpen question in the spec: \"Should Days count only the days inside `from` to `to`?\" The change counts the whole request, so a request that crosses a period edge shows all its days and appears in both neighbouring exports; monthly totals can count it twice. Options: (a) keep the whole-request count, as built and documented in the README; (b) count only the days inside the period.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md, Open questions; src/db/store.ts:41 `days: countLeaveDays(startDate, endDate)` uses the request's own dates, not the period.",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-separator",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Does the payroll spreadsheet expect semicolons instead of commas?",
+      "body": "On zforge-evidence/issue-4/spec.md (not a file this change touches):\n\nOpen question in the spec. The change writes commas. A spreadsheet set to a semicolon list separator may not split a double-clicked file into columns. Options: (a) keep commas and import with comma as the separator; (b) write semicolons.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md, Open questions; src/web/csv.ts:15 `].join(','),`.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 10,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "2c2527f081db0feda96885bf3dd5eda92977cb63ec0c5dba13bdb4d6f0f7b8f8",
+      "at": "2026-12-24T00:48:32.419Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "2c2527f081db0feda96885bf3dd5eda92977cb63ec0c5dba13bdb4d6f0f7b8f8",
+      "at": "2026-12-24T00:54:47.859Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "623a918ede5038ccbf788cef2d18ece16be500387cad3bb9bbc16bcc0fc028d0",
+      "at": "2026-12-24T01:37:22.593Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires 200, text/csv; charset=utf-8, attachment leave.csv. GET /export.csv answered 200 with exactly those headers (src/web/app.ts:120-123)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "GET /export.csv showed the header and rows for Asha (01-04) then Ben (02-01). BOM and CRLF: src/web/csv.ts:18; app test 'downloads all requests as leave.csv' asserts the exact bytes' text; app.test.ts passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "On the empty app, and with ?to=2027-01-03 on two requests, GET /export.csv answered 200 with the header row only."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "SQL end_date >= from AND start_date &lt;= to (src/db/store.ts:76-77); store test 'lists the requests that have a day in the period' covers touching, starting before, ending after, covering and outside rows; store.test.ts passed. Two-parameter query not sendable with the review tool."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "?from=2027-01-08 kept Asha (ends that day) and Ben; ?from=2027-01-09 kept only Ben; ?to=2027-01-04 kept only Asha; ?to=2027-01-03 gave the header only."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "?from= and ?from=2027-02-30 answered 400 'from must be a real date as YYYY-MM-DD'; ?to=tomorrow answered 400 naming to; rules tests cover other wrong forms (src/leave/rules.ts:39-43)."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "src/leave/rules.ts:44 refuses only to &lt; from. Rules tests (equal dates accepted, earlier to refused) and app test with from=2027-02-02&to=2027-02-01 are in the passing run."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "src/web/csv.ts:8 always quotes the name, quote() doubles quotes. test/csv.test.ts 'keeps %j in one field' parses comma, quote, LF and CRLF names; 16 csv tests passed. The app cannot add people, so not sent end to end."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "src/web/csv.ts:8 prefixes ' for a leading =, +, -, @​, tab, CR or LF; test 'puts a quote in front of %j' covers all seven and passed. The app cannot add people, so not sent end to end."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "GET / showed the Download CSV link with no requests (review-e2e-1.png) and with two (review-e2e-2.png); href /export.csv at src/web/views.ts:24, asserted by the app test."
+    }
+  ]
+}
