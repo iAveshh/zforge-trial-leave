@@ -1,0 +1,87 @@
+{
+  "round": 1,
+  "codeSig": "0868ca106f5946d2e19fb787adbdc86272ab69360d51796bf16517cf52c3795b",
+  "at": "2026-12-24T01:45:15.003Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Open question: mark pending requests tentative, and leave out refused ones later?",
+      "body": "From the spec (zforge-evidence/issue-45/spec.md, Open questions): \"Should pending requests be marked as tentative (STATUS:TENTATIVE), and refused ones left out once requests can be refused?\"\n\nToday every request is pending, and the feed gives each one as an event with no STATUS.\n\nOptions:\nA) Keep it as it is: no STATUS, every request is in the feed.\nB) Add STATUS:TENTATIVE to pending requests now, and leave refused ones out once refusing exists.\nC) No STATUS now; decide about both when approval and refusal are built.",
+      "status": "open",
+      "evidence": "src/leave/calendar.ts:33-42 (toEvent) writes no STATUS line; db/migrations/001_first.sql:12 `status TEXT NOT NULL DEFAULT 'pending'`.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 9,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "0868ca106f5946d2e19fb787adbdc86272ab69360d51796bf16517cf52c3795b",
+      "at": "2026-12-24T01:45:15.003Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /leave.ics: 200, text/calendar; charset=utf-8, VCALENDAR with VERSION:2.0 and PRODID. CRLF: calendar.ts:71; test 'serves every request of everyone as a calendar' passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "After 3 POSTs for 3 people: 3 VEVENTs, UID leave-1/2/3, each DTSTAMP equal to its createdAt; a second GET gave the same UIDs (calendar.ts:36-37)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Live events had DTSTART;VALUE=DATE 20271230, 20280225, 99991227, matching the posted start dates, and SUMMARY equal to each personName."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Live: end 2027-12-31 gave DTEND 20280101, end 2028-02-29 gave 20280301. Month end and 28 February: test 'ends the day after the last day across %s' passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "calendar.ts:26-30 escapes \\ ; , then CR/LF forms, then drops other controls but tab. Three escaping tests in calendar.test.ts passed. The app has no route to add names."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "calendar.ts:48-61 folds by code point at 75 octets, leading space counted. Tests '75 octets whole', 'at most 75 octets' and 'never splits the character %s' passed."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "GET /leave.ics on the new database, before any POST: 200 with BEGIN:VCALENDAR, VERSION, PRODID, END:VCALENDAR and no VEVENT."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Live: request 9999-12-27 to 9999-12-31 gave DTSTART;VALUE=DATE:99991227 and DURATION:P5D, with no DTEND (calendar.ts:21)."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "README.md:49 has the route table row; docs/api.md:175 has the '## GET /leave.ics' section, which matches the responses seen."
+    }
+  ]
+}
