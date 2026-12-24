@@ -275,7 +275,7 @@ async function handle(
     case 'GET /report': {
       // get() returns the first value when year is given more than once.
       const wanted = new URLSearchParams(query).get('year');
-      const year = wanted === null ? String(now().getUTCFullYear()).padStart(4, '0') : parseYear(wanted);
+      const year = wanted === null ? todayUtc(now()).slice(0, 4) : parseYear(wanted);
       const people = store.listPeople();
       const personId = currentPersonId(req, people);
       if (year === undefined) return sendHtml(res, 400, reportErrorPage(people, personId));
