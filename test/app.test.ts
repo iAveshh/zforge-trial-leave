@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import type { DatabaseSync } from 'node:sqlite';
+import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openDatabase } from '../src/db/open.js';
 import { LeaveStore } from '../src/db/store.js';
 import { createApp } from '../src/web/app.js';
 import { escapeHtml } from '../src/web/html.js';
 import { requestListPage } from '../src/web/views.js';
-import { migrations } from './helpers.js';
+import { migrations, newestMigration } from './helpers.js';
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
 
@@ -1074,7 +1074,28 @@ describe('the rest', () => {
   it('answers the health check', async () => {
     const response = await request('/health');
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ok: true, version });
+    // toEqual also fails on any further field, and on a number written as a string.
+    expect(await response.json()).toEqual({ ok: true, version, schema: newestMigration });
+  });
+
+  it('keeps the schema number it read when the app was created', async () => {
+    db.prepare("INSERT INTO schema_migrations (name, applied_at) VALUES ('999_later.sql', datetime('now'))").run();
+    expect(await (await request('/health')).json()).toEqual({ ok: true, version, schema: newestMigration });
+  });
+
+  it('is created on a database with no migration and answers schema 0', async () => {
+    const empty = new DatabaseSync(':memory:');
+    const app = createApp(new LeaveStore(empty), () => {});
+    await new Promise<void>((resolve) => app.listen(0, '127.0.0.1', resolve));
+    try {
+      const response = await fetch(`http://127.0.0.1:${(app.address() as AddressInfo).port}/health`);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ ok: true, version, schema: 0 });
+    } finally {
+      app.closeAllConnections();
+      await new Promise((resolve) => app.close(resolve));
+      empty.close();
+    }
   });
 
   it.each([
