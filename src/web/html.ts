@@ -27,6 +27,8 @@ const STYLES = `
   td:first-child { overflow-wrap: anywhere; }
   .date { white-space: nowrap; }
   .holidays li { overflow-wrap: anywhere; }
+  tr.mine { background: #e8f1fb; }
+  .you { white-space: nowrap; font-size: 0.85em; font-weight: 600; }
 `;
 
 /** A whole page. The title and the people are escaped here; the body must already be safe HTML. */

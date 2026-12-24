@@ -8,18 +8,20 @@ export function requestListPage(
   people: Person[],
   currentPersonId: number,
   sort: SortKey,
+  chosenPersonId: number | undefined,
 ): string {
   const column = (key: SortKey, title: string) =>
     `<th${key === sort ? ' aria-sort="ascending"' : ''}><a href="/?sort=${key}">${title}</a></th>`;
   const rows = requests
-    .map(
-      (request) => `<tr>
-<td>${escapeHtml(request.personName)}</td>
+    .map((request) => {
+      const mine = request.personId === chosenPersonId;
+      return `<tr${mine ? ' class="mine"' : ''}>
+<td>${escapeHtml(request.personName)}${mine ? ' <span class="you">you</span>' : ''}</td>
 <td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span></td>
 <td>${escapeHtml(request.days)}</td>
 <td>${escapeHtml(request.status)}</td>
-</tr>`,
-    )
+</tr>`;
+    })
     .join('\n');
   const body =
     requests.length === 0
