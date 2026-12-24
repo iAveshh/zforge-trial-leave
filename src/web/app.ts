@@ -3,7 +3,7 @@ import type { LeaveStore, Person } from '../db/store.js';
 import { ValidationError } from '../leave/rules.js';
 import { isSortKey, sortRequests } from '../leave/sort.js';
 import { VERSION } from '../version.js';
-import { newRequestPage, requestListPage } from './views.js';
+import { filterErrorPage, newRequestPage, requestListPage } from './views.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
 
@@ -87,17 +87,24 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
 
   switch (`${req.method} ${path}`) {
     case 'GET /': {
-      const [sort = 'start', ...repeated] = new URLSearchParams(query).getAll('sort');
+      const params = new URLSearchParams(query);
+      const [sort = 'start', ...repeated] = params.getAll('sort');
       if (repeated.length > 0 || !isSortKey(sort)) return sendText(res, 400, 'Unknown sort order');
       const people = store.listPeople();
-      const page = requestListPage(
-        sortRequests(store.listRequests(), sort),
-        people,
-        currentPersonId(req, people),
-        sort,
-        chosenPersonId(req, people),
-      );
-      return sendHtml(res, 200, page);
+      const actingAs = currentPersonId(req, people);
+      // An empty value is the form's "Everybody".
+      const wanted = params.get('personId') || undefined;
+      const personId = wanted === undefined ? undefined : toId(wanted);
+      if (Number.isNaN(personId)) {
+        return sendHtml(res, 400, filterErrorPage('personId must be a positive whole number', people, actingAs));
+      }
+      const filtered = people.find((person) => person.id === personId);
+      if (wanted !== undefined && !filtered) {
+        return sendHtml(res, 404, filterErrorPage(`No person has the id ${wanted}`, people, actingAs));
+      }
+      const requests = sortRequests(store.listRequests({ personId }), sort);
+      const chosenId = chosenPersonId(req, people);
+      return sendHtml(res, 200, requestListPage(requests, people, actingAs, { sort, chosenId, filtered }));
     }
 
     case 'GET /requests/new': {

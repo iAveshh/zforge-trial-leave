@@ -3,18 +3,44 @@ import type { SortKey } from '../leave/sort.js';
 import { holidaysFrom } from '../leave/holidays.js';
 import { escapeHtml, page } from './html.js';
 
+/** The address of the list, with the parts that differ from the default. */
+function listLink(sort: SortKey, filtered?: Person): string {
+  return `/?sort=${sort}${filtered ? `&amp;personId=${filtered.id}` : ''}`;
+}
+
+function filterForm(people: Person[], sort: SortKey = 'start', filteredId?: number): string {
+  const options = people
+    .map((person) => {
+      const selected = person.id === filteredId ? ' selected' : '';
+      return `<option value="${person.id}"${selected}>${escapeHtml(person.name)}</option>`;
+    })
+    .join('');
+  const kept = sort === 'start' ? '' : `<input type="hidden" name="sort" value="${sort}">\n`;
+  return `<form class="picker" method="get" action="/">
+${kept}<label for="filter-person">Show requests of</label>
+<select id="filter-person" name="personId"><option value="">Everybody</option>${options}</select>
+<button type="submit">Show</button>
+</form>`;
+}
+
+/** What the list page shows: the order, the person whose rows are marked, and the person it is limited to. */
+export interface ListView {
+  sort: SortKey;
+  chosenId?: number | undefined;
+  filtered?: Person | undefined;
+}
+
 export function requestListPage(
   requests: LeaveRequest[],
   people: Person[],
   currentPersonId: number,
-  sort: SortKey,
-  chosenPersonId: number | undefined,
+  { sort, chosenId, filtered }: ListView,
 ): string {
   const column = (key: SortKey, title: string) =>
-    `<th${key === sort ? ' aria-sort="ascending"' : ''}><a href="/?sort=${key}">${title}</a></th>`;
+    `<th${key === sort ? ' aria-sort="ascending"' : ''}><a href="${listLink(key, filtered)}">${title}</a></th>`;
   const rows = requests
     .map((request) => {
-      const mine = request.personId === chosenPersonId;
+      const mine = request.personId === chosenId;
       return `<tr${mine ? ' class="mine"' : ''}>
 <td>${escapeHtml(request.personName)}${mine ? ' <span class="you">you</span>' : ''}</td>
 <td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span></td>
@@ -24,15 +50,22 @@ export function requestListPage(
 </tr>`;
     })
     .join('\n');
+  const none = filtered ? `${escapeHtml(filtered.name)} has no leave requests.` : 'No leave requests yet. <a href="/requests/new">Add a new request</a>.';
   const body =
     requests.length === 0
-      ? '<p>No leave requests yet. <a href="/requests/new">Add a new request</a>.</p>'
+      ? `<p>${none}</p>`
       : `<table>
 <thead><tr>${column('name', 'Name')}${column('start', 'Dates')}${column('days', 'Days')}<th>Status</th><th>Asked on</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>
 </table>`;
+  return page('Leave requests', `${filterForm(people, sort, filtered?.id)}\n${body}`, people, currentPersonId);
+}
+
+/** The list page for a filter that cannot be applied: the message and the form, no list. */
+export function filterErrorPage(message: string, people: Person[], currentPersonId: number): string {
+  const body = `<p class="error" role="alert">${escapeHtml(message)}</p>\n${filterForm(people)}`;
   return page('Leave requests', body, people, currentPersonId);
 }
 

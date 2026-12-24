@@ -50,6 +50,8 @@ const tooLateMessage = 'Start date must be no later than 2029-01-03 (730 days af
 const mainOf = (html: string) => /<main>([\s\S]*)<\/main>/.exec(html)?.[1] ?? '';
 const taken = 'This person already has a request from 2027-01-04 to 2027-01-08 that shares a day with this one';
 
+const filterOptions = (html: string) => /<select id="filter-person" name="personId">(.*?)<\/select>/s.exec(html)?.[1];
+
 describe('pages', () => {
   it('lists requests with name, dates, days and status', async () => {
     store.addRequest({ personId: 2, ...week });
@@ -290,7 +292,7 @@ describe('marking my own requests', () => {
   it('matches by person id, not by name', () => {
     const own = store.addRequest({ personId: 2, ...week });
     const namesake = { ...own, id: own.id + 1, personId: 7 };
-    const html = requestListPage([own, namesake], store.listPeople(), 2, 'start', 2);
+    const html = requestListPage([own, namesake], store.listPeople(), 2, { sort: 'start', chosenId: 2 });
     expect(html.match(/<tr class="mine">/g)).toHaveLength(1);
     expect(html.match(/<span class="you">/g)).toHaveLength(1);
   });
@@ -317,6 +319,111 @@ describe('marking my own requests', () => {
     const html = await (await request('/')).text();
     expect(html).toContain('tr.mine { background: #e8f1fb; }');
     expect(html).toContain('.you { white-space: nowrap;');
+  });
+});
+
+describe('the list filtered by person', () => {
+  it('keeps the person when the order changes, and the order when the person changes', async () => {
+    store.addRequest({ personId: 2, ...week });
+    const html = await (await request('/?sort=days&personId=2')).text();
+    expect(html).toContain('<a href="/?sort=name&amp;personId=2">Name</a>');
+    expect(html).toContain('<input type="hidden" name="sort" value="days">');
+  });
+
+  const addTwo = () => {
+    store.addRequest({ personId: 1, ...week });
+    store.addRequest({ personId: 2, ...week });
+  };
+
+  it('lists the requests of that person only', async () => {
+    addTwo();
+    const response = await request('/?personId=2');
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('<td>Ben Okafor</td>');
+    expect(html).not.toContain('<td>Asha Verma</td>');
+  });
+
+  it.each(['/', '/?personId='])('lists everybody on %s', async (path) => {
+    addTwo();
+    const response = await request(path);
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('<td>Asha Verma</td>');
+    expect(html).toContain('<td>Ben Okafor</td>');
+  });
+
+  it('does not change who the reader acts as', async () => {
+    const response = await request('/?personId=2', { headers: { cookie: 'act_as=3' } });
+    expect(response.headers.get('set-cookie')).toBeNull();
+    const html = await response.text();
+    expect(html).toContain('<option value="3" selected>Carla Mendes (employee)</option>');
+    expect(html).not.toContain('<option value="2" selected>Ben Okafor (employee)</option>');
+  });
+
+  it('takes the first of a repeated personId and ignores other parameters', async () => {
+    addTwo();
+    const html = await (await request('/?other=1&personId=2&personId=1')).text();
+    expect(html).toContain('<td>Ben Okafor</td>');
+    expect(html).not.toContain('<td>Asha Verma</td>');
+  });
+
+  it('has a form to choose one person or everybody', async () => {
+    const html = await (await request('/')).text();
+    expect(html).toContain('<form class="picker" method="get" action="/">');
+    expect(html).toContain('<label for="filter-person">Show requests of</label>');
+    expect(html).toContain('<button type="submit">Show</button>');
+    const options = filterOptions(html);
+    expect(options).toMatch(/^<option value="">Everybody<\/option>/);
+    for (const person of store.listPeople()) {
+      expect(options).toContain(`<option value="${person.id}">${person.name}</option>`);
+    }
+    expect(options).not.toContain('selected');
+  });
+
+  it('selects the person being filtered on', async () => {
+    const options = filterOptions(await (await request('/?personId=2')).text());
+    expect(options).toContain('<option value="2" selected>Ben Okafor</option>');
+    expect(options?.match(/selected/g)).toHaveLength(1);
+  });
+
+  it('says by name that the person has no requests', async () => {
+    db.prepare("INSERT INTO people (id, name, role) VALUES (7, ?, 'employee')").run('<script>alert(1)</script>');
+    store.addRequest({ personId: 1, ...week });
+    const html = await (await request('/?personId=7')).text();
+    expect(html).toContain('<p>&lt;script&gt;alert(1)&lt;/script&gt; has no leave requests.</p>');
+    expect(html).not.toContain('<script>');
+    expect(html).not.toContain('No leave requests yet.');
+  });
+
+  const expectErrorPage = (html: string, message: string) => {
+    expect(html).toContain(`<p class="error" role="alert">${message}</p>`);
+    expect(filterOptions(html)).toContain('<option value="">Everybody</option>');
+    expect(filterOptions(html)).not.toContain('selected');
+    expect(html).not.toContain('<table>');
+    expect(html).not.toContain('leave requests');
+  };
+
+  it.each(['99', '9'.repeat(400)])('answers 404 for the unknown person %s', async (personId) => {
+    store.addRequest({ personId: 1, ...week });
+    const response = await request(`/?personId=${personId}`);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    expectErrorPage(await response.text(), `No person has the id ${personId}`);
+  });
+
+  it.each(['abc', '-1', '0', '1.5', '%202', '2%20', '+'])('answers 400 for personId %s', async (personId) => {
+    store.addRequest({ personId: 1, ...week });
+    const response = await request(`/?personId=${personId}`);
+    expect(response.status).toBe(400);
+    expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    expectErrorPage(await response.text(), 'personId must be a positive whole number');
+  });
+
+  it('does not echo the rejected value', async () => {
+    const response = await request('/?personId=zzz%3Cb%3E');
+    expect(response.status).toBe(400);
+    expect(await response.text()).not.toContain('zzz');
   });
 });
 
