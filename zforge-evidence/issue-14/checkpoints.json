@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:42:16.070Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE, no blocking problem. Applied its minor points to the spec: the 404 message repeats the id as sent, a test for an id longer than 20 digits, an acceptance criterion for the ignored query string, and the plain-text Not found body for neighbouring paths.",
+    "at": "2026-12-24T00:42:35.008Z"
+  }
+]
