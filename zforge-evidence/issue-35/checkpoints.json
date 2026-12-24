@@ -37,5 +37,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: AC1 to AC13 covered; signatures, test data and red-then-green order checked by reading the code (tests not run). Two minor notes need no change: the spec's remark that cancelling is not yet in the branch is outdated (it is merged, as the plan says), and README merge leftovers stay out of scope. Plan unchanged.",
     "at": "2026-12-24T04:22:06.175Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:33:03.652Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: code matches the spec, tests pass, review.md and security.md leave nothing blocking. For the approver: sick-day totals are visible to anyone who can reach the server, the half-day rule is repeated in two places, and merging with the default branch may conflict. The reviewer ran no commands.",
+    "at": "2026-12-24T04:33:27.374Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:33:39.751Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete and nothing risky or irreversible. The change is a read-only page with no migration or dependency; the sandbox deploy uses a temporary database and reverting rolls back. For the approver: sick-day totals are visible to anyone who can reach the server; no browser check, automated security scan or dependency audit was run.",
+    "at": "2026-12-24T04:34:02.289Z"
   }
 ]
