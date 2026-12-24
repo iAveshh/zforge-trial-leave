@@ -29214,6 +29214,11 @@ var zforgeConfigSchema = external_exports.strictObject({
   }).prefault({}),
   /** GitHub logins of the human reviewers requested for high-tier changes (validate-config requires one when high is configured). */
   reviewers: external_exports.array(external_exports.string().regex(/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/, "must be a GitHub login")).default([]),
+  /**
+   * Who approves a spec or plan. `reviewersOnly`: only a login in `reviewers` (and, as always, with write access and
+   * not a bot). Off (the default): any person with write access. The deploy approval is not limited by it.
+   */
+  approvals: external_exports.strictObject({ reviewersOnly: external_exports.boolean().default(false) }).prefault({}),
   telemetry: external_exports.strictObject({ optIn: external_exports.boolean().default(false) }).prefault({}),
   /**
    * Item 8: zforge merges the default branch into a change's branch (never a rebase). auto (default): before the
@@ -29369,6 +29374,13 @@ var zforgeConfigSchema = external_exports.strictObject({
   if (c.model !== void 0) FILLED.set(out, { agent: agents.length > 0 && c.agents?.[0]?.model === void 0, local: c.localModel === void 0 });
   return out;
 });
+function specPlanApprovers(c) {
+  return c.approvals.reviewersOnly ? c.reviewers : void 0;
+}
+function approverWords(approvers) {
+  return approvers === void 0 ? "a person with write access" : `a reviewer with write access (${approvers.join(", ")})`;
+}
+var capital = (s2) => s2.charAt(0).toUpperCase() + s2.slice(1);
 function hasCiAgent(config3) {
   return config3.agents.length > 0;
 }
@@ -31008,11 +31020,11 @@ var recordHasParent = (record2) => {
   const t = lines.findIndex((l) => l.startsWith("Title: "));
   return t > 0 && /^Parent sha256: [0-9a-f]{64}$/.test(lines[t - 2] ?? "");
 };
-function changedComment(live, summary, planned) {
+function changedComment(live, summary, planned, approvers) {
   return [
     `<!-- zforge:ticket-changed ${live.sig} -->`,
     `The ticket ${ticketName(live)} changed after the spec was drafted: ${summary} (${live.key === void 0 ? "issue" : "ticket"} updated ${live.updatedAt}). zforge recorded the new ticket in ticket.md.`,
-    "Any spec approval given before this comment no longer counts. A person with write access reads the change and approves the spec again: remove the label zforge:spec-approved and add it again (or edit the spec first).",
+    `Any spec approval given before this comment no longer counts. ${capital(approverWords(approvers))} reads the change and approves the spec again: remove the label zforge:spec-approved and add it again (or edit the spec first).`,
     ...planned ? ["Re-approving means the spec, the plan and the code built so far still fit the edited ticket; zforge does not redo them."] : []
   ].join("\n");
 }
@@ -32228,10 +32240,15 @@ var APPROVER_ROLES = /* @__PURE__ */ new Set(["write", "maintain", "admin"]);
 function isBotLogin(login) {
   return /\[bot\]$/i.test(login);
 }
-async function authorisedApprovals(approvals, permission, extraBots2 = []) {
+function limitApprovals(approvals, approvers) {
+  if (approvers === void 0) return approvals;
+  const allowed = new Set(approvers.map((a) => a.toLowerCase()));
+  return approvals.filter((a) => a.gate === "deploy" || allowed.has(a.actor.toLowerCase()));
+}
+async function authorisedApprovals(approvals, permission, extraBots2 = [], approvers) {
   const isApprover = approverCheck(permission, extraBots2);
   const out = [];
-  for (const a of approvals) if (await isApprover(a.actor)) out.push(a);
+  for (const a of limitApprovals(approvals, approvers)) if (await isApprover(a.actor)) out.push(a);
   return out;
 }
 function approverCheck(permission, extraBots2 = []) {
@@ -33155,6 +33172,9 @@ function failedUpdateComment(o) {
 Zforge: the \`/zforge update\` (comment ${o.id}) could not merge ${o.defaultBranch} into zforge/${o.changeId} (see the workflow logs). Comment it again to retry, or merge ${o.defaultBranch} yourself.`;
 }
 
+// src/docs-url.ts
+var DOCS = "https://github.com/iAveshh/zenith-forge/blob/main/docs";
+
 // src/install/install.ts
 var import_yaml6 = __toESM(require_dist(), 1);
 import { createHash as createHash4 } from "node:crypto";
@@ -33571,7 +33591,7 @@ function environmentsSuggestion(g, config3) {
   const images = g.workflows.flatMap((w) => w.images).map(imageName);
   const found = SERVICES.filter(([, re]) => images.some((i) => re.test(i))).map(([name]) => name);
   if (found.length === 0) return [];
-  return [{ setting: "environments", why: `your workflows start ${found.join(", ")}. Tests that need such a service need a stand-in under environments (docs/onboarding.md).` }];
+  return [{ setting: "environments", why: `your workflows start ${found.join(", ")}. Tests that need such a service need a stand-in under environments (${DOCS}/guides/services.md).` }];
 }
 var literal2 = (p) => p.replace(/[\\*?[\]{}()!+@|]/g, "\\$&");
 function riskyGlobs(files) {
@@ -34122,11 +34142,15 @@ function modelNeeds(model) {
 
 // src/cli/stage.ts
 function configProblems(cfg) {
+  const out = [];
+  if (cfg.approvals.reviewersOnly && cfg.reviewers.length === 0) {
+    out.push("approvals.reviewersOnly: true needs at least one login in reviewers, or nobody can approve a spec or a plan");
+  }
   const highUsed = cfg.tiers.default === "high" || cfg.tiers.rules.some((r) => r.tier === "high");
   if (highUsed && humanReviewerRequired("high") && cfg.reviewers.length === 0) {
-    return ["reviewers: the high tier is configured (tiers.default or a rule), so at least one human reviewer login is required"];
+    out.push("reviewers: the high tier is configured (tiers.default or a rule), so at least one human reviewer login is required");
   }
-  return [];
+  return out;
 }
 function validateConfigProblems(cfg, now = /* @__PURE__ */ new Date(), pin = CLAUDE_CODE_VERSION) {
   return [...checkRegistry(cfg.thirdParty, now).problems.map((p) => `thirdParty: ${p}`), ...configProblems(cfg), ...stackProblems(cfg), ...aiReviewProblems(cfg), ...modelProblems(cfg, pin), ...environmentsProblems(cfg), ...networkProblems(cfg), ...ciProblems(cfg)];
@@ -34269,7 +34293,7 @@ function ciSecretWarnings(cfg, workflows) {
 }
 function ciEnvironmentWarnings(cfg) {
   if (!cfg.ci.enabled || !hasLocalResources(cfg.environments)) return [];
-  return ["ci.enabled with environments: your own CI must provide the same services (onboarding, Recipe 2), or tests that need them fail there"];
+  return [`ci.enabled with environments: your own CI must provide the same services (${DOCS}/guides/services.md#services-in-your-own-ci), or tests that need them fail there`];
 }
 function tierLevelWarnings(cfg) {
   if (cfg.aiReview.levelByTier?.low === void 0) return [];
@@ -34324,7 +34348,7 @@ function aiReviewProblems(cfg) {
 }
 function staleApprovalWarning(branch, r) {
   if (r.classic === "yes" || r.rules === "yes") return null;
-  const fix = `turning on "Dismiss stale pull request approvals when new commits are pushed" (branch protection) or "Dismiss stale pull request approvals" / "Require approval of the most recent reviewable push" (a ruleset) is recommended; docs/onboarding.md, prerequisites. Caution (unconfirmed, acceptance row WGF-1): on the high tier the deploy job's own evidence push may dismiss the reviewer's approval and stop the deploy; run WGF-1 before relying on it there`;
+  const fix = `turning on "Dismiss stale pull request approvals when new commits are pushed" (branch protection) or "Dismiss stale pull request approvals" / "Require approval of the most recent reviewable push" (a ruleset) is recommended; see ${DOCS}/guides/set-up-by-hand.md#protect-the-default-branch. On the high tier with a deploy, the deploy adds a commit that dismisses the reviewer's approval, so approve once more before you merge`;
   if (r.classic === "unreadable" || r.rules === "unreadable") {
     return `could not check whether ${branch} dismisses stale pull request approvals (${r.classic === "unreadable" ? "branch protection needs admin access to read" : "branch protection: off"}; rulesets: ${r.rules === "unreadable" ? "unreadable" : "none that dismiss"}). If it does not, an approval given early also covers code pushed later: ${fix}`;
   }
@@ -34510,16 +34534,18 @@ async function nextStageCmd(argv) {
   const facts = parseFacts(required2(v, "facts"));
   let approvals;
   if (typeof v["approvals"] === "string" && typeof v["pr"] === "string") throw new UsageError("--approvals cannot be combined with --pr");
+  let cfg;
   if (typeof v["approvals"] === "string") {
     approvals = parseApprovals(v["approvals"]);
+    cfg = config2(v);
   } else if (typeof v["pr"] === "string") {
     const pr = parsePr(v["pr"]);
     const gh = ghClient(v);
-    approvals = await authorisedApprovals(approvalsFromEvents(await gh.labelEvents(pr)), (l) => gh.permission(l), extraBots(v));
+    cfg = config2(v);
+    approvals = await authorisedApprovals(approvalsFromEvents(await gh.labelEvents(pr)), (l) => gh.permission(l), extraBots(v), specPlanApprovers(cfg));
   } else {
     throw new UsageError("--pr or --approvals is required");
   }
-  const cfg = config2(v);
   const f = withAiReview(facts, cfg.aiReview.enabled);
   process.stdout.write(nextStage(requiredGates(cfg, tier2), approvals, ["github-actions[bot]", ...extraBots(v)], f, tier2, cfg.deploy.approval) + "\n");
   return 0;
@@ -35090,7 +35116,8 @@ function deployBlock(answers) {
   # TODO: replace with the real deploy command. This placeholder fails on purpose so an unconfigured deploy is loud.
   command: 'echo "TODO: set the deploy command" && exit 1'
   timeoutSeconds: 600
-  # TODO: must match a protected GitHub environment with required reviewers (see docs/onboarding.md).
+  # TODO: must match a protected GitHub environment with required reviewers
+  # (${DOCS}/guides/deploy.md#approve-a-deploy)
   environment: staging
 `;
   }
@@ -35135,7 +35162,8 @@ function scaffold(client4, harness2, auth, model, branch, entries, stack, answer
   const tp = (0, import_yaml6.stringify)(entries.map((e) => ({ name: e.name, version: e.version, license: e.license, reviewedAt: e.reviewedAt, source: e.source })), { lineWidth: 0 }).trimEnd().split("\n").map((l) => `  ${l}`).join("\n");
   const agents = answers?.runs === "local" ? `# No CI agent: members run the agent stages on their own computers (zforge run).
 agents: []
-localHarnesses: [${harness2}]` : `# The agent and how it signs in (docs/onboarding.md). The workflow refuses to start while its secret is empty.
+localHarnesses: [${harness2}]` : `# The agent and how it signs in. The workflow refuses to start while its secret is empty.
+# (${DOCS}/guides/sign-in.md)
 agents:
   - harness: ${harness2}
     auth: ${auth}${harness2 === "copilot" ? `
@@ -35151,11 +35179,15 @@ ${stackBlock(stack, answers?.stack)}codeHost:
   defaultBranch: ${q(branch)}
 ${deployBlock(answers)}${reviewBlock(answers)}advisor:
   enabled: true
-${REVIEWER_HARNESSES.includes(harness2) ? '# The AI reviewer reviews each change after verify (docs/workflow.md, "AI review"); more agent runs per change. false turns it off.' : `# The AI reviewer (docs/workflow.md, "AI review") needs ${REVIEWER_HARNESSES.join(" or ")}; ${harness2} cannot run it, so it is off.`}
+${REVIEWER_HARNESSES.includes(harness2) ? `# Guide to the AI reviewer (${DOCS}/guides/ai-review.md).
+# The AI reviewer reviews each change after verify; more agent runs per change. false turns it off.` : `# Guide to the AI reviewer (${DOCS}/guides/ai-review.md).
+# The AI reviewer needs ${REVIEWER_HARNESSES.join(" or ")}; ${harness2} cannot run it, so it is off.`}
 aiReview:
   enabled: ${REVIEWER_HARNESSES.includes(harness2)}
-${harness2 === "claude-code" && !hasDefaultRegistry({ stack: { language: stack?.language ?? "other" } }) ? `# Network limits (docs/onboarding.md, "Network limits"): not switched on, this stack has no default package registry. To use it add a network section with mode: report and your registry under network.deps.
-` : harness2 === "claude-code" ? `# Network limits (docs/onboarding.md, "Network limits"): report logs the calls the limit would refuse and refuses no host, but the agent, install, tests, build and format already run as separate accounts without sudo or Docker (Docker-based tests can fail); enforce refuses; off is no limit. Claude Code only.
+${harness2 === "claude-code" && !hasDefaultRegistry({ stack: { language: stack?.language ?? "other" } }) ? `# Guide to network limits (${DOCS}/guides/network.md).
+# Network limits: not switched on, this stack has no default package registry. To use it add a network section with mode: report and your registry under network.deps.
+` : harness2 === "claude-code" ? `# Guide to network limits (${DOCS}/guides/network.md).
+# Network limits: report logs the calls the limit would refuse and refuses no host, but the agent, install, tests, build and format already run as separate accounts without sudo or Docker (Docker-based tests can fail); enforce refuses; off is no limit. Claude Code only.
 network:
   mode: report
 ` : ""}telemetry:
@@ -35297,7 +35329,7 @@ ${check2.problems.map((p) => `  - ${p}`).join("\n")}`);
   if (cfgExisting === void 0) {
     const auth = answers?.runs === "licence" ? harness2 === "copilot" ? "copilot-licence" : "claude-licence" : answers?.runs === "key" ? "anthropic-key" : opts.auth ?? DEFAULT_AUTH[harness2];
     if (auth === "openai-compatible") {
-      throw new Error("auth openai-compatible needs baseUrl, secret and model: write the agents entry in zforge.yaml by hand (docs/onboarding.md), then re-run the install");
+      throw new Error(`auth openai-compatible needs baseUrl, secret and model: write the agents entry in zforge.yaml by hand (${DOCS}/guides/sign-in.md), then re-run the install`);
     }
     const stack = detectStack(root);
     const text2 = scaffold(client4, harness2, auth, opts.model, branch, shipped, stack, answers);
@@ -35515,7 +35547,7 @@ ${e.message.split("\n").map((l) => `  - ${l}`).join("\n")}`);
         const own3 = config3.thirdParty.find((e) => e.name === key.name && e.version === key.version);
         const entry = own3 ?? (profileImages.has(image) ? void 0 : registry2.find((e) => e.name === key.name && e.version === key.version));
         if (entry === void 0) {
-          throw new Error(`image ${image}: add a reviewed thirdParty entry {name: ${key.name}, version: ${key.version}, license, reviewedAt, source} to zforge.yaml (docs/third-party.md)`);
+          throw new Error(`image ${image}: add a reviewed thirdParty entry {name: ${key.name}, version: ${key.version}, license, reviewedAt, source} to zforge.yaml (${DOCS}/third-party.md)`);
         }
         const fresh = checkRegistry([entry], now);
         if (!fresh.ok) throw new Error(`image ${image}:
@@ -35637,7 +35669,7 @@ ${fresh.problems.map((p) => `  - ${p}`).join("\n")}`);
   }
   const stillTags = actionsOnTags(wfKept ? wfExisting : wfText);
   if (stillTags.length > 0) {
-    result.warnings.push(`workflow actions are pinned by tag, not commit SHA: ${stillTags.join(", ")}; supply --pins <file.json> (docs/onboarding.md) before production use`);
+    result.warnings.push(`workflow actions are pinned by tag, not commit SHA: ${stillTags.join(", ")}; supply --pins <file.json> (${DOCS}/guides/set-up-by-hand.md#action-pins) before production use`);
   }
   for (const d of decided) {
     if (d.action === "write") {
@@ -42459,7 +42491,7 @@ if ! tcli checkpoint check --change "$ID" --before deploy --config "$ZFORGE_CONF
 fi
 `;
 }
-function deployStepScript(secretNames = [], ai = null, ci = false, net3 = false) {
+function deployStepScript(secretNames = [], ai = null, ci = false, net3 = false, install = false) {
   const unset = secretNames.filter((n) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(n)).join(" ");
   return `${prelude("false", "", [], false, ai, false, false, [], false, net3)}
 ${deployChecks(ci)}tcli checkpoint check --change "$ID" --before deploy --config "$ZFORGE_CONFIG"
@@ -42467,7 +42499,9 @@ if ! deploy_tree_ok; then
   [ -n "$COMMENTED" ] || comment "Zforge stopped: the code to deploy differs from the verified commit (a change after verification, or a dirty work tree); nothing was deployed."
   exit 1
 fi
-# The trusted tests run AGAIN, immediately before the deploy, on the exact tree being deployed; any agent-written
+${net3 && install ? `# The install's refused calls: recorded only now (a tracked file), before the tests move the proxy log's mark.
+net_report "\${STAGE:-run}" deps proxy
+` : ""}# The trusted tests run AGAIN, immediately before the deploy, on the exact tree being deployed; any agent-written
 # test-result.json is discarded first. A failing or missing result refuses the deploy (and is persisted as failed).
 UNSET_FOR_TESTS="${unset}"
 if ! trusted_tests; then
@@ -42500,8 +42534,8 @@ exit "$DRC"
 `;
 }
 var STEP_SHELL = "env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}";
-function depsScript(cmd, net3 = false) {
-  if (net3) return depsNetScript();
+function depsScript(cmd, net3 = false, deploy = false) {
+  if (net3) return depsNetScript(deploy);
   return `set -euo pipefail
 ${TRUSTED_TOOLS}${RUNNER_FILES}# The evidence folder is hidden from the install scripts (I-1; see hide_evidence in the harness steps).
 # A failed move stops the step (set -e) before anything is removed: the live folder is never deleted.
@@ -42533,7 +42567,7 @@ rmdir -- "$EVH"
 exit "$rc"
 `;
 }
-function depsNetScript() {
+function depsNetScript(deploy) {
   return `${prelude("false", "", [], false, null, false, false, [], false, true)}
 # The evidence folder is hidden from the install scripts (I-1). A failed move stops the step (set -e) before anything is removed.
 EVH="$(mktemp -d "$RUNNER_TEMP/evhold.XXXXXX")"
@@ -42559,8 +42593,7 @@ if [ -e zforge-evidence ] || [ -L zforge-evidence ]; then
 fi
 if [ -e "$EVH/fe" ] || [ -L "$EVH/fe" ]; then mv -T -- "$EVH/fe" zforge-evidence; fi
 rmdir -- "$EVH"
-net_report "\${STAGE:-run}" deps proxy
-exit "$rc"
+${deploy ? "" : 'net_report "${STAGE:-run}" deps proxy\n'}exit "$rc"
 `;
 }
 function netSetupScript() {
@@ -42892,11 +42925,11 @@ function noAgentHarnessStep(config3) {
     run: runHarnessScript("false", "", null, prefixes, "local", config3.stack.formatCommand !== void 0, aiRender(config3), envVarNames(), config3.ci.enabled, netOn(config3))
   };
 }
-function depsStep(config3) {
+function depsStep(config3, deploy = false) {
   const cmd = config3.stack.installCommand;
   if (cmd === void 0) return [];
   stackCommandPrefixes(config3);
-  if (netOn(config3)) return [{ id: "deps", name: "Install dependencies (as zforge-code; this step holds the job token, the install never gets it; isolated from later steps)", if: SKIP_GUARD, env: TRUSTED_ENV(), run: depsScript(cmd, true) }];
+  if (netOn(config3)) return [{ id: "deps", name: "Install dependencies (as zforge-code; this step holds the job token, the install never gets it; isolated from later steps)", if: SKIP_GUARD, env: TRUSTED_ENV(), run: depsScript(cmd, true, deploy) }];
   return [{ id: "deps", name: "Install dependencies (no secrets, isolated from later steps)", if: SKIP_GUARD, run: depsScript(cmd) }];
 }
 function netStep(config3) {
@@ -43136,14 +43169,14 @@ function renderDoc(config3, adapter, ship) {
             run: restoreStepScript(netOn(config3))
           },
           // AFTER the agent step, so the agent cannot alter the installed dependencies the deploy uses.
-          ...depsStep(config3),
+          ...depsStep(config3, true),
           {
             // Environment secrets reach ONLY this trusted step (deploy.secrets), never the agent step.
             id: "deploy",
             name: "Deploy (trusted)",
             if: SKIP_GUARD,
             env: withEnvVars({ ...TRUSTED_ENV(config3.ci.enabled), ZFORGE_VERIFIED_TIP: "${{ steps.predeploy.outputs.tip }}", ZFORGE_VERIFIED_CODE: VERIFIED_CODE, ...deploySecrets }),
-            run: deployStepScript(config3.deploy.secrets, ai, config3.ci.enabled, netOn(config3))
+            run: deployStepScript(config3.deploy.secrets, ai, config3.ci.enabled, netOn(config3), config3.stack.installCommand !== void 0)
           },
           artifactStep()
         ]
@@ -46338,7 +46371,7 @@ async function localStage(o) {
     })()
   });
   delete facts.ci;
-  const approvals = o.pr === null ? [] : await authorisedApprovals(approvalsFromEvents(await o.gh.labelEvents(o.pr)), (l) => o.gh.permission(l));
+  const approvals = o.pr === null ? [] : await authorisedApprovals(approvalsFromEvents(await o.gh.labelEvents(o.pr)), (l) => o.gh.permission(l), [], specPlanApprovers(o.config));
   const stage = nextStage(requiredGates(o.config, tier2), approvals, [WORKFLOW_BOT], facts, tier2, o.config.deploy.approval);
   return { stage, tier: tier2, facts };
 }
@@ -46737,6 +46770,11 @@ var WAITS_ON = {
   deploy: "It waits for CI to deploy it after the deploy approval.",
   done: "It is done."
 };
+function waitsOn(stage, config3) {
+  const approvers = specPlanApprovers(config3);
+  const doc = /^await-(spec|plan)-approval$/.exec(stage)?.[1];
+  return approvers === void 0 || doc === void 0 ? WAITS_ON[stage] : `It waits for ${approverWords(approvers)} to add the label zforge:${doc}-approved.`;
+}
 function gitRunner(cwd, env = process.env) {
   return (args) => new Promise((resolve11, reject) => {
     execFile(toolPath("git", env), args, { cwd, env, encoding: "utf8", maxBuffer: 256 << 20 }, (e, stdout, stderr) => {
@@ -47021,8 +47059,9 @@ async function onTopOfBaseline(gitWith, tmp, branch, id, from, to) {
 }
 function nextStep(stage, config3, tier2) {
   const gates = requiredGates(config3, tier2);
-  if (stage === "draft-spec" && gates.includes("spec")) return "spec approval (a person with write access adds the label zforge:spec-approved)";
-  if (stage === "draft-plan" && gates.includes("plan")) return "plan approval (a person with write access adds the label zforge:plan-approved)";
+  const who = approverWords(specPlanApprovers(config3));
+  if (stage === "draft-spec" && gates.includes("spec")) return `spec approval (${who} adds the label zforge:spec-approved)`;
+  if (stage === "draft-plan" && gates.includes("plan")) return `plan approval (${who} adds the label zforge:plan-approved)`;
   if (stage === "verify" && config3.aiReview.enabled) return "the AI review (run again; it runs the reviewer)";
   if (stage === "ai-review" || stage === "ai-fix") return "CI records and posts the review; run again when it asks";
   if (stage === "verify" && tier2 === "high") return "the review (a configured reviewer approves the pull request)";
@@ -47291,9 +47330,9 @@ Zforge-Local-Run: zforge run`
         throw new Stop(`the ticket changed, and its record could not be pushed: ${firstLine(e)}`);
       }
       const planned = (await wt(["ls-tree", "--name-only", start, "--", `zforge-evidence/${id}/plan.md`])).trim() !== "";
-      const text2 = changedComment(snapshot, changeSummary(old?.startsWith(TICKET_HEADER) ? old : null, snapshot), planned);
+      const text2 = changedComment(snapshot, changeSummary(old?.startsWith(TICKET_HEADER) ? old : null, snapshot), planned, specPlanApprovers(config3));
       if (pr !== null) await d.gh.comment(pr, text2).catch((e) => err(`warning: the notice could not be posted: ${firstLine(e)}`));
-      throw new Stop(`The ticket ${ticketName(snapshot)} changed after the spec was drafted; zforge recorded it. A person with write access approves the spec again (remove zforge:spec-approved and add it again), then run again.`, 0, true);
+      throw new Stop(`The ticket ${ticketName(snapshot)} changed after the spec was drafted; zforge recorded it. ${capital(approverWords(specPlanApprovers(config3)))} approves the spec again (remove zforge:spec-approved and add it again), then run again.`, 0, true);
     }
     let st;
     let stage;
@@ -47373,7 +47412,7 @@ Zforge-Local-Run: zforge run`
     if (command !== null) out(`Answering /zforge ${command.kind === "fix" ? "fix" : "revise"} (comment ${command.id}) on #${pr}: stage ${stage}.`);
     const humanFix = command?.kind === "fix";
     const skill = SKILLS[stage];
-    if (skill === void 0) throw new Stop(`Nothing to run: ${id} is at ${stage}. ${WAITS_ON[stage] ?? ""}`.trim(), 0, true);
+    if (skill === void 0) throw new Stop(`Nothing to run: ${id} is at ${stage}. ${waitsOn(stage, config3) ?? ""}`.trim(), 0, true);
     if ((await wt(["ls-tree", "--name-only", start, "--", `zforge-evidence/${id}/${REPLIES_INPUT}`])).trim() !== "") {
       throw new Stop(`Waiting for CI to record the replies of ${id}.`, 0, true);
     }
@@ -47461,7 +47500,7 @@ Zforge-Local-Run: zforge run`
     const e2e = reviewing ? config3.aiReview.e2e : void 0;
     const playwright = reviewing ? playwrightOutside(env, [top, path2]) : null;
     if (reviewing && e2e?.use.includes("browser") === true && playwright === null) {
-      out('Browser checks are skipped: set ZFORGE_PLAYWRIGHT_DIR to a Playwright package installed outside the repository (docs/onboarding.md, "Local runs").');
+      out(`Browser checks are skipped: set ZFORGE_PLAYWRIGHT_DIR to a Playwright package installed outside the repository (${DOCS}/guides/local-runs.md#ai-review).`);
     }
     const before = await protectedSig(wt, path2, "HEAD");
     const prefixes = stackCommandPrefixes(config3);
@@ -48007,6 +48046,17 @@ var withMentions = (text2, logins) => {
 
 cc ${who.map((l) => `@${l}`).join(" ")}`;
 };
+async function notCountedApproval(events, gate2, approvers, permission, since) {
+  const a = approvalsFromEvents(events).find((x) => x.gate === gate2);
+  if (a === void 0) return void 0;
+  const from = Date.parse(since ?? "");
+  if (!Number.isNaN(from) && !(a.at !== void 0 && Date.parse(a.at) > from)) return void 0;
+  if (limitApprovals([a], approvers).length > 0 && !isBotLogin(a.actor)) {
+    const role = await permission(a.actor).catch(() => null);
+    if (role === null || APPROVER_ROLES.has(role)) return void 0;
+  }
+  return a.at === void 0 ? { actor: a.actor } : { actor: a.actor, at: a.at };
+}
 var reviewKey = (code) => `<!-- zforge:review-ready ${code} -->`;
 function gateInputProblems(g) {
   const out = [];
@@ -48052,13 +48102,25 @@ zforge could not request a review from ${who.join(", ")}: ask by hand.`;
     case "plan-ready": {
       const doc = g.kind === "spec-ready" ? "spec" : "plan";
       const key = `<!-- zforge:${g.kind} ${g.at ?? "unknown"} -->`;
-      if (has(key)) return "skipped";
+      const ignored = async () => {
+        if (g.approvers === void 0 || g.notCounted === void 0) return "skipped";
+        const { actor, at } = g.notCounted;
+        const mark = `<!-- zforge:approval-not-counted ${doc} ${at ?? "unknown"} -->`;
+        if (has(mark)) return "skipped";
+        const by = isBotLogin(actor) ? "a bot" : LOGIN_RE.test(actor) ? actor : "somebody whose login zforge does not accept";
+        await gh.comment(g.pr, `${mark}
+The label zforge:${doc}-approved was added by ${by} and does not count: here only ${approverWords(g.approvers)} approves the ${doc} (approvals.reviewersOnly). A reviewer who agrees removes the label and adds it again.`);
+        return "posted";
+      };
+      if (has(key)) return ignored();
       if (doc === "spec" && valid(g.requesters).length > 0) await gh.addAssignees(g.pr, valid(g.requesters)).catch(() => warn4("could not assign the pull request to the requester"));
       const q2 = g.doc === void 0 ? "" : openQuestions(g.doc, doc, g.secrets);
-      return post(`${key}
-${doc === "spec" ? "Spec" : "Plan"} drafted (tier ${g.tier ?? "unknown"}). A person with write access approves it by adding the label zforge:${doc}-approved. Approve with the label, not with a pull request review: a review does not move zforge. To have it redrafted instead, comment \`/zforge revise\` with what to change.${q2 === "" ? "" : `
+      await post(`${key}
+${doc === "spec" ? "Spec" : "Plan"} drafted (tier ${g.tier ?? "unknown"}). ${capital(approverWords(g.approvers))} approves it by adding the label zforge:${doc}-approved. Approve with the label, not with a pull request review: a review does not move zforge. To have it redrafted instead, comment \`/zforge revise\` with what to change.${q2 === "" ? "" : `
 
 ${q2}`}`);
+      await ignored();
+      return "posted";
     }
     case "review-ready": {
       const key = reviewKey(g.code ?? "unknown");
@@ -48125,7 +48187,7 @@ ${text2}`);
         text2 = `The required checks ${names2(ci.checks.filter((c) => c.result !== "pass"))} have not finished (zforge's run waits at most ${ci.waitMinutes} minutes for them). Comment \`/zforge\` when they have finished.`;
       } else {
         kind = "not-started";
-        text2 = `Verified. Waiting for your own CI: the required checks ${names2(ci.checks.filter((c) => c.result === "missing"))} have not started on this code. zforge's pushes do not start GitHub Actions workflows: push an empty commit to this branch, or close and reopen the pull request (onboarding, prerequisite 5); the run that push starts reads the checks. If your CI is another system, comment \`/zforge\` when it has finished. A check whose workflow runs only for certain paths never starts when the change touches none of them: leave such a check out of \`ci.requiredChecks\`.`;
+        text2 = `Verified. Waiting for your own CI: the required checks ${names2(ci.checks.filter((c) => c.result === "missing"))} have not started on this code. zforge's pushes do not start GitHub Actions workflows: push an empty commit to this branch, or close and reopen the pull request (${DOCS}/guides/your-ci.md#start-your-checks); the run that push starts reads the checks. If your CI is another system, comment \`/zforge\` when it has finished. A check whose workflow runs only for certain paths never starts when the change touches none of them: leave such a check out of \`ci.requiredChecks\`.`;
       }
       const key = `<!-- zforge:await-ci ${code} ${kind} -->`;
       if (has(key)) return "skipped";
@@ -48209,10 +48271,10 @@ function noticesFor(s2) {
     const [, kind, value] = MARKER_RE.exec(m);
     switch (kind) {
       case "spec-ready":
-        add2(`Zforge: spec ready for approval${on} (${value ?? "unknown"}).`, "A person with write access reviews it on GitHub and adds the label zforge:spec-approved.");
+        add2(`Zforge: spec ready for approval${on} (${value ?? "unknown"}).`, `${capital(approverWords(s2.approvers))} reviews it on GitHub and adds the label zforge:spec-approved.`);
         break;
       case "plan-ready":
-        add2(`Zforge: plan ready for approval${on} (${value ?? "unknown"}).`, "A person with write access reviews it on GitHub and adds the label zforge:plan-approved.");
+        add2(`Zforge: plan ready for approval${on} (${value ?? "unknown"}).`, `${capital(approverWords(s2.approvers))} reviews it on GitHub and adds the label zforge:plan-approved.`);
         break;
       case "review-ready":
         add2(`Zforge: change verified and ready for review${on} (${(value ?? "unknown").slice(0, 12)}).`, "The code is built and its checks passed; the review happens on GitHub.");
@@ -48224,7 +48286,7 @@ function noticesFor(s2) {
         add2(`Zforge: deploy approval waiting${on}.`, "The deploy waits for its approval on GitHub.");
         break;
       case "ticket-changed":
-        add2(`Zforge: ticket changed after the spec was drafted${on} (${(value ?? "unknown").slice(0, 12)}).`, "Any spec approval given before the change no longer counts; a person approves the spec again on GitHub.");
+        add2(`Zforge: ticket changed after the spec was drafted${on} (${(value ?? "unknown").slice(0, 12)}).`, `Any spec approval given before the change no longer counts; ${s2.approvers === void 0 ? "a person" : approverWords(s2.approvers)} approves the spec again on GitHub.`);
         break;
     }
   }
@@ -48312,7 +48374,8 @@ async function jiraReport(argv, deps = {}) {
       delivered: stop === "delivered",
       runFailed: outcome === "failure",
       deployNext: job === "run" && outcome === "success" && stage === "deploy",
-      job
+      job,
+      approvers: specPlanApprovers(cfg)
     });
     const notices = noticesFor(state2);
     const link = state2.pr === null ? null : { url: `${server}/${repo}/pull/${state2.pr.number}`, title: linkTitle(repo, state2.pr.number) };
@@ -48580,7 +48643,7 @@ async function ticketChanged(argv) {
     record2 = readFileSync32(join31(folder.root, "ticket.md"), "utf8");
   } catch {
   }
-  process.stdout.write(`${changedComment(s2, changeSummary(record2?.startsWith(TICKET_HEADER) ? record2 : null, s2), v["planned"] === true)}
+  process.stdout.write(`${changedComment(s2, changeSummary(record2?.startsWith(TICKET_HEADER) ? record2 : null, s2), v["planned"] === true, approversOf(v))}
 `);
   return 0;
 }
@@ -48621,6 +48684,13 @@ async function ticketStarter(argv) {
   writeFileSync14(out, r.comment);
   process.stdout.write("stop\n");
   return 0;
+}
+function approversOf(v) {
+  try {
+    return specPlanApprovers(config2(v));
+  } catch {
+    return void 0;
+  }
 }
 async function gateCmd(argv) {
   const v = parse4(argv, {
@@ -48685,13 +48755,25 @@ async function gateCmd(argv) {
       record2 = readFileSync32(required2(v, "record"), "utf8");
     } catch {
     }
-    g.text = changedComment(s2, changeSummary(record2?.startsWith(TICKET_HEADER) ? record2 : null, s2), v["planned"] === true);
+    g.text = changedComment(s2, changeSummary(record2?.startsWith(TICKET_HEADER) ? record2 : null, s2), v["planned"] === true, approversOf(v));
   }
   if ((kind === "spec-ready" || kind === "plan-ready") && str2("doc") !== void 0) {
     try {
       g.doc = readFileSync32(str2("doc"), "utf8").slice(0, 1 << 20);
       g.secrets = secretValuesFrom();
     } catch {
+    }
+  }
+  if (kind === "spec-ready" || kind === "plan-ready") {
+    const approvers = approversOf(v);
+    if (approvers !== void 0) {
+      g.approvers = approvers;
+      try {
+        const n = await notCountedApproval(await gh.labelEvents(pr), kind === "spec-ready" ? "spec" : "plan", approvers, (l) => gh.permission(l), g.at);
+        if (n !== void 0) g.notCounted = n;
+      } catch (e) {
+        warn2(`the label events could not be read: ${e.message.split("\n")[0]}`);
+      }
     }
   }
   const bad = gateInputProblems(g);
@@ -49468,7 +49550,8 @@ var SETTINGS = [
     ["gates.low", '["spec"]', "The approvals a low-risk change waits for, and without `deploy` in the list it is not deployed."],
     ["gates.medium", '["spec","plan","deploy"]', "The approvals a medium-risk change waits for, and without `deploy` in the list it is not deployed."],
     ["gates.high", '["spec","plan","deploy"]', "The approvals a high-risk change waits for, and without `deploy` in the list it is not deployed."],
-    ["reviewers", "[]", "The GitHub logins who can approve a high-risk change, which waits for one of them; at least one is needed when anything can be high risk.", { example: '["octocat"]' }]
+    ["reviewers", "[]", "The GitHub logins who can approve a high-risk change, which waits for one of them; at least one is needed when anything can be high risk.", { example: '["octocat"]' }],
+    ["approvals.reviewersOnly", "false", "Only a login in `reviewers` (with write access, not a bot) approves a spec or a plan, instead of any person with write access; it does not change who approves a deploy, and `true` needs at least one reviewer."]
   ]),
   ...list5("Deploy", [
     ["deploy.adapter", REQUIRED, "How a deploy runs; `command` is the only value.", NEED],
@@ -49562,13 +49645,23 @@ function settingsMarkdown() {
     "<!-- Generated from src/settings/catalog.ts. Do not edit: npm run bundle && node dist/zforge.mjs settings --markdown > docs/settings.md -->",
     "# Settings",
     "",
-    "Every setting of zenith-forge, and where it lives. To see the settings of one project and what it still needs, run this in the project:",
+    "Every setting of zenith-forge, and where it lives. To see the settings of one project, change one, and see what is still missing, run these in the project:",
+    "",
+    "```",
+    "zforge settings",
+    "zforge settings set <name> <value>",
+    "zforge check",
+    "```",
+    "",
+    "Add `--all` to `zforge settings` to see the settings you did not set too.",
+    "",
+    "### Without the installed command",
     "",
     "```",
     "node .zforge/zforge.mjs settings --remote --repo <owner>/<repo>",
     "```",
     "",
-    "Add `--all` to see the settings you did not set too.",
+    "To change a setting by hand, edit `zforge.yaml`, and when the last column of a setting says **yes**, run the zforge install again and commit what it writes.",
     "",
     "## Where settings live",
     "",
@@ -49580,13 +49673,7 @@ function settingsMarkdown() {
     "| Labels | how people start and approve changes | `gh label create` |",
     "| GitHub repository settings | the deploy environment, pull request rights, branch protection | the Settings pages of the repository |",
     "",
-    "With the `zforge` command, change a setting like this, and `zforge settings unset <name>` puts it back to its default:",
-    "",
-    "```",
-    "zforge settings set <name> <value>",
-    "```",
-    "",
-    "It opens a pull request, and when the last column of a setting says **yes** that pull request holds the files the install writes too. By hand, without the package: edit `zforge.yaml`, and for a **yes** setting run the zforge install again and commit what it writes.",
+    "`zforge settings set` opens a pull request, and when the last column of a setting says **yes** that pull request holds the files the install writes too. `zforge settings unset <name>` puts a setting back to its default.",
     "",
     "## Commands for your language",
     "",
@@ -49630,7 +49717,7 @@ function settingsMarkdown() {
     "",
     '- **Allow GitHub Actions to create and approve pull requests.** Open `https://github.com/<owner>/<repo>/settings/actions` and turn it on under "Workflow permissions". Without it zforge cannot open its pull request.',
     "- **Deploy environment.** Open `https://github.com/<owner>/<repo>/settings/environments` and create the environment named in `deploy.environment`. With `deploy.approval: environment`, add required reviewers to it, or every deploy is refused.",
-    '- **Branch protection.** Open `https://github.com/<owner>/<repo>/settings/branches` and protect the default branch: require a pull request with code-owner review, require status checks, and block direct pushes. See "Prerequisites" in [onboarding.md](onboarding.md).',
+    "- **Branch protection.** Open `https://github.com/<owner>/<repo>/settings/branches` and protect the default branch: require a pull request with code-owner review, require status checks, and block direct pushes. See [Protect the default branch](guides/set-up-by-hand.md#protect-the-default-branch).",
     ""
   ].join("\n");
 }
