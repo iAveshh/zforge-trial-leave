@@ -48,7 +48,7 @@ No schema, API, page markup or configuration changes, so the README and `docs/ap
 
 1. A test shows that `GET /` runs the same number of SQL statements with 0, 1 and 5,000 requests.
 2. The same test shows that exactly one of those statements reads `leave_requests`, at each of the three sizes.
-3. With 5,000 requests, a test shows that `GET /` calls `countLeaveDays` exactly 5,000 times and returns a page with exactly 5,000 request rows.
+3. With 5,000 requests, a test shows that `GET /` calls `countLeaveDays` exactly 5,000 times and returns a page with exactly 50 request rows, one page of the list (ticket 33).
 4. The statement count includes every execution: running one prepared statement twice counts as two, whether through `run`, `get`, `all` or `iterate`, and a call to `exec` is counted.
 5. `countLeaveDays` and `src/leave/days.ts` are unchanged.
 6. The existing tests pass without being changed, and `npm test` and `npm run build` succeed.

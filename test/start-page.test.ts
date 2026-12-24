@@ -5,6 +5,7 @@ import { openDatabase } from '../src/db/open.js';
 import { LeaveStore } from '../src/db/store.js';
 import { countLeaveDays } from '../src/leave/days.js';
 import { createApp } from '../src/web/app.js';
+import { PAGE_SIZE } from '../src/web/views.js';
 import { countStatements } from './count-statements.js';
 import { migrations } from './helpers.js';
 
@@ -61,11 +62,11 @@ describe('the start page', () => {
     expect(counts).toEqual([counts[0], counts[0], counts[0]]);
   }, 30_000); // room for a slow runner; the test makes no claim about time
 
-  it('counts the days of each request once and gives it one row', async () => {
+  it('counts the days of each request once and shows one page of rows', async () => {
     const { status, html, dayCounts } = await visitStartPage(5000);
     expect(status).toBe(200);
     expect(dayCounts).toBe(5000);
     const rows = html.split('<tbody>')[1]?.split('</tbody>')[0] ?? '';
-    expect(rows.match(/<tr>/g)).toHaveLength(5000);
+    expect(rows.match(/<tr>/g)).toHaveLength(PAGE_SIZE);
   });
 });
