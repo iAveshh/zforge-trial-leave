@@ -1,10 +1,10 @@
-# End to end checks (issue-46)
+# End to end, issue-46
 
-Print cannot be emulated here: criteria 1 to 3 were checked on the served markup and styles.
+Requests sent to the running app. The tools cannot emulate print, so print behaviour is judged from the served CSS.
 
-- AC1: pass. GET /calendar?month=2027-08 (200): header with nav and Acting-as form, hidden by the print rule.
-- AC2: pass. Same response: month links in `.months`, hidden by the print rule.
-- AC3: pass. Same response: the seven-column grid rules apply to print; Sun 1 is `starts-7`.
-- AC4: not checked (no print preview). Not counted as passed or failed.
-- AC5: pass. Screenshot review-e2e-1.png (desktop width): header, links and grid as before.
-- AC6: pass. GET /, GET /requests/new (200) and GET /calendar?month=bad (400): header present, no `.calendar`.
+1. Header hidden on paper: pass (served CSS only). `GET /calendar?month=2027-08` 200.
+2. Month links hidden on paper: pass (served CSS only). Same request.
+3. Seven columns, Monday first: pass (served CSS and markup). Same request; `review-e2e-1.png` shows the grid on screen.
+4. One sheet of A4 or Letter: not exercised. It needs a print preview by a person.
+5. Screen layout unchanged: pass at desktop width (`review-e2e-1.png`); narrow widths judged from the CSS.
+6. Other pages keep their header: pass (served markup). `GET /` 200, `GET /requests/new` 200, `GET /calendar?month=bad` 400.
