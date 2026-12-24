@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:07:42.329Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: CONCERNS, nothing blocking. Applied: a missing schema_migrations table gives 0; the value is the integer prefix of the highest-numbered name; added a criterion that the value is read once. The late-migration criterion already requires highest number over latest applied; its test will use distinct applied_at times.",
+    "at": "2026-12-24T02:08:06.088Z"
+  }
+]
