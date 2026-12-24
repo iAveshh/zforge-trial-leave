@@ -49,6 +49,12 @@ function toRequest(row: Record<string, SQLOutputValue>): LeaveRequest {
   };
 }
 
+function checkActorId(actorId: unknown): asserts actorId is number {
+  if (typeof actorId !== 'number' || !Number.isSafeInteger(actorId) || actorId < 1) {
+    throw new DecisionError(400, 'actorId must be a positive whole number');
+  }
+}
+
 export class LeaveStore {
   constructor(
     private readonly db: DatabaseSync,
@@ -125,9 +131,7 @@ export class LeaveStore {
     if (decision !== 'approved' && decision !== 'declined') {
       throw new DecisionError(400, 'The decision must be approved or declined');
     }
-    if (typeof actorId !== 'number' || !Number.isSafeInteger(actorId) || actorId < 1) {
-      throw new DecisionError(400, 'actorId must be a positive whole number');
-    }
+    checkActorId(actorId);
     if (this.getPerson(actorId)?.role !== 'manager') {
       throw new DecisionError(403, 'Only a manager can answer a request');
     }
@@ -146,9 +150,7 @@ export class LeaveStore {
 
   /** Cancels a person's own pending request. All the rules for cancelling are here. */
   cancelRequest(requestId: number, actorId: unknown): LeaveRequest {
-    if (typeof actorId !== 'number' || !Number.isSafeInteger(actorId) || actorId < 1) {
-      throw new DecisionError(400, 'actorId must be a positive whole number');
-    }
+    checkActorId(actorId);
     const found = this.getRequest(requestId);
     if (!found) throw new DecisionError(404, 'No such request');
     if (found.personId !== actorId) throw new DecisionError(403, 'You can only cancel your own request');

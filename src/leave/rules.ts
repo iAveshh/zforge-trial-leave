@@ -9,7 +9,7 @@ export class ValidationError extends Error {
   override name = 'ValidationError';
 }
 
-/** A refused answer to or cancellation of a request.The status is the HTTP status; the message is shown to the user. */
+/** A refused answer to or cancellation of a request. The status is the HTTP status; the message is shown to the user. */
 export class DecisionError extends Error {
   override name = 'DecisionError';
   constructor(
