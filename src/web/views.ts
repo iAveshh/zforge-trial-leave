@@ -27,7 +27,7 @@ ${rows}
 export function newRequestPage(
   people: Person[],
   currentPersonId: number,
-  form: { startDate: string; endDate: string; error?: string } = { startDate: '', endDate: '' },
+  form: { startDate: string; endDate: string; note: string; error?: string } = { startDate: '', endDate: '', note: '' },
 ): string {
   const name = people.find((person) => person.id === currentPersonId)?.name ?? '';
   const error = form.error ? `<p class="error" role="alert">${escapeHtml(form.error)}</p>\n` : '';
@@ -40,6 +40,10 @@ export function newRequestPage(
 <div class="field">
 <label for="endDate">Last day</label>
 <input type="date" id="endDate" name="endDate" value="${escapeHtml(form.endDate)}" required>
+</div>
+<div class="field">
+<label for="note">Note (optional, at most 200 characters)</label>
+<input type="text" id="note" name="note" value="${escapeHtml(form.note)}">
 </div>
 <button type="submit">Send request</button>
 </form>`;

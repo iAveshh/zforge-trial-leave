@@ -53,7 +53,7 @@ describe('pages', () => {
     expect(response.status).toBe(200);
     const html = await response.text();
     expect(html).toContain('name="viewport"');
-    for (const id of ['person', 'startDate', 'endDate']) {
+    for (const id of ['person', 'startDate', 'endDate', 'note']) {
       expect(html).toContain(`<label for="${id}">`);
       expect(html).toContain(`id="${id}"`);
     }
@@ -97,6 +97,44 @@ describe('pages', () => {
       expect(html).not.toContain('<script>');
       expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     }
+  });
+
+  it('has an optional single-line note field without maxlength', async () => {
+    const html = await (await request('/requests/new')).text();
+    expect(html).toContain('<label for="note">Note (optional, at most 200 characters)</label>');
+    expect(html).toContain('<input type="text" id="note" name="note" value="">');
+    expect(html).not.toContain('maxlength');
+  });
+
+  it.each([
+    ['', null],
+    ['  Moving house  ', 'Moving house'],
+    ['😀'.repeat(200), '😀'.repeat(200)],
+  ])('saves the note %j from the form', async (note, stored) => {
+    const response = await postForm('/requests', { ...week, note });
+    expect(response.status).toBe(303);
+    expect(store.listRequests()).toMatchObject([{ note: stored }]);
+  });
+
+  it.each([
+    ['a'.repeat(201), 'Note can be at most 200 characters'],
+    ['a\u0000b', 'Note must be a single line without control characters'],
+  ])('refuses the note %j and keeps what was typed', async (note, error) => {
+    const response = await postForm('/requests', { ...week, note });
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).toContain(error);
+    for (const value of [week.startDate, week.endDate, note]) expect(html).toContain(`value="${value}"`);
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('keeps the note, escaped, when the dates are refused', async () => {
+    const note = '"><script>alert(1)</script>';
+    const response = await postForm('/requests', { startDate: '2027-01-08', endDate: '2027-01-04', note });
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('value="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;"');
   });
 
   it('remembers who to act as in a cookie', async () => {
