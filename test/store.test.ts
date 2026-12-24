@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { openDatabase } from '../src/db/open.js';
 import { LeaveStore } from '../src/db/store.js';
-import { ValidationError } from '../src/leave/rules.js';
+import { DecisionError, ValidationError } from '../src/leave/rules.js';
 import { migrations } from './helpers.js';
 
 const today = () => new Date('2027-01-04T12:00:00Z');
@@ -213,5 +213,65 @@ describe('LeaveStore', () => {
       'from 2027-01-18 to 2027-01-22',
     );
     expect(store.listRequests()).toHaveLength(2);
+  });
+});
+
+describe('LeaveStore.answerRequest', () => {
+  const week = { startDate: '2027-01-04', endDate: '2027-01-08' };
+  const setup = (personId = 2) => {
+    const store = newStore();
+    return { store, id: store.addRequest({ personId, ...week }).id };
+  };
+  const refusal = (answer: () => unknown) => {
+    try {
+      answer();
+    } catch (error) {
+      if (error instanceof DecisionError) return error.status;
+      throw error;
+    }
+    return undefined;
+  };
+
+  it.each(['approved', 'declined'])('lets a manager set %s', (decision) => {
+    const { store, id } = setup();
+    expect(store.answerRequest(id, decision, 6)).toMatchObject({ id, status: decision });
+    expect(store.listRequests()).toMatchObject([{ status: decision }]);
+  });
+
+  it.each([
+    ['an unknown decision', 'pending', 6],
+    ['no decision', undefined, 6],
+    ['no actor', 'approved', undefined],
+    ['a text actor', 'approved', '6'],
+    ['actor zero', 'approved', 0],
+    ['a fraction as actor', 'approved', 1.5],
+  ])('refuses %s with 400', (_name, decision, actorId) => {
+    const { store, id } = setup();
+    expect(refusal(() => store.answerRequest(id, decision, actorId))).toBe(400);
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it.each([1, 99])('refuses actor %d, not a manager, with 403', (actorId) => {
+    const { store, id } = setup();
+    expect(refusal(() => store.answerRequest(id, 'approved', actorId))).toBe(403);
+    expect(refusal(() => store.answerRequest(999, 'approved', actorId))).toBe(403);
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it('refuses an unknown request with 404', () => {
+    expect(refusal(() => newStore().answerRequest(999, 'approved', 6))).toBe(404);
+  });
+
+  it("refuses the manager's own request with 403", () => {
+    const { store, id } = setup(6);
+    expect(refusal(() => store.answerRequest(id, 'approved', 6))).toBe(403);
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it('refuses a second answer with 409 and keeps the first', () => {
+    const { store, id } = setup();
+    store.answerRequest(id, 'declined', 6);
+    expect(refusal(() => store.answerRequest(id, 'approved', 6))).toBe(409);
+    expect(store.listRequests()).toMatchObject([{ status: 'declined' }]);
   });
 });

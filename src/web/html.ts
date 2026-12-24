@@ -21,6 +21,7 @@ const STYLES = `
   a { color: #0b5cad; }
   nav { display: flex; flex-wrap: wrap; gap: 1rem; }
   form.picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+  form.decide { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.25rem; }
   input, select, button { font: inherit; max-width: 100%; padding: 0.35rem 0.5rem; }
   .field { display: flex; flex-direction: column; margin-bottom: 0.75rem; }
   .error { border-left: 4px solid #b42318; padding: 0.5rem 0.75rem; background: #fef3f2; }

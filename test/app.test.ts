@@ -761,7 +761,7 @@ describe('the rest', () => {
     expect(await response.text()).toBe('Not found');
   });
 
-  it.each(['/requests', '/act-as', '/api/requests'])('answers 413 to a body over 16 KB on %s', async (path) => {
+  it.each(['/requests', '/act-as', '/api/requests', '/api/requests/1/decision', '/requests/1/decision'])('answers 413 to a body over 16 KB on %s', async (path) => {
     const response = await request(path, { method: 'POST', body: 'x'.repeat(16 * 1024 + 1) });
     expect(response.status).toBe(413);
     expect(store.listRequests()).toEqual([]);
@@ -843,6 +843,184 @@ describe('request log', () => {
     client.write('{"personId":');
     await vi.waitFor(() => expect(errors).toHaveBeenCalled());
     expect((await logged(1)).map(what)).toEqual(['POST /api/requests -']);
+  });
+});
+
+describe('API decisions', () => {
+  const decide = (id: number | string, body: string, type = 'application/json') =>
+    request(`/api/requests/${id}/decision`, { method: 'POST', body, headers: { 'content-type': type } });
+  const approve = JSON.stringify({ decision: 'approved', actorId: 6 });
+  const add = (personId = 2) => store.addRequest({ personId, ...week }).id;
+
+  it.each(['approved', 'declined'])('sets %s and returns the request', async (decision) => {
+    const id = add();
+    const response = await decide(id, JSON.stringify({ decision, actorId: 6 }));
+    expect(response.status).toBe(200);
+    const updated = await response.json();
+    expect(updated).toMatchObject({ id, status: decision });
+    expect(await (await request('/api/requests')).json()).toEqual([updated]);
+  });
+
+  it('answers 413 with a JSON error to a body over 16 KB', async () => {
+    const response = await decide(add(), 'x'.repeat(16 * 1024 + 1));
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({ error: 'The request body is too large' });
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it('accepts a charset on the content type', async () => {
+    expect((await decide(add(), approve, 'Application/JSON; charset=utf-8')).status).toBe(200);
+  });
+
+  it.each([
+    ['not JSON', '{"decision":'],
+    ['empty', ''],
+    ['a number', '7'],
+    ['null', 'null'],
+    ['an array', '[]'],
+    ['a wrong decision', JSON.stringify({ decision: 'maybe', actorId: 6 })],
+    ['without actorId', JSON.stringify({ decision: 'approved' })],
+    ['with a text actorId', JSON.stringify({ decision: 'approved', actorId: '6' })],
+  ])('answers 400 to a body that is %s', async (_name, body) => {
+    const response = await decide(add(), body);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: expect.any(String) });
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it.each([1, 99])('answers 403 to actor %d', async (actorId) => {
+    const response = await decide(add(), JSON.stringify({ decision: 'approved', actorId }));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: expect.any(String) });
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it("answers 403 to the manager's own request", async () => {
+    expect((await decide(add(6), approve)).status).toBe(403);
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it('answers 409 to a second answer and keeps the first', async () => {
+    const id = add();
+    await decide(id, approve);
+    const response = await decide(id, JSON.stringify({ decision: 'declined', actorId: 6 }));
+    expect(response.status).toBe(409);
+    expect(store.listRequests()).toMatchObject([{ status: 'approved' }]);
+  });
+
+  it.each(['999', '0', '-1', '1.5', 'abc', ''])('answers 404 to the id %j', async (id) => {
+    const response = await decide(id, approve);
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: expect.any(String) });
+  });
+
+  it.each(['text/plain', 'application/x-www-form-urlencoded', 'application/jsonx'])(
+    'answers 415 to the content type %s',
+    async (type) => {
+      expect((await decide(add(), approve, type)).status).toBe(415);
+      expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+    },
+  );
+
+  it('answers 415 without a content type', async () => {
+    const id = add();
+    const body = new TextEncoder().encode(approve);
+    expect((await request(`/api/requests/${id}/decision`, { method: 'POST', body })).status).toBe(415);
+  });
+});
+
+describe('page decisions', () => {
+  const add = (personId = 2) => store.addRequest({ personId, ...week }).id;
+  const answer = (id: number | string, fields: Record<string, string>, cookie = 'act_as=6') =>
+    postForm(`/requests/${id}/decision`, fields, cookie);
+
+  it.each(['approved', 'declined'])('sets %s and goes to the list', async (decision) => {
+    const response = await answer(add(), { decision });
+    expect(response.status).toBe(303);
+    expect(response.headers.get('location')).toBe('/');
+    expect(await (await request('/')).text()).toContain(`<td>${decision}`);
+    expect(await (await request('/api/requests')).json()).toMatchObject([{ status: decision }]);
+  });
+
+  it.each(['act_as=1', ''])('takes the actor from the cookie %j, not the form', async (cookie) => {
+    const response = await answer(add(), { decision: 'approved', actorId: '6', personId: '6' }, cookie);
+    expect(response.status).toBe(403);
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it.each([
+    ['a wrong decision', 2, { decision: 'maybe' }, 400],
+    ['no decision', 2, {} as Record<string, string>, 400],
+    ["the manager's own request", 6, { decision: 'approved' }, 403],
+  ])('refuses %s', async (_name, personId, fields, status) => {
+    const response = await answer(add(personId), fields);
+    expect(response.status).toBe(status);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(await response.text()).not.toBe('');
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it.each(['999', 'abc', '0'])('answers 404 to the id %j', async (id) => {
+    const response = await answer(id, { decision: 'approved' });
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+  });
+
+  it('answers 409 to a second answer and keeps the first', async () => {
+    const id = add();
+    await answer(id, { decision: 'approved' });
+    const response = await answer(id, { decision: 'declined' });
+    expect(response.status).toBe(409);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(store.listRequests()).toMatchObject([{ status: 'approved' }]);
+  });
+});
+
+describe('decision buttons', () => {
+  const list = async (personId: number) =>
+    (await request('/', { headers: { cookie: `act_as=${personId}` } })).text();
+
+  it("shows a manager both buttons for another person's pending request", async () => {
+    const { id } = store.addRequest({ personId: 2, ...week });
+    const html = await list(6);
+    expect(html).toContain(`<form class="decide" method="post" action="/requests/${id}/decision">`);
+    for (const [value, label] of [['approved', 'Approve'], ['declined', 'Decline']]) {
+      expect(html).toContain(
+        `<button type="submit" name="decision" value="${value}" aria-label="${label} Ben Okafor, 2027-01-04 to 2027-01-08">${label}</button>`,
+      );
+    }
+  });
+
+  it('shows an employee no button', async () => {
+    store.addRequest({ personId: 2, ...week });
+    const html = await list(1);
+    expect(html).not.toContain('name="decision"');
+    expect(html).toContain('<td>pending</td>');
+  });
+
+  it('shows no button for an answered request', async () => {
+    const { id } = store.addRequest({ personId: 2, ...week });
+    store.answerRequest(id, 'approved', 6);
+    const html = await list(6);
+    expect(html).not.toContain('name="decision"');
+    expect(html).toContain('<td>approved</td>');
+  });
+
+  it('shows a manager no button for their own request', async () => {
+    store.addRequest({ personId: 6, ...week });
+    expect(await list(6)).not.toContain('name="decision"');
+  });
+
+  it('escapes the name in the button label', async () => {
+    db.prepare("INSERT INTO people (id, name, role) VALUES (7, ?, 'employee')").run('"><img>');
+    store.addRequest({ personId: 7, ...week });
+    const html = await list(6);
+    expect(html).not.toContain('<img>');
+    expect(html).toContain('aria-label="Approve &quot;&gt;&lt;img&gt;, 2027-01-04 to 2027-01-08"');
+  });
+
+  it('lets the buttons wrap inside the table', async () => {
+    expect(await list(6)).toContain('form.decide { display: flex; flex-wrap: wrap;');
   });
 });
 

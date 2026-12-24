@@ -8,6 +8,17 @@ export class ValidationError extends Error {
   override name = 'ValidationError';
 }
 
+/** A refused answer to a request. The status is the HTTP status; the message is shown to the user. */
+export class DecisionError extends Error {
+  override name = 'DecisionError';
+  constructor(
+    readonly status: 400 | 403 | 404 | 409,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 export function checkRequest(input: unknown, today: Date): { personId: number; startDate: string; endDate: string } {
   if (typeof input !== 'object' || input === null || Array.isArray(input)) {
     throw new ValidationError('A request must be an object');

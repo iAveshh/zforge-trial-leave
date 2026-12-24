@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { LeaveStore, Person } from '../db/store.js';
 import { currentMonth, daysOfMonth, namesAway, parseMonth } from '../leave/calendar.js';
-import { checkPeriod, ValidationError } from '../leave/rules.js';
+import { checkPeriod, DecisionError, ValidationError } from '../leave/rules.js';
 import { isSortKey, sortRequests } from '../leave/sort.js';
 import { VERSION } from '../version.js';
 import { requestsCsv } from './csv.js';
@@ -81,6 +81,52 @@ function currentPersonId(req: IncomingMessage, people: Person[]): number {
   return chosenPersonId(req, people) ?? people[0]!.id;
 }
 
+/** The order of the checks: body size, content type, path id, body, then the store's rules. */
+async function answerByApi(store: LeaveStore, req: IncomingMessage, res: ServerResponse, idText: string): Promise<void> {
+  let body: string;
+  try {
+    body = await readBody(req);
+  } catch (error) {
+    if (!(error instanceof BodyTooLarge)) throw error;
+    return sendJson(res, 413, { error: 'The request body is too large' });
+  }
+  const type = (req.headers['content-type'] ?? '').split(';')[0]!.trim().toLowerCase();
+  // Another website cannot send this type from a visitor's browser without a CORS preflight.
+  if (type !== 'application/json') return sendJson(res, 415, { error: 'The content type must be application/json' });
+  const id = toId(idText);
+  if (Number.isNaN(id)) return sendJson(res, 404, { error: 'No such request' });
+  let input: unknown;
+  try {
+    input = JSON.parse(body);
+  } catch {
+    return sendJson(res, 400, { error: 'The body must be JSON' });
+  }
+  if (typeof input !== 'object' || input === null || Array.isArray(input)) {
+    return sendJson(res, 400, { error: 'The body must be a JSON object' });
+  }
+  const { decision, actorId } = input as Record<string, unknown>;
+  try {
+    return sendJson(res, 200, store.answerRequest(id, decision, actorId));
+  } catch (error) {
+    if (!(error instanceof DecisionError)) throw error;
+    return sendJson(res, error.status, { error: error.message });
+  }
+}
+
+/** The actor is the person acted as, never a form field. */
+async function answerByPage(store: LeaveStore, req: IncomingMessage, res: ServerResponse, idText: string): Promise<void> {
+  const form = await readForm(req);
+  const id = toId(idText);
+  if (Number.isNaN(id)) return sendText(res, 404, 'No such request');
+  try {
+    store.answerRequest(id, form.get('decision'), currentPersonId(req, store.listPeople()));
+  } catch (error) {
+    if (!(error instanceof DecisionError)) throw error;
+    return sendText(res, error.status, error.message);
+  }
+  return redirect(res, '/');
+}
+
 async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, res: ServerResponse): Promise<void> {
   const path = pathOf(req);
   const query = (req.url ?? '').slice(path.length + 1);
@@ -93,6 +139,11 @@ async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, 
     if (!found) return sendJson(res, 404, { error: `No request has the id ${wantedId}` });
     return sendJson(res, 200, found);
   }
+
+  const apiDecision = /^\/api\/requests\/([^/]*)\/decision$/.exec(path);
+  if (req.method === 'POST' && apiDecision) return answerByApi(store, req, res, apiDecision[1]!);
+  const pageDecision = /^\/requests\/([^/]*)\/decision$/.exec(path);
+  if (req.method === 'POST' && pageDecision) return answerByPage(store, req, res, pageDecision[1]!);
 
   switch (`${req.method} ${path}`) {
     case 'GET /': {

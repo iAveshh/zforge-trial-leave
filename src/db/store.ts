@@ -1,6 +1,6 @@
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
 import { countLeaveDays } from '../leave/days.js';
-import { checkRequest, ValidationError } from '../leave/rules.js';
+import { checkRequest, DecisionError, ValidationError } from '../leave/rules.js';
 
 export interface Person {
   id: number;
@@ -109,5 +109,29 @@ export class LeaveStore {
       .prepare(`${SELECT_REQUESTS} WHERE r.start_date <= ? AND r.end_date >= ? ORDER BY r.start_date, r.id`)
       .all(last, first)
       .map(toRequest);
+  }
+
+  /** Approves or declines a pending request. All the rules for answering are here. */
+  answerRequest(requestId: number, decision: unknown, actorId: unknown): LeaveRequest {
+    if (decision !== 'approved' && decision !== 'declined') {
+      throw new DecisionError(400, 'The decision must be approved or declined');
+    }
+    if (typeof actorId !== 'number' || !Number.isSafeInteger(actorId) || actorId < 1) {
+      throw new DecisionError(400, 'actorId must be a positive whole number');
+    }
+    if (this.getPerson(actorId)?.role !== 'manager') {
+      throw new DecisionError(403, 'Only a manager can answer a request');
+    }
+    const find = this.db.prepare(`${SELECT_REQUESTS} WHERE r.id = ?`);
+    const row = find.get(requestId);
+    if (!row) throw new DecisionError(404, 'No such request');
+    if (Number(row.person_id) === actorId) {
+      throw new DecisionError(403, 'You cannot answer your own request');
+    }
+    const { changes } = this.db
+      .prepare("UPDATE leave_requests SET status = ? WHERE id = ? AND status = 'pending'")
+      .run(decision, requestId);
+    if (Number(changes) === 0) throw new DecisionError(409, 'The request is already answered');
+    return toRequest(find.get(requestId)!);
   }
 }

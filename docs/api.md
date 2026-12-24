@@ -13,16 +13,18 @@ Error bodies of the routes on this page come in two forms:
 | 400 | JSON `{"error": "..."}` | a route refuses the input; the messages are listed under each route |
 | 404 | JSON `{"error": "..."}` | the path names something that does not exist, as under [GET /api/requests/&lt;id&gt;](#get-apirequestsid) |
 | 404 | under `/api/`, JSON `{"error": "Not found"}`; elsewhere, plain text `Not found` | the server has no such method and path |
-| 413 | plain text `The request body is too large` | the body sent to a `POST` route is over 16384 bytes |
+| 413 | plain text `The request body is too large` | the body sent to another `POST` route is over 16384 bytes |
+| 403, 404, 409, 415 | JSON `{"error": "..."}` | the decision route refuses the request; see [its errors](#post-apirequestsiddecision) |
+| 413 | JSON `{"error": "..."}` | the body sent to the decision route is over 16384 bytes |
 | 500 | plain text `Something went wrong` | an unexpected failure, such as a database error; the details go to the server log, not to the caller |
 
-A plain-text 404 covers an unknown path, a known path with another method (there is no 405) and a path with a trailing slash, such as `/api/people/`.
+The second 404 covers an unknown path, a known path with another method (there is no 405) and a path with a trailing slash, such as `/api/people/`.
 
 These are the errors the application sends for these routes; the HTML pages and form routes answer in their own way. Answers that Node's HTTP server gives by itself to malformed or too slow requests are not listed.
 
 ## The request object
 
-`GET /api/requests`, `GET /api/requests/<id>` and `POST /api/requests` answer with request objects.
+`GET /api/requests`, `GET /api/requests/<id>`, `POST /api/requests` and `POST /api/requests/<id>/decision` answer with request objects.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -31,7 +33,7 @@ These are the errors the application sends for these routes; the HTML pages and 
 | `personName` | string | name of the person |
 | `startDate` | string | first day, `YYYY-MM-DD` |
 | `endDate` | string | last day, `YYYY-MM-DD` |
-| `status` | string | `pending` for a new request |
+| `status` | string | `pending` for a new request, then `approved` or `declined` once a manager has answered it |
 | `createdAt` | string | time of creation in UTC, `YYYY-MM-DDTHH:MM:SSZ` |
 | `days` | number | days from Monday to Friday from start to end, both included, without the public holidays listed in [`holidays.ts`](../src/leave/holidays.ts) |
 
@@ -215,6 +217,62 @@ Status `201` (on a new database):
   "startDate": "2027-01-04",
   "endDate": "2027-01-08",
   "status": "pending",
+  "createdAt": "2026-12-24T09:00:00Z",
+  "days": 5
+}
+```
+
+## POST /api/requests/&lt;id&gt;/decision
+
+A manager approves or declines a pending request. Nobody can answer their own request, and an answer cannot be changed.
+
+**Request fields:**
+
+| Field | Where | Required | Meaning |
+|---|---|---|---|
+| `id` | path | yes | id of the request |
+| `decision` | body | yes | `approved` or `declined` |
+| `actorId` | body | yes | id of the manager who answers; a number, the string `"6"` is refused |
+
+The body is a JSON object, and the `Content-Type` header must be `application/json` (parameters such as a charset are allowed). Other fields in the object are ignored.
+
+**Response fields** (200): the updated [request object](#the-request-object): `id`, `personId`, `personName`, `startDate`, `endDate`, `status`, `createdAt`, `days`.
+
+**Errors:**
+
+The causes are checked in the order below. Only the first failure is reported.
+
+| Status | Message | Cause |
+|---|---|---|
+| 413 | `The request body is too large` | the body is over 16384 bytes |
+| 415 | `The content type must be application/json` | the `Content-Type` header is missing or names another type |
+| 404 | `No such request` | `<id>` is not a positive whole number |
+| 400 | `The body must be JSON` | the body is not valid JSON; an empty body counts |
+| 400 | `The body must be a JSON object` | the JSON is not an object, for example an array, a number or `null` |
+| 400 | `The decision must be approved or declined` | `decision` is missing or is something else |
+| 400 | `actorId must be a positive whole number` | `actorId` is missing, is not a number, or is not a positive whole number |
+| 403 | `Only a manager can answer a request` | no person has the id `actorId`, or that person is not a manager |
+| 404 | `No such request` | no request has that id |
+| 403 | `You cannot answer your own request` | the request is the manager's own |
+| 409 | `The request is already answered` | the request is no longer `pending` |
+| 500 | `Something went wrong` | unexpected failure |
+
+**Example**
+
+```
+curl -X POST http://127.0.0.1:3000/api/requests/1/decision -H "Content-Type: application/json" -d '{"decision": "approved", "actorId": 6}'
+```
+
+Status `200` (after the request in the `POST /api/requests` example was added to a new database):
+
+```json
+{
+  "id": 1,
+  "personId": 1,
+  "personName": "Asha Verma",
+  "startDate": "2027-01-04",
+  "endDate": "2027-01-08",
+  "status": "approved",
   "createdAt": "2026-12-24T09:00:00Z",
   "days": 5
 }

@@ -35,6 +35,14 @@ ${kept}<label for="filter-person">Show requests of</label>
 </form>`;
 }
 
+function decisionForm(request: LeaveRequest): string {
+  const which = `${request.personName}, ${request.startDate} to ${request.endDate}`;
+  const button = (value: string, label: string) =>
+    `<button type="submit" name="decision" value="${value}" aria-label="${escapeHtml(`${label} ${which}`)}">${label}</button>`;
+  return `
+<form class="decide" method="post" action="/requests/${request.id}/decision">${button('approved', 'Approve')}${button('declined', 'Decline')}</form>`;
+}
+
 /** What the list page shows: the order, the person whose rows are marked, and the person it is limited to, and the page. */
 export interface ListView {
   sort: SortKey;
@@ -57,6 +65,9 @@ export function requestListPage(
   }
   const column = (key: SortKey, title: string) =>
     `<th${key === sort ? ' aria-sort="ascending"' : ''}><a href="${listLink(key, filtered)}">${title}</a></th>`;
+  const isManager = people.find((person) => person.id === currentPersonId)?.role === 'manager';
+  const canAnswer = (request: LeaveRequest) =>
+    isManager && request.status === 'pending' && request.personId !== currentPersonId;
   const rows = requests
     .map((request) => {
       const mine = request.personId === chosenId;
@@ -64,7 +75,7 @@ export function requestListPage(
 <td>${escapeHtml(request.personName)}${mine ? ' <span class="you">you</span>' : ''}</td>
 <td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span></td>
 <td>${escapeHtml(request.days)}</td>
-<td>${escapeHtml(request.status)}</td>
+<td>${escapeHtml(request.status)}${canAnswer(request) ? decisionForm(request) : ''}</td>
 <td><span class="date">${escapeHtml(request.createdAt.slice(0, 10))}</span></td>
 </tr>`;
     })
