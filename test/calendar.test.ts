@@ -57,4 +57,21 @@ describe('toCalendar', () => {
     expect(body).toContain('\r\nDTSTART;VALUE=DATE:99991227\r\nDURATION:P5D\r\n');
     expect(body).not.toContain('DTEND');
   });
+
+  it('escapes backslashes, semicolons, commas and every kind of line break in a name', () => {
+    const body = toCalendar([request({ personName: 'a\\b;c,d\r\ne\rf\ng' })]);
+    expect(body).toContain('\r\nSUMMARY:a\\\\b\\;c\\,d\\ne\\nf\\ng\r\n');
+  });
+
+  it('removes other control characters but keeps tabs', () => {
+    const body = toCalendar([request({ personName: 'a\u0000b\u0007c\td\u000be\u001ff\u007fg' })]);
+    expect(body).toContain('\r\nSUMMARY:abc\tdefg\r\n');
+  });
+
+  it('does not let a name add a property or an event', () => {
+    const body = toCalendar([request({ personName: 'Eve\r\nEND:VEVENT\r\nBEGIN:VEVENT' })]);
+    expect(body).toContain('\r\nSUMMARY:Eve\\nEND:VEVENT\\nBEGIN:VEVENT\r\n');
+    expect(body.match(/^BEGIN:VEVENT\r$/gm)).toHaveLength(1);
+    expect(body.match(/^END:VEVENT\r$/gm)).toHaveLength(1);
+  });
 });

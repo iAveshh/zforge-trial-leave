@@ -21,6 +21,14 @@ function eventEnd(start: string, end: string): string {
   return `DTEND;VALUE=DATE:${compact(new Date(Date.parse(end) + DAY_MS).toISOString().slice(0, 10))}`;
 }
 
+/** A text value: backslash first so it is not escaped twice; control characters other than tab may not appear. */
+function escapeText(text: string): string {
+  return text
+    .replace(/[\\;,]/g, '\\$&')
+    .replace(/\r\n|\r|\n/g, '\\n')
+    .replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '');
+}
+
 function toEvent(request: CalendarRequest): string[] {
   return [
     'BEGIN:VEVENT',
@@ -28,7 +36,7 @@ function toEvent(request: CalendarRequest): string[] {
     `DTSTAMP:${compact(request.createdAt)}`,
     `DTSTART;VALUE=DATE:${compact(request.startDate)}`,
     eventEnd(request.startDate, request.endDate),
-    `SUMMARY:${request.personName}`,
+    `SUMMARY:${escapeText(request.personName)}`,
     'END:VEVENT',
   ];
 }
