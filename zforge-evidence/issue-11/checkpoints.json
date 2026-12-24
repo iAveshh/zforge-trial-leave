@@ -52,9 +52,22 @@
     "at": "2026-12-24T01:02:47.054Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:36:14.274Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: diff matches the spec and the d-1 answer, docs/api.md matches the code, no blocking finding in review.md or security.md. npm test (146) and build passed on commit 80c8b00; the workflow reruns them after this run. Known limits: 375 pixel layout not checked, no dependency audit, U+2028, U+2029 and bidi characters accepted per spec, notes readable by anyone who can reach the server.",
+    "at": "2026-12-24T01:36:45.547Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE, on condition the workflow's test rerun passes on the final commit: deploy is a sandbox with a temporary database, the migration only adds a nullable column. Roll back by reverting code and keeping the migration file. Check before merge that main has no other 002 migration. Notes are readable by anyone who can reach the server.",
-    "at": "2026-12-24T01:02:49.273Z"
+    "summary": "APPROVE, on condition the workflow's test rerun passes on the final commit: deploy is a sandbox with a temporary database, the migration only adds a nullable column and is the only 002 file. Roll back by reverting code and keeping the migration file. The health check does not exercise the note column. Notes are readable by anyone who can reach the server.",
+    "at": "2026-12-24T01:36:47.971Z"
   }
 ]
