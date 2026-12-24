@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import type { LeaveStore } from '../db/store.js';
+import type { LeaveStore, Person } from '../db/store.js';
 import { ValidationError } from '../leave/rules.js';
 import { newRequestPage, requestListPage } from './views.js';
 
@@ -40,14 +40,14 @@ function redirect(res: ServerResponse, location: string, headers: Record<string,
 const toId = (text: string) => (/^[1-9]\d*$/.test(text) ? Number(text) : NaN);
 
 /** The person named by the act_as cookie, if that person exists. This is a demo sign-in, not security. */
-function chosenPersonId(req: IncomingMessage, store: LeaveStore): number | undefined {
+function chosenPersonId(req: IncomingMessage, people: Person[]): number | undefined {
   const cookie = /(?:^|;\s*)act_as=(\d+)(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
-  return store.listPeople().find((person) => person.id === Number(cookie))?.id;
+  return people.find((person) => person.id === Number(cookie))?.id;
 }
 
 /** The chosen person, or else the first one. */
-function currentPersonId(req: IncomingMessage, store: LeaveStore): number {
-  return chosenPersonId(req, store) ?? store.listPeople()[0]!.id;
+function currentPersonId(req: IncomingMessage, people: Person[]): number {
+  return chosenPersonId(req, people) ?? people[0]!.id;
 }
 
 async function handle(store: LeaveStore, req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -55,21 +55,24 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
 
   switch (`${req.method} ${path}`) {
     case 'GET /': {
+      const people = store.listPeople();
       const page = requestListPage(
         store.listRequests(),
-        store.listPeople(),
-        currentPersonId(req, store),
-        chosenPersonId(req, store),
+        people,
+        currentPersonId(req, people),
+        chosenPersonId(req, people),
       );
       return sendHtml(res, 200, page);
     }
 
-    case 'GET /requests/new':
-      return sendHtml(res, 200, newRequestPage(store.listPeople(), currentPersonId(req, store)));
+    case 'GET /requests/new': {
+      const people = store.listPeople();
+      return sendHtml(res, 200, newRequestPage(people, currentPersonId(req, people)));
+    }
 
     case 'POST /requests': {
       const form = await readForm(req);
-      const personId = currentPersonId(req, store);
+      const personId = currentPersonId(req, store.listPeople());
       const startDate = form.get('startDate') ?? '';
       const endDate = form.get('endDate') ?? '';
       try {

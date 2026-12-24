@@ -1,6 +1,6 @@
 import type { AddressInfo } from 'node:net';
 import type { DatabaseSync } from 'node:sqlite';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openDatabase } from '../src/db/open.js';
 import { LeaveStore } from '../src/db/store.js';
 import { createApp } from '../src/web/app.js';
@@ -133,6 +133,12 @@ describe('marking my own requests', () => {
     store.addRequest({ personId: 1, startDate: '2027-01-06', endDate: '2027-01-06' });
     store.addRequest({ personId: 2, startDate: '2027-01-07', endDate: '2027-01-07' });
   };
+
+  it.each(['', 'act_as=2', 'act_as=99'])('reads the people once for the list page with the cookie %j', async (cookie) => {
+    const listPeople = vi.spyOn(store, 'listPeople');
+    expect((await request('/', { headers: { cookie } })).status).toBe(200);
+    expect(listPeople).toHaveBeenCalledTimes(1);
+  });
 
   it('marks every row of the chosen person and no other', async () => {
     addRequests();
