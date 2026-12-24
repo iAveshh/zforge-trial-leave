@@ -1,0 +1,34 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:41:50.428Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: statuses, messages, order, limits and fields match the code; ticket criteria covered. Note for build: example responses must be internally consistent (personName, days, createdAt); spec already requires agreement with seeded data and code, so no change to the spec.",
+    "at": "2026-12-24T00:42:08.466Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:51:50.658Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: page matches the code, all route sections and README link present, tests and build pass. One non-blocking wording finding (error statements also read as covering the form routes), fixed afterwards in commit 46c3259. The reviewer could not run git; the two-file scope was confirmed with git diff.",
+    "at": "2026-12-24T00:52:42.452Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: Markdown-only change with no code, schema, dependency or configuration change; nothing risky or irreversible, rollback is reverting the commits. The sandbox deploy copies only dist, db and package.json.",
+    "at": "2026-12-24T00:52:47.828Z"
+  }
+]

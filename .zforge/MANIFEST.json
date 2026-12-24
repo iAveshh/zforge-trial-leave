@@ -1,5 +1,5 @@
 {
-  "cliSha256": "076afc5cfab9def8ce39809e01d82b360a0763a6b896ccd12f0f6660f549a41e",
+  "cliSha256": "e1b5e8b3e43a7e2676cef1daaec61e84f2253d4abf704b9dd2badc5c40b362df",
   "files": {
     ".claude/agents/reviewer.md": "8f2ae0597861136a2653a9464ac71664d78dd3feed9f0649a225987beecfeca0",
     ".claude/skills/zforge-build/SKILL.md": "a4dc5fec997d20174f2a5be6ea08a5e1c3e5255c25325db52efe42ae7193805b",
@@ -11,7 +11,7 @@
     ".claude/skills/zforge-second-look/SKILL.md": "ee732d3fea9dd7d4319285ed635a795bb4b5c946c61150fd4167c5a94b4de6cd",
     ".claude/skills/zforge-verify/SKILL.md": "420fc15670ccc47ddd2081acd06a184dd400cbc4fca8f874ad4cdfe79b8d9088",
     ".github/ISSUE_TEMPLATE/zforge-change.yml": "d87e1e9f7dbdf80ef577121c8d3c7469e5ee3142dfe0c2f28d435f032eb0ad71",
-    ".github/workflows/zforge.yml": "f1a600abf80fb04bf36ba11353f8badabb1fb2030185652ddf4edb4192483a03",
+    ".github/workflows/zforge.yml": "752a980292c6f11e2a224a04020ee006340c71e72df80574577804433739d000",
     ".zforge/prelude.sh": "b39a9f36a7082c8cc82274f8c6967b60bb1098acfe59df1b39df2ac331563e42"
   },
   "harness": "claude-code",
