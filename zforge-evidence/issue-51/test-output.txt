@@ -6,37 +6,37 @@ $ npm test
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-leave/zforge-trial-leave[39m
 
- [32m✓[39m test/calendar-page.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 133[2mms[22m[39m
- [32m✓[39m test/store.test.ts [2m([22m[2m47 tests[22m[2m)[22m[32m 65[2mms[22m[39m
- [32m✓[39m test/migrate.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 57[2mms[22m[39m
- [32m✓[39m test/rules.test.ts [2m([22m[2m66 tests[22m[2m)[22m[32m 31[2mms[22m[39m
- [32m✓[39m test/calendar.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 18[2mms[22m[39m
- [32m✓[39m test/csv.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 9[2mms[22m[39m
- [32m✓[39m test/dates.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 7[2mms[22m[39m
- [32m✓[39m test/app.test.ts [2m([22m[2m287 tests[22m[2m)[22m[33m 1152[2mms[22m[39m
+ [32m✓[39m test/store.test.ts [2m([22m[2m47 tests[22m[2m)[22m[32m 150[2mms[22m[39m
+ [32m✓[39m test/migrate.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 278[2mms[22m[39m
+ [32m✓[39m test/rules.test.ts [2m([22m[2m66 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m test/calendar-page.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 121[2mms[22m[39m
+ [32m✓[39m test/calendar.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m test/csv.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m test/app.test.ts [2m([22m[2m287 tests[22m[2m)[22m[33m 1233[2mms[22m[39m
+ [32m✓[39m test/days.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m test/dates.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m test/sort.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
  [32m✓[39m test/holidays.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
- [32m✓[39m test/days.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 7[2mms[22m[39m
- [32m✓[39m test/sort.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
- [32m✓[39m test/server.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 4348[2mms[22m[39m
+ [32m✓[39m test/server.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 4728[2mms[22m[39m
    [32m✓[39m copied app [2m(4)[22m
-     [33m[2m✓[22m[39m shows the version of its own package.json from any working directory[33m 488[2mms[22m[39m
-     [33m[2m✓[22m[39m does not start when the version is undefined[33m 350[2mms[22m[39m
-     [33m[2m✓[22m[39m does not start when the version is ""[33m 320[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the version of its own package.json from any working directory[33m 544[2mms[22m[39m
+     [33m[2m✓[22m[39m does not start when the version is undefined[33m 390[2mms[22m[39m
+     [33m[2m✓[22m[39m does not start when the version is ""[33m 339[2mms[22m[39m
    [32m✓[39m server [2m(2)[22m
-     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 348[2mms[22m[39m
-     [33m[2m✓[22m[39m keeps requests over a stop with SIGINT[33m 341[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 428[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGINT[33m 399[2mms[22m[39m
    [32m✓[39m sandbox deploy [2m(10)[22m
-     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 447[2mms[22m[39m
-     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 450[2mms[22m[39m
-     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 425[2mms[22m[39m
+     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 493[2mms[22m[39m
+     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 485[2mms[22m[39m
+     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 463[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
 [2m      Tests [22m [1m[32m543 passed[39m[22m[90m (543)[39m
-[2m   Start at [22m 03:42:26
-[2m   Duration [22m 4.54s[2m (tests 91%, import 4%, transform 4%, worker 1%)[22m
+[2m   Start at [22m 03:50:59
+[2m   Duration [22m 5.35s[2m (tests 89%, transform 6%, import 4%, worker 1%)[22m
 
-[2m    Isolate [22m [33m12 workers spawned[39m[2m · ~97ms startup each (spawn + environment, per file)[22m
-[2m            [22m [2mat least ~291ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+[2m    Isolate [22m [33m12 workers spawned[39m[2m · ~117ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~352ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
 
 
 [exit 0]
