@@ -65,12 +65,23 @@ describe('calendar page', () => {
     store.addRequest({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-04' });
     const days = daysIn((await get('/calendar?month=2027-01')).html);
     expect(days.filter((day) => day.names.length > 0).map((day) => [day.label, day.names])).toEqual([
-      ['Fri 1', ['Ben Okafor']],
       ['Mon 4', ['Asha Verma', 'Ben Okafor']],
     ]);
     expect(days.filter((day) => day.weekend).map((day) => day.label?.slice(0, 3))).toEqual(
       ['Sat', 'Sun', 'Sat', 'Sun', 'Sat', 'Sun', 'Sat', 'Sun', 'Sat', 'Sun'],
     );
+  });
+
+  it('shows nobody on a holiday, whatever the status of the request', async () => {
+    for (const personId of [1, 2, 3]) store.addRequest({ personId, startDate: '2027-01-25', endDate: '2027-01-27' });
+    const [, second, third] = store.listRequests();
+    store.answerRequest(second!.id, 'approved', 6);
+    store.answerRequest(third!.id, 'declined', 6);
+    const days = daysIn((await get('/calendar?month=2027-01')).html);
+    const namesOn = (label: string) => days.find((day) => day.label === label)?.names;
+    expect(namesOn('Mon 25')).toHaveLength(3);
+    expect(namesOn('Tue 26')).toEqual([]);
+    expect(namesOn('Wed 27')).toHaveLength(3);
   });
 
   it('links to the previous and next month across a year end', async () => {

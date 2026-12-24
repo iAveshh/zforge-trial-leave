@@ -1,6 +1,7 @@
 // Months of the calendar, in UTC only, for the years 0000 to 9999.
 
 import { isWeekend } from './days.js';
+import { holidayName } from './holidays.js';
 
 export interface Month {
   year: number;
@@ -49,9 +50,9 @@ export interface Absence {
   endDate: string;
 }
 
-/** The people away on a day, once each, in alphabetical order. Nobody at a weekend. Every status counts. */
+/** The people away on a day, once each, in alphabetical order. Nobody at a weekend or on a holiday. Every status counts. */
 export function namesAway(day: Day, requests: Absence[]): string[] {
-  if (isWeekend(day.weekday)) return [];
+  if (isWeekend(day.weekday) || holidayName(day.date) !== undefined) return [];
   const people = new Map<number, string>();
   for (const request of requests) {
     if (request.startDate <= day.date && day.date <= request.endDate) people.set(request.personId, request.personName);
