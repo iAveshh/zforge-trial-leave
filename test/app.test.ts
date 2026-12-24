@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -6,6 +7,8 @@ import { LeaveStore } from '../src/db/store.js';
 import { createApp } from '../src/web/app.js';
 import { escapeHtml } from '../src/web/html.js';
 import { migrations } from './helpers.js';
+
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
 
 let db: DatabaseSync;
 let store: LeaveStore;
@@ -158,7 +161,7 @@ describe('the rest', () => {
   it('answers the health check', async () => {
     const response = await request('/health');
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ok: true });
+    expect(await response.json()).toEqual({ ok: true, version });
   });
 
   it.each([

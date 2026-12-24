@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { LeaveStore } from '../db/store.js';
 import { ValidationError } from '../leave/rules.js';
+import { VERSION } from '../version.js';
 import { newRequestPage, requestListPage } from './views.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -106,7 +107,7 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
     }
 
     case 'GET /health':
-      return sendJson(res, 200, { ok: true });
+      return sendJson(res, 200, { ok: true, version: VERSION });
 
     default:
       return sendText(res, 404, 'Not found');
