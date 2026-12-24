@@ -2,5 +2,9 @@
   "f-1": {
     "text": "Addressed in the description, with no code change: the sentence listing paging and a response time target as still open is replaced with the recorded answers (the guard test is accepted as the whole of this ticket, and no response time target is needed).",
     "at": "2026-12-24T02:10:19.993Z"
+  },
+  "f-2": {
+    "text": "Already addressed in commit 2ce4b80, with no code change: the spec's Problem section now says GET / runs two statements, reading the list of people once, and that only the requests on the shown page (at most 50) get a table row. The Assumptions section now says one day count per stored request and one table row per shown request.",
+    "at": "2026-12-24T04:02:58.575Z"
   }
 }
