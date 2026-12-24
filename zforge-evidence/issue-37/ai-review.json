@@ -1,0 +1,95 @@
+{
+  "round": 1,
+  "codeSig": "f5364b35b8fbc6d4b652117968198dcdf6028846621d03c06fa990fb9b33f026",
+  "at": "2026-12-24T01:56:14.723Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Is a guard test enough, or should a further change tackle the slowness?",
+      "body": "On zforge-evidence/issue-37/spec.md (not a file this change touches):\n\nSpec open question: the page already uses one query and formats each request once. Is a guard test enough, or should a further change tackle the slowness, such as paging the list?\n\nThis pull request adds tests only and does not make the page faster. The issue snapshot's only acceptance criterion is \"The app is faster.\"\n\nOptions: (a) accept the guard test as the whole of this ticket; (b) accept it and open a follow-up ticket for the slowness (for example paging the list, which changes what users see); (c) ask for the speed work before this ticket is c​losed, which needs a changed spec.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md, Open questions, first item; pr.md: \"This pull request does not make the page faster, and the cause of the slowness is not known.\"; changed-files.txt lists only three files under test/.",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-2",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "How slow is the page with 5,000 requests, and what time would be acceptable?",
+      "body": "On zforge-evidence/issue-37/spec.md (not a file this change touches):\n\nSpec open question: how slow is the page with 5,000 requests, and what time would be acceptable?\n\nNothing was timed against a target, and the new tests make no claim about time.\n\nOptions: (a) give the measured time and a target, to be handled in a follow-up ticket; (b) state that no target is needed and the guard test is enough.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md, Open questions, second item; test/start-page.test.ts:62: \"the test makes no claim about time\".",
+      "raisedRound": 1
+    },
+    {
+      "id": "d-3",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "How long are those requests usually?",
+      "body": "On zforge-evidence/issue-37/spec.md (not a file this change touches):\n\nSpec open question: how long are those requests usually? Long ones make the day count cost more.\n\nThe tests seed two-day requests only. That is enough for counting statements and calls, but it says nothing about the cost of long requests. countLeaveDays was excluded from change by the requester, according to the spec.\n\nOptions: (a) give the usual length, to inform a follow-up on speed; (b) state that it does not matter for this ticket.",
+      "status": "open",
+      "outside": true,
+      "evidence": "spec.md, Open questions, third item; test/start-page.test.ts:21 inserts '2027-01-04' to '2027-01-05' for every row.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "f5364b35b8fbc6d4b652117968198dcdf6028846621d03c06fa990fb9b33f026",
+      "at": "2026-12-24T01:56:14.723Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires equal statement counts at 0, 1, 5,000. test/start-page.test.ts:53-62 calls GET / at each size and compares counts; that file passed (2 tests) in zforge's test-output.txt."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires one statement reading leave_requests per size. test/start-page.test.ts:58 asserts length 1 inside the same loop; store.ts:70 is the one joined query; test passed."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires 5,000 countLeaveDays calls and rows. test/start-page.test.ts:64-70 asserts both (mocked real function, rows inside tbody); passed. Live GET / with 1 request: 200, one body row."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "count-statements.ts:13-29 wraps run/get/all/iterate and exec; count-statements.test.ts:13-27 runs each prepared method twice and exec once and asserts the exact list; passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires days.ts unchanged. changed-files.txt and diff.patch hold only three new files under test/; live POST /api/requests for 2027-01-04 to 05 returned 201 with days 2."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Requires existing tests unchanged, test and build succeed. Diff only adds files; zforge's test-result.json exit 0 for 'npm test && npm run build', 127 tests passed."
+    }
+  ]
+}
