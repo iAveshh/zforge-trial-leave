@@ -63,7 +63,17 @@ describe('backup script', { timeout: 60_000 }, () => {
     expect(contents(join(cwd, 'copy.db')).rows.leave_requests).toHaveLength(1);
   });
 
-  it('writes a file for a name SQLite would read as something else', () => {
+  it('does not take a target that names a folder as a file name', () => {
+    const { file } = serverDatabase();
+    const cwd = tempFolder();
+    const result = backup(['nightly/'], file, cwd);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('nightly/ names a folder');
+    expect(existsSync(join(cwd, 'nightly'))).toBe(false);
+  });
+
+  // Windows allows no colon in a file name.
+  it.skipIf(process.platform === 'win32')('writes a file for a name SQLite would read as something else', () => {
     const { file } = serverDatabase();
     const cwd = tempFolder();
     const result = backup([':memory:'], file, cwd);

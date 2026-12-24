@@ -1,6 +1,6 @@
 // Copies the database, also while the server runs: node scripts/backup.mjs <target file>
 import { closeSync, openSync, rmSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 /** Creates the target as an empty file, which fails if anything is already there. */
@@ -38,6 +38,8 @@ if (args.length !== 1) {
 } else {
   const source = process.env.DATABASE_FILE || 'data/leave.db';
   try {
+    // resolve() drops a trailing separator, which would turn a missing folder into a file name.
+    if (args[0].endsWith('/') || args[0].endsWith(sep)) throw new Error(`${args[0]} names a folder, not a file`);
     // A full path, so that SQLite cannot read a name such as ":memory:" as anything but a file.
     backup(source, resolve(args[0]));
     console.log(`Backed up to ${resolve(args[0])}`);
