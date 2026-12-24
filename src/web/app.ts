@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { LeaveStore } from '../db/store.js';
 import { ValidationError } from '../leave/rules.js';
+import { isSortKey, sortRequests } from '../leave/sort.js';
 import { newRequestPage, requestListPage } from './views.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -50,8 +51,13 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
   const [path = '', ...query] = (req.url ?? '').split('?');
 
   switch (`${req.method} ${path}`) {
-    case 'GET /':
-      return sendHtml(res, 200, requestListPage(store.listRequests(), store.listPeople(), currentPersonId(req, store)));
+    case 'GET /': {
+      const given = new URLSearchParams(query.join('?')).getAll('sort');
+      const sort = given.length === 0 ? 'start' : given[0]!;
+      if (given.length > 1 || !isSortKey(sort)) return sendText(res, 400, 'Unknown sort order');
+      const requests = sortRequests(store.listRequests(), sort);
+      return sendHtml(res, 200, requestListPage(requests, store.listPeople(), currentPersonId(req, store)));
+    }
 
     case 'GET /requests/new':
       return sendHtml(res, 200, newRequestPage(store.listPeople(), currentPersonId(req, store)));
