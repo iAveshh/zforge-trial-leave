@@ -258,6 +258,22 @@ describe('LeaveStore', () => {
     );
     expect(store.listRequests()).toHaveLength(2);
   });
+
+  it('accepts days of cancelled requests', () => {
+    const store = storeWithStatuses(['cancelled', '2027-01-04', '2027-01-08']);
+    store.addRequest({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-08' });
+    expect(store.listRequests()).toHaveLength(2);
+  });
+
+  it('still refuses days that another request holds beside a cancelled one', () => {
+    const store = storeWithStatuses(
+      ['cancelled', '2027-01-04', '2027-01-08'],
+      ['pending', '2027-01-18', '2027-01-22'],
+    );
+    expect(() => store.addRequest({ personId: 1, startDate: '2027-01-07', endDate: '2027-01-19' })).toThrow(
+      'from 2027-01-18 to 2027-01-22',
+    );
+  });
 });
 
 describe('LeaveStore.answerRequest', () => {

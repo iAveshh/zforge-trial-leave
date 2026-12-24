@@ -73,6 +73,14 @@ describe('calendar page', () => {
     );
   });
 
+  it('leaves out cancelled requests only', async () => {
+    const day = { startDate: '2027-01-04', endDate: '2027-01-04' };
+    store.cancelRequest(store.addRequest({ personId: 1, ...day }).id, 1);
+    store.answerRequest(store.addRequest({ personId: 2, ...day }).id, 'declined', 6);
+    const days = daysIn((await get('/calendar?month=2027-01')).html);
+    expect(days.filter((d) => d.names.length > 0).map((d) => [d.label, d.names])).toEqual([['Mon 4', ['Ben Okafor']]]);
+  });
+
   it('links to the previous and next month across a year end', async () => {
     expect((await get('/calendar?month=2026-12')).html).toContain('<a href="/calendar?month=2027-01">Next month</a>');
     expect((await get('/calendar?month=2027-01')).html).toContain(

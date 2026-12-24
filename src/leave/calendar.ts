@@ -49,7 +49,7 @@ export interface Absence {
   endDate: string;
 }
 
-/** The people away on a day, once each, in alphabetical order. Nobody at a weekend. Every status counts. */
+/** The people away on a day, once each, in alphabetical order. Nobody at a weekend. Every request given counts, whatever its status. */
 export function namesAway(day: Day, requests: Absence[]): string[] {
   if (isWeekend(day.weekday)) return [];
   const people = new Map<number, string>();

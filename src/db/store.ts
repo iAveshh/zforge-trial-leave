@@ -76,7 +76,7 @@ export class LeaveStore {
     const other = this.db
       .prepare(
         `SELECT start_date, end_date FROM leave_requests
-         WHERE person_id = ? AND status <> 'declined' AND start_date <= ? AND end_date >= ?
+         WHERE person_id = ? AND status NOT IN ('declined', 'cancelled') AND start_date <= ? AND end_date >= ?
          ORDER BY start_date, id LIMIT 1`,
       )
       .get(personId, endDate, startDate);
@@ -110,10 +110,12 @@ export class LeaveStore {
       .map(toRequest);
   }
 
-  /** The requests with at least one date from first to last, both included. */
+  /** The requests, cancelled ones left out, with at least one date from first to last, both included. */
   listRequestsBetween(first: string, last: string): LeaveRequest[] {
     return this.db
-      .prepare(`${SELECT_REQUESTS} WHERE r.start_date <= ? AND r.end_date >= ? ORDER BY r.start_date, r.id`)
+      .prepare(
+        `${SELECT_REQUESTS} WHERE r.status <> 'cancelled' AND r.start_date <= ? AND r.end_date >= ? ORDER BY r.start_date, r.id`,
+      )
       .all(last, first)
       .map(toRequest);
   }
