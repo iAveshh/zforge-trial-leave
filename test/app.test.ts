@@ -198,6 +198,13 @@ describe('API decisions', () => {
     expect(await (await request('/api/requests')).json()).toEqual([updated]);
   });
 
+  it('answers 413 with a JSON error to a body over 16 KB', async () => {
+    const response = await decide(add(), 'x'.repeat(16 * 1024 + 1));
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({ error: 'The request body is too large' });
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
   it('accepts a charset on the content type', async () => {
     expect((await decide(add(), approve, 'Application/JSON; charset=utf-8')).status).toBe(200);
   });

@@ -48,7 +48,13 @@ function currentPersonId(req: IncomingMessage, store: LeaveStore): number {
 
 /** The order of the checks: body size, content type, path id, body, then the store's rules. */
 async function answerByApi(store: LeaveStore, req: IncomingMessage, res: ServerResponse, idText: string): Promise<void> {
-  const body = await readBody(req);
+  let body: string;
+  try {
+    body = await readBody(req);
+  } catch (error) {
+    if (!(error instanceof BodyTooLarge)) throw error;
+    return sendJson(res, 413, { error: 'The request body is too large' });
+  }
   const type = (req.headers['content-type'] ?? '').split(';')[0]!.trim().toLowerCase();
   // Another website cannot send this type from a visitor's browser without a CORS preflight.
   if (type !== 'application/json') return sendJson(res, 415, { error: 'The content type must be application/json' });
