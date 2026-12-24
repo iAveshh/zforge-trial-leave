@@ -109,6 +109,7 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
       return sendJson(res, 200, { ok: true });
 
     default:
+      if (path.startsWith('/api/')) return sendJson(res, 404, { error: 'Not found' });
       return sendText(res, 404, 'Not found');
   }
 }
