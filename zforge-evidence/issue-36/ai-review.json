@@ -1,10 +1,11 @@
 {
-  "round": 2,
-  "codeSig": "e09b9500cf22c9566caba007363e2388fa2618800218e66385871de9c8bab329",
-  "at": "2026-12-24T04:32:20.294Z",
+  "round": 3,
+  "codeSig": "5f8682b7bd71b15ab9c7b60237c2c1db21eba056c0dc8ca3b40c3a2820899df2",
+  "at": "2026-12-24T04:46:32.455Z",
   "depth": "balanced",
   "restarts": 0,
-  "findings": [
+  "findings": [],
+  "bodyOnly": [
     {
       "id": "d-1",
       "severity": "decision",
@@ -13,11 +14,9 @@
       "body": "The export now puts each person's name next to the leave type, including `sick`, which is health information. What is sent: name, dates, days, type and status. Where: a downloaded `leave.csv`; this change stores nothing new on the server. How long: as long as whoever downloads it keeps the file. Who can read it: anyone who can reach the server can download it (the demo sign-in is not security), and anyone the file is passed to.\n\nThe spec names this under Risks and excludes changing who can download the file, and the pages and API already show the type. No recorded decision accepts it for the downloadable file.\n\nOptions: (a) accept it as it is, since payroll needs the type; (b) restrict who can download the export, in a separate ticket; (c) do not merge until the export is restricted.",
       "status": "open",
       "evidence": "src/web/csv.ts:15 adds `request.type` to each row. GET /export.csv, sent with no sign-in header or cookie, answered 200 with `\"Ben Okafor\",2027-02-01,2027-02-02,2,sick,pending`.",
-      "line": 15,
       "raisedRound": 1
     }
   ],
-  "bodyOnly": [],
   "e2e": {
     "passed": 5,
     "failed": 0
@@ -49,6 +48,19 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "5f8682b7bd71b15ab9c7b60237c2c1db21eba056c0dc8ca3b40c3a2820899df2",
+      "at": "2026-12-24T04:46:32.455Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
@@ -60,12 +72,12 @@
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires the exact type word. After POSTing one request of each type, GET /export.csv rows held holiday, sick and other in the Type column (src/web/csv.ts:15)."
+      "evidence": "Requires the exact type word per row. After POSTing one request of each type (201), GET /export.csv held holiday, sick and other in the Type column; test/csv.test.ts:74 passed in test/csv.test.ts (19 tests)."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires other columns in order with unchanged values. Export rows matched the POST responses' name, dates, days (5, 2, 0.5) and status; the diff only inserts request.type before status."
+      "evidence": "Requires other columns in order with the same values. The three export rows match the POST responses' name, dates, days (5, 2, 0.5) and status; src/web/csv.ts:14-15 only adds request.type before status."
     },
     {
       "criterion": 4,
@@ -75,7 +87,7 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires the README to name Type and its values. README.md:77 (diff) lists Name, First day, Last day, Days, Type, Status and says Type is holiday, sick or other, matching src/web/csv.ts:18."
+      "evidence": "Requires the README to name Type and its values. README.md:77 lists Name, First day, Last day, Days, Type, Status and says Type is holiday, sick or other, matching the export response."
     }
   ]
 }
