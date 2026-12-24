@@ -1,6 +1,6 @@
 # Security review (issue-19)
 
-Scan performed: manual review of the diff and of src/web/app.ts, which calls the changed code. The /security-review skill was not permitted in this run, so it was not used. No automated scanner was run.
+Scan performed: manual review of the diff and of the code in src/web that calls the changed code and shows its message. The /security-review skill was denied in this run, so it was not used. No automated scanner was run.
 
 | Item | Examined | Result |
 |---|---|---|

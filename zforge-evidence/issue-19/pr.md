@@ -6,11 +6,11 @@ A person could ask for leave twice for the same day.
 
 ## What changed
 
-Adding a request is now refused when it shares a calendar day, weekends included, with a stored request of the same person. Declined requests do not block; every other status does. The message names the dates of the other request, the earliest one if several overlap. The form and the API both follow the rule, and the README states it. There is no schema change.
+Adding a request is now refused when it shares a calendar day, weekends included, with a stored request of the same person. Declined requests do not block; every other status does. The message names the dates of the other request, the earliest one if several overlap. The form and the API both follow the rule. The README and the API error table in docs/api.md state it. There is no schema change.
 
 ## How verified
 
-The workflow ran npm test and npm run build: 122 tests passed and the build passed. The code was reviewed against the spec, and a security review was done by hand (the security review skill was not permitted in this run). No manual check in a browser was done. The typecheck script was not run.
+After main was merged into the branch, npm test (122 tests passed) and npm run build passed. The code was reviewed against the spec, and a security review was done by hand (the security review skill was not permitted). No manual check in a browser was done in this stage. The typecheck script was not run.
 
 - AC1: test/store.test.ts "refuses %s of the same person" - passed
 - AC2: test/store.test.ts "refuses %s of the same person" and "names the overlapping request that starts first" - passed
