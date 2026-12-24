@@ -918,8 +918,8 @@ describe('API', () => {
   it('gives every person a team next to id, name and role', async () => {
     const people = await (await request('/api/people')).json();
     expect(people).toHaveLength(6);
-    expect(people[0]).toEqual({ id: 1, name: 'Asha Verma', role: 'employee', team: 'Maple' });
-    expect(people[5]).toEqual({ id: 6, name: 'Farid Haddad', role: 'manager', team: 'Cedar' });
+    expect(people[0]).toEqual({ id: 1, name: 'Asha Verma', role: 'employee', team: 'Maple', allowanceDays: 25 });
+    expect(people[5]).toEqual({ id: 6, name: 'Farid Haddad', role: 'manager', team: 'Cedar', allowanceDays: 25 });
     expect(people.map((person: { team: string }) => person.team)).toEqual([
       'Maple',
       'Maple',
@@ -928,6 +928,13 @@ describe('API', () => {
       'Cedar',
       'Cedar',
     ]);
+  });
+
+  it('gives each person an allowance of 25 days', async () => {
+    const response = await request('/api/people');
+    expect(response.status).toBe(200);
+    const people = (await response.json()) as { allowanceDays: unknown }[];
+    expect(people.map((person) => person.allowanceDays)).toEqual([25, 25, 25, 25, 25, 25]);
   });
 
   it('lists requests, all or for one person', async () => {
