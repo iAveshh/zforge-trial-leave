@@ -161,11 +161,11 @@ async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, 
       const wanted = params.get('personId') || undefined;
       const personId = wanted === undefined ? undefined : toId(wanted);
       if (Number.isNaN(personId)) {
-        return sendHtml(res, 400, filterErrorPage('personId must be a positive whole number', people, actingAs));
+        return sendHtml(res, 400, filterErrorPage('personId must be a positive whole number', people, actingAs, sort));
       }
       const filtered = people.find((person) => person.id === personId);
       if (wanted !== undefined && !filtered) {
-        return sendHtml(res, 404, filterErrorPage(`No person has the id ${wanted}`, people, actingAs));
+        return sendHtml(res, 404, filterErrorPage(`No person has the id ${wanted}`, people, actingAs, sort));
       }
       const requests = sortRequests(store.listRequests({ personId }), sort);
       const lastPage = Math.max(1, Math.ceil(requests.length / PAGE_SIZE));

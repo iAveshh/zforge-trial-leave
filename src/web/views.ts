@@ -116,8 +116,8 @@ ${rows}
 }
 
 /** The list page for a filter that cannot be applied: the message and the form, no list. */
-export function filterErrorPage(message: string, people: Person[], currentPersonId: number): string {
-  const body = `<p class="error" role="alert">${escapeHtml(message)}</p>\n${filterForm(people)}`;
+export function filterErrorPage(message: string, people: Person[], currentPersonId: number, sort: SortKey): string {
+  const body = `<p class="error" role="alert">${escapeHtml(message)}</p>\n${filterForm(people, sort)}`;
   return page('Leave requests', body, people, currentPersonId);
 }
 

@@ -632,6 +632,35 @@ describe('the list filtered by person', () => {
     expect(await response.text()).not.toContain('zzz');
   });
 
+  const errorCases = [
+    ['abc', 400, 'personId must be a positive whole number'],
+    ['99', 404, 'No person has the id 99'],
+  ] as const;
+
+  describe.each(errorCases)('the error page for personId %s', (personId, status, message) => {
+    const errorPage = async (query: string) => {
+      const response = await request(`/?personId=${personId}${query}`);
+      expect(response.status).toBe(status);
+      const html = await response.text();
+      expectErrorPage(html, message);
+      return html;
+    };
+
+    it.each(['name', 'days'])('keeps the order %s in the filter form', async (sort) => {
+      expect(await errorPage(`&sort=${sort}`)).toContain(`<input type="hidden" name="sort" value="${sort}">`);
+    });
+
+    it.each(['', '&sort=start'])('has no sort field with the query %j', async (query) => {
+      expect(await errorPage(query)).not.toContain('name="sort"');
+    });
+
+    it('still refuses an unknown sort order', async () => {
+      const response = await request(`/?personId=${personId}&sort=status`);
+      expect(response.status).toBe(400);
+      expect(await response.text()).toBe('Unknown sort order');
+    });
+  });
+
   it.each(['0', '-1', 'abc', '1.5', '', '01', '+1', '%201', '1e3'])('answers 400 to page %j', async (value) => {
     const response = await request(`/?page=${value}`);
     expect(response.status).toBe(400);
