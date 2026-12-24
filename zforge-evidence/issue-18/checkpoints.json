@@ -24,5 +24,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE. All nine criteria covered, date arithmetic and expected results check out, only caller of checkRequest is LeaveStore. Non-blocking: test files are not type-checked by the allowed commands; no change to the plan.",
     "at": "2026-12-24T00:49:52.009Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:59:31.740Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. The diff matches the spec and README, tests cover the limit in rules, store, form and API, and test-output shows 111 passing and a clean build. The one review finding (duplicate day constant) is fixed. The security review was manual because /security-review was denied; no findings.",
+    "at": "2026-12-24T00:59:59.241Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:00:05.965Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. No migration, data, setting or dependency change; reverting the pull request rolls it back. The one behaviour change is that requests more than 730 days ahead are refused. This relies on the workflow's rerun of tests and build passing on the final commit.",
+    "at": "2026-12-24T01:00:08.150Z"
   }
 ]
