@@ -35,7 +35,7 @@ function pageLink(to: number, text: string, { sort, filtered }: ListView): strin
 const pagingNav = (links: string[]) =>
   links.length === 0 ? '' : `\n<nav aria-label="Pages">${links.join(' ')}</nav>`;
 
-function filterForm(people: Person[], sort: SortKey = 'start', filteredId?: number): string {
+function filterForm(people: Person[], sort: SortKey, filteredId?: number): string {
   const options = people
     .map((person) => {
       const selected = person.id === filteredId ? ' selected' : '';
@@ -124,8 +124,8 @@ ${rows}
 }
 
 /** The list page for a filter that cannot be applied: the message and the form, no list. */
-export function filterErrorPage(message: string, people: Person[], currentPersonId: number): string {
-  const body = `<p class="error" role="alert">${escapeHtml(message)}</p>\n${filterForm(people)}`;
+export function filterErrorPage(message: string, people: Person[], currentPersonId: number, sort: SortKey): string {
+  const body = `<p class="error" role="alert">${escapeHtml(message)}</p>\n${filterForm(people, sort)}`;
   return page('Leave requests', body, people, currentPersonId);
 }
 
