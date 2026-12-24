@@ -14,7 +14,7 @@ const STYLES = `
   body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1f2933; background: #fff; }
   header, main { max-width: 40rem; margin: 0 auto; padding: 0.75rem; }
   header { border-bottom: 1px solid #d9e0e6; }
-  h1 { font-size: 1.4rem; }
+  h1 { font-size: 1.4rem; overflow-wrap: anywhere; }
   a { color: #0b5cad; }
   nav { display: flex; gap: 1rem; }
   form.picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }

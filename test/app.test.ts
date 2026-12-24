@@ -222,6 +222,11 @@ describe('person page', () => {
     expect(html).not.toContain('<script>');
     expect(html).toContain('<a href="/people/7">&lt;script&gt;alert(1)&lt;/script&gt;</a>');
   });
+
+  it('lets a very long name wrap in the heading', async () => {
+    const html = await (await request('/people/2')).text();
+    expect(html).toContain('h1 { font-size: 1.4rem; overflow-wrap: anywhere; }');
+  });
 });
 
 describe('API', () => {
