@@ -39,16 +39,22 @@
     "at": "2026-12-24T01:08:30.904Z"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T01:08:37.369Z",
+    "at": "2026-12-24T01:33:48.357Z",
     "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all six criteria map to tests, migration and store match the spec, docs/api.md now lists allowanceDays, no blocking finding. Open and disclosed: no upper limit; manual security review only. Unauthenticated read accepted by the owner. The reviewer could not read the git diff and ran no tests.",
+    "at": "2026-12-24T01:34:12.465Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence complete; sandbox deploy with a temporary database, nothing irreversible; the migration only adds a column. Before merge check no other 002 migration reached main; keep the migration file on rollback.",
-    "at": "2026-12-24T01:08:58.636Z"
+    "summary": "APPROVE: the deploy uses a temporary database on 127.0.0.1 and stops the server, nothing irreversible; the migration only adds a column. Holds if the workflow's rerun of tests and build passes on the current head, as the stored output predates the merge. The health check does not query the database.",
+    "at": "2026-12-24T01:34:14.511Z"
   }
 ]
