@@ -1,0 +1,71 @@
+{
+  "round": 1,
+  "codeSig": "0f74134ef53732717d62948647376985e9be14c09246ee2658655e2ffbac1583",
+  "at": "2026-12-24T01:01:37.158Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 8,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "0f74134ef53732717d62948647376985e9be14c09246ee2658655e2ffbac1583",
+      "at": "2026-12-24T01:01:37.158Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "docs/api.md has sections GET /api/people (line 37), GET /api/requests (76), POST /api/requests (120) and GET /health (175); all four routes answered in the running app."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Each section states request fields or 'none' and lists response fields (docs/api.md 41-49, 80-86, 124-134, 179-185); they match the live 200/201 bodies and store.ts."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Each section has a curl request, status and body (docs/api.md 57-74, 97-118, 154-173, 189-199); live responses matched, apart from the createdAt time."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "400 and 413 messages reproduced live and identical to the page; 500 text matches app.ts:122 (not triggered live); /health says 'none of its own' (line 187)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "docs/api.md 9-18: 400 is JSON; 404, 413, 500 are plain text. Live: GET /api/people/ and DELETE /api/requests gave 404 text/plain 'Not found'; 413 was text/plain."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "README.md:53 links [docs/api.md](docs/api.md); the file exists at that relative path."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Messages, statuses, check order, fields, 366/16384 limits and examples compared with app.ts, rules.ts, days.ts, store.ts, 001_first.sql and live responses; no difference found."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "changed-files.txt lists only README.md and docs/api.md; test-result.json exitCode 0 for 'npm test && npm run build' (104 tests passed)."
+    }
+  ]
+}
