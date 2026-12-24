@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { LeaveStore } from '../db/store.js';
+import { toCalendar } from '../leave/calendar.js';
 import { ValidationError } from '../leave/rules.js';
 import { newRequestPage, requestListPage } from './views.js';
 
@@ -104,6 +105,9 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
         return sendJson(res, 400, { error: error.message });
       }
     }
+
+    case 'GET /leave.ics':
+      return send(res, 200, 'text/calendar', toCalendar(store.listRequests()));
 
     case 'GET /health':
       return sendJson(res, 200, { ok: true });

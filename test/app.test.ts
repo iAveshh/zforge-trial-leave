@@ -154,6 +154,44 @@ describe('API', () => {
   });
 });
 
+describe('calendar feed', () => {
+  const read = async (path = '/leave.ics') => (await request(path)).text();
+
+  it('serves every request of everyone as a calendar', async () => {
+    const one = store.addRequest({ personId: 1, ...week });
+    const two = store.addRequest({ personId: 2, ...week });
+    const response = await request('/leave.ics');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('text/calendar; charset=utf-8');
+    const body = await response.text();
+    expect(body.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
+    expect(body.endsWith('END:VCALENDAR\r\n')).toBe(true);
+    expect(body.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/);
+    expect(body.match(/^BEGIN:VEVENT\r$/gm)).toHaveLength(2);
+    for (const { id, personName, createdAt } of [one, two]) {
+      expect(body).toContain(`UID:leave-${id}@leave-planner\r\nDTSTAMP:${createdAt.replace(/[-:]/g, '')}\r\n`);
+      expect(body).toContain(`SUMMARY:${personName}\r\n`);
+    }
+    expect(await read()).toBe(body);
+  });
+
+  it('ignores a query string', async () => {
+    store.addRequest({ personId: 1, ...week });
+    store.addRequest({ personId: 2, ...week });
+    const filtered = await read('/leave.ics?personId=2');
+    expect(filtered.match(/^BEGIN:VEVENT\r$/gm)).toHaveLength(2);
+    expect(filtered).toBe(await read());
+  });
+
+  it('serves a calendar without events when there are no requests', async () => {
+    const response = await request('/leave.ics');
+    expect(response.status).toBe(200);
+    const body = await response.text();
+    expect(body).toContain('BEGIN:VCALENDAR');
+    expect(body).not.toContain('VEVENT');
+  });
+});
+
 describe('the rest', () => {
   it('answers the health check', async () => {
     const response = await request('/health');

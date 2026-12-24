@@ -46,11 +46,12 @@ Set them as environment variables.
 | `GET /api/people` | the people |
 | `GET /api/requests?personId=` | requests, all or one person's |
 | `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08"}` |
+| `GET /leave.ics` | every request as an iCalendar file |
 | `GET /health` | `{"ok": true}` |
 
 A request counts Monday to Friday, both ends included. It needs at least one such day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC.
 
-The JSON routes, with their fields, examples and errors, are described in [docs/api.md](docs/api.md).
+The JSON routes and the calendar feed, with their fields, examples and errors, are described in [docs/api.md](docs/api.md).
 
 ## Folders
 

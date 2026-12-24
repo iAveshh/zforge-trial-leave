@@ -2,7 +2,7 @@
 
 The server listens on `http://127.0.0.1:3000` by default (see the settings in the [README](../README.md#settings)). The sign-in is a demo, so the API asks for no credentials.
 
-Success bodies are JSON. The server sends them on one line; the examples here are indented for reading.
+Success bodies are JSON, except that of [`GET /leave.ics`](#get-leaveics), which is an iCalendar file. The server sends JSON on one line; the JSON examples here are indented for reading.
 
 ## Errors
 
@@ -170,6 +170,51 @@ Status `201` (on a new database):
   "createdAt": "2026-12-24T09:00:00Z",
   "days": 5
 }
+```
+
+## GET /leave.ics
+
+Every leave request, of all people and whatever its status, as an iCalendar (RFC 5545) file for calendar programs, ordered by `startDate`, then `id`. The success body is not JSON.
+
+**Request fields:** none. A query string is ignored.
+
+**Response** (200, `text/calendar; charset=utf-8`): one `VCALENDAR` with one all-day `VEVENT` per request. Lines end with CRLF, and a line longer than 75 octets is folded onto further lines that start with a space. With no requests the calendar holds no event.
+
+| Property | Meaning |
+|---|---|
+| `UID` | `leave-<id>@leave-planner`, from the id of the request |
+| `DTSTAMP` | time the request was created, in UTC |
+| `DTSTART;VALUE=DATE` | first day of leave |
+| `DTEND;VALUE=DATE` | the day after the last day of leave (not included, as iCalendar has it) |
+| `DURATION` | instead of `DTEND` when the last day is `9999-12-31`: the number of calendar days |
+| `SUMMARY` | name of the person, with `\`, `;`, `,` and line breaks escaped; other control characters except tab are left out |
+
+**Errors:**
+
+| Status | Message | Cause |
+|---|---|---|
+| 500 | `Something went wrong` | unexpected failure |
+
+**Example**
+
+```
+curl http://127.0.0.1:3000/leave.ics
+```
+
+Status `200` (after the request in the `POST` example above was added to a new database):
+
+```
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Leave planner//Leave planner//EN
+BEGIN:VEVENT
+UID:leave-1@leave-planner
+DTSTAMP:20261224T090000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270109
+SUMMARY:Asha Verma
+END:VEVENT
+END:VCALENDAR
 ```
 
 ## GET /health
