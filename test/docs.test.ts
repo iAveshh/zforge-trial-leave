@@ -28,4 +28,12 @@ describe('documents', () => {
   it('describes the report page in the README', () => {
     expect(readFile('README.md')).toContain('| `GET /report?year=` |');
   });
+
+  it('describes the figures of the person page in the README', () => {
+    const row = readFile('README.md').split('\n').find((line) => line.startsWith('| `GET /people/<id>` |'));
+    expect(row).toContain('allowance');
+    expect(row).toContain('holiday days asked for');
+    expect(row).toContain('days left');
+    expect(row).toContain('only holiday counts');
+  });
 });

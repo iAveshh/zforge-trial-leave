@@ -77,6 +77,9 @@ function logRequest(req: IncomingMessage, res: ServerResponse, log: (line: strin
 /** The ISO date of a moment, or of the present, in UTC. */
 const todayUtc = (at: Date = new Date()) => at.toISOString().slice(0, 10);
 
+/** The year of a moment in UTC, as four digits. */
+const yearUtc = (at: Date) => todayUtc(at).slice(0, 4);
+
 /** The person named by the act_as cookie, if that person exists. This is a demo sign-in, not security. */
 function chosenPersonId(req: IncomingMessage, people: Person[]): number | undefined {
   const cookie = /(?:^|;\s*)act_as=(\d+)(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
@@ -275,7 +278,7 @@ async function handle(
     case 'GET /report': {
       // get() returns the first value when year is given more than once.
       const wanted = new URLSearchParams(query).get('year');
-      const year = wanted === null ? todayUtc(now()).slice(0, 4) : parseYear(wanted);
+      const year = wanted === null ? yearUtc(now()) : parseYear(wanted);
       const people = store.listPeople();
       const personId = currentPersonId(req, people);
       if (year === undefined) return sendHtml(res, 400, reportErrorPage(people, personId));
@@ -380,7 +383,9 @@ async function handle(
       const actingAs = currentPersonId(req, people);
       if (!person) return sendHtml(res, 404, personNotFoundPage(people, actingAs));
       const requests = store.listRequests({ personId: person.id });
-      return sendHtml(res, 200, personPage(person, requests, people, actingAs));
+      const year = yearUtc(now());
+      const asked = leaveReport(year, [person], requests)[0]!.days.holiday;
+      return sendHtml(res, 200, personPage(person, requests, people, actingAs, { year, asked }));
     }
   }
 }
