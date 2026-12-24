@@ -58,9 +58,12 @@
       "title": "The spec still describes the unpaged start page outside criterion 3",
       "body": "In zforge-evidence/issue-37/spec.md, criterion 3 was updated for paging, but other text was not. Problem says each row is rendered into one table row and that GET / runs three statements, reading the people twice. Assumptions says \"one day count and one table row per request\". On the current code only up to 50 requests get a row, and GET / reads the people once. The description notes that the plan shows the old number but says nothing about this text in the spec. No test depends on it.",
       "suggestion": "Update those sentences of the spec for the paged list (two statements, one day count per stored request, one row per shown request), or note in the description that they are out of date.",
-      "status": "open",
+      "status": "accepted",
       "evidence": "spec.md Problem: \"`GET /` runs three statements ... the list of people twice\"; Assumptions: \"one day count and one table row per request\". src/web/app.ts:158 calls listPeople() once; app.ts:172 slices to one page.",
-      "raisedRound": 4
+      "raisedRound": 4,
+      "closedRound": 4,
+      "closedBy": "reply",
+      "closedAt": "2026-12-24T04:03:08.451Z"
     },
     {
       "id": "f-1",
@@ -140,6 +143,10 @@
       }
     }
   ],
+  "fixNoop": {
+    "codeSig": "39ec5e7d0a8900c9cb954326c59c444f1ea95c0ab35f0f696c1c1d3661591ba0",
+    "at": "2026-12-24T03:48:34.133Z"
+  },
   "criteria": [
     {
       "criterion": 1,
@@ -171,9 +178,5 @@
       "verdict": "met",
       "evidence": "Requires existing tests unchanged and test and build to succeed. Diff only adds files; test-result.json exit 0 for 'npm test && npm run build'; 536 tests passed."
     }
-  ],
-  "fixNoop": {
-    "codeSig": "39ec5e7d0a8900c9cb954326c59c444f1ea95c0ab35f0f696c1c1d3661591ba0",
-    "at": "2026-12-24T03:48:34.133Z"
-  }
+  ]
 }
