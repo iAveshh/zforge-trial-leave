@@ -196,6 +196,7 @@ The size of the body is checked first, then the causes of 400 in the order below
 | 400 | `A request can cover at most 366 calendar days` | the period is longer, counting both ends |
 | 400 | `The period has no working day` | the period holds no day from Monday to Friday that is not a listed public holiday |
 | 400 | `No person has the id <personId>` | no person has that id; `<personId>` is the number sent |
+| 400 | `This person already has a request from <startDate> to <endDate> that shares a day with this one` | the period shares a calendar day, weekends included, with a request of the same person that is not declined; the dates are those of that request, the one that starts first if there are several |
 | 500 | `Something went wrong` | unexpected failure |
 
 **Example**

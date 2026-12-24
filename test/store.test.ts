@@ -84,4 +84,99 @@ describe('LeaveStore', () => {
     now = new Date('2027-01-05T00:00:00Z');
     expect(store.addRequest(request)).toMatchObject(request);
   });
+
+  const taken = 'This person already has a request from 2027-01-11 to 2027-01-15 that shares a day with this one';
+
+  const storeWithOneWeek = () => {
+    const store = newStore();
+    store.addRequest({ personId: 1, startDate: '2027-01-11', endDate: '2027-01-15' });
+    return store;
+  };
+
+  it.each([
+    ['the same period', '2027-01-11', '2027-01-15'],
+    ['an overlap at the start', '2027-01-07', '2027-01-12'],
+    ['an overlap at the end', '2027-01-14', '2027-01-19'],
+    ['a period inside it', '2027-01-12', '2027-01-13'],
+    ['a period around it', '2027-01-07', '2027-01-19'],
+    ['only its first day', '2027-01-07', '2027-01-11'],
+    ['only its last day', '2027-01-15', '2027-01-19'],
+  ])('refuses %s of the same person', (_name, startDate, endDate) => {
+    const store = storeWithOneWeek();
+    expect(() => store.addRequest({ personId: 1, startDate, endDate })).toThrow(new ValidationError(taken));
+    expect(store.listRequests()).toHaveLength(1);
+  });
+
+  it.each([
+    ['ends the day before', '2027-01-07', '2027-01-10'],
+    ['starts the day after', '2027-01-16', '2027-01-19'],
+  ])('accepts a period that %s another', (_name, startDate, endDate) => {
+    const store = storeWithOneWeek();
+    store.addRequest({ personId: 1, startDate, endDate });
+    expect(store.listRequests()).toHaveLength(2);
+  });
+
+  it('accepts days that only another person has asked for', () => {
+    const store = storeWithOneWeek();
+    store.addRequest({ personId: 2, startDate: '2027-01-11', endDate: '2027-01-15' });
+    expect(store.listRequests()).toHaveLength(2);
+  });
+
+  it('refuses a period that shares only weekend days', () => {
+    const store = newStore();
+    store.addRequest({ personId: 1, startDate: '2027-01-08', endDate: '2027-01-10' });
+    expect(() => store.addRequest({ personId: 1, startDate: '2027-01-09', endDate: '2027-01-12' })).toThrow(
+      new ValidationError(
+        'This person already has a request from 2027-01-08 to 2027-01-10 that shares a day with this one',
+      ),
+    );
+    expect(store.listRequests()).toHaveLength(1);
+  });
+
+  it('names the overlapping request that starts first', () => {
+    const store = newStore();
+    store.addRequest({ personId: 1, startDate: '2027-01-18', endDate: '2027-01-22' });
+    store.addRequest({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-08' });
+    expect(() => store.addRequest({ personId: 1, startDate: '2027-01-07', endDate: '2027-01-19' })).toThrow(
+      'from 2027-01-04 to 2027-01-08',
+    );
+  });
+
+  const storeWithStatuses = (...stored: [status: string, startDate: string, endDate: string][]) => {
+    const { db } = openDatabase(':memory:', migrations);
+    const store = new LeaveStore(db);
+    for (const [status, startDate, endDate] of stored) {
+      const { id } = store.addRequest({ personId: 1, startDate, endDate });
+      db.prepare('UPDATE leave_requests SET status = ? WHERE id = ?').run(status, id);
+    }
+    return store;
+  };
+
+  it('accepts days of declined requests', () => {
+    const store = storeWithStatuses(
+      ['declined', '2027-01-04', '2027-01-08'],
+      ['declined', '2027-01-11', '2027-01-15'],
+    );
+    store.addRequest({ personId: 1, startDate: '2027-01-07', endDate: '2027-01-12' });
+    expect(store.listRequests()).toHaveLength(3);
+  });
+
+  it.each(['pending', 'approved'])('refuses days of a request with the status %s', (status) => {
+    const store = storeWithStatuses([status, '2027-01-04', '2027-01-08']);
+    expect(() => store.addRequest({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-08' })).toThrow(
+      ValidationError,
+    );
+    expect(store.listRequests()).toHaveLength(1);
+  });
+
+  it('names the request that is not declined when a declined one overlaps too', () => {
+    const store = storeWithStatuses(
+      ['declined', '2027-01-04', '2027-01-08'],
+      ['pending', '2027-01-18', '2027-01-22'],
+    );
+    expect(() => store.addRequest({ personId: 1, startDate: '2027-01-07', endDate: '2027-01-19' })).toThrow(
+      'from 2027-01-18 to 2027-01-22',
+    );
+    expect(store.listRequests()).toHaveLength(2);
+  });
 });
