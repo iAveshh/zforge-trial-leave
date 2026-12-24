@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:10:39.528Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, nothing blocking: design and date boundary sound. Added to the spec: test dates that do not expire (existing server test would fail from 2028), a failed start has already deleted, npm run dev deletes on each restart, and a plainer wrong-clock risk.",
+    "at": "2026-12-24T01:11:09.704Z"
+  }
+]
