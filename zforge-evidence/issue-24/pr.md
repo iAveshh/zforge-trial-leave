@@ -6,13 +6,14 @@ No page showed one person's leave; the list mixes everyone's requests.
 
 ## What changed
 
+This diff only adds a test for two requests with the same start date on the person page. The test was added after main was merged into the branch. The items below describe the whole feature. They were delivered earlier and are not part of this diff.
+
 - A new page at `GET /people/<id>` shows the person's name, role and leave requests, newest start date first. For equal start dates the one added last comes first. With no requests it says so.
 - A half-day request shows its date and part of the day, as on the list.
 - Names in the list page's table link to that page.
 - An unknown id, or a segment that is not an id, gets an HTML 404 page with a link back to the list. Other unmatched paths keep their earlier answers.
 - Long names wrap in page headings, and the README route table lists the new page.
 - The order of the list and of the JSON API is unchanged.
-- One test was added after main was merged in, for two requests with the same start date.
 
 ## How verified
 
