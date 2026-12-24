@@ -1,6 +1,6 @@
 # Review of issue-14
 
-Reviewed `git diff origin/main...HEAD`.
+Reviewed `git diff origin/main...HEAD`, again after `main` was merged into the branch.
 
 ## Spec compliance
 
@@ -14,12 +14,12 @@ Reviewed `git diff origin/main...HEAD`.
 
 ## Findings
 
-- `/code-review` (medium): no correctness bugs. One nit: the draft `pr.md` still said "not built yet". Resolved by rewriting `pr.md` in this stage.
-- `/simplify` (reuse, simplification, efficiency, altitude): nothing to change; no code edits.
+- Found after the merge: `main` added `docs/api.md`, the reference for the JSON routes, which lacked the new route and said every 404 is plain text. Resolved in commit b7cfd1c (docs only).
+- Earlier verify run: `/code-review` (medium) found no correctness bugs, and its one nit (a stale `pr.md`) was resolved. `/simplify` found nothing to change. Neither was run again: `src/` and `test/` have not changed since.
 
 ## Test run
 
-The workflow's `npm test && npm run build` exited 0: 116 tests passed (`test-output.txt`).
+`npm test` (116 tests passed) and `npm run build` (passed) were run in this stage before commit b7cfd1c.
 
 ## Open
 

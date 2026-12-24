@@ -39,16 +39,22 @@
     "at": "2026-12-24T00:59:25.527Z"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T00:59:33.958Z",
+    "at": "2026-12-24T01:33:20.320Z",
     "advisorError": "No advisor tool is available in this harness session"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all seven acceptance criteria met; docs/api.md matches the code; 116 tests and the build passed after the merge of main; security notes match the diff. The security review was manual.",
+    "at": "2026-12-24T01:33:55.276Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence is complete; the route is read-only with no migration or dependency change, the sandbox deploy is local and reversible by reverting the PR. The deploy only checks /health, so the new route is covered by the HTTP tests.",
-    "at": "2026-12-24T00:59:50.508Z"
+    "summary": "APPROVE: evidence is complete; the change is one read-only route with no migration or dependency change, nothing irreversible, rollback is a revert. The sandbox deploy checks only /health, so the route is covered by the HTTP tests.",
+    "at": "2026-12-24T01:33:57.416Z"
   }
 ]
