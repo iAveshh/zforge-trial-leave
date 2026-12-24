@@ -3,9 +3,9 @@
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { tempFolder } from './helpers.js';
+import { newestMigration, tempFolder } from './helpers.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -23,9 +23,25 @@ function deploy(project: string, environment?: string) {
   return spawnSync(process.execPath, ['scripts/deploy-sandbox.mjs'], { cwd: project, env, encoding: 'utf8' });
 }
 
+// Loaded into the server before it starts: the fixed dates the tests post must not age with the real clock.
+const fixedClock = `
+  const Real = Date;
+  const now = Real.parse('2027-01-04T12:00:00Z');
+  globalThis.Date = class extends Real {
+    constructor(...args) {
+      super(...(args.length ? args : [now]));
+    }
+    static now() {
+      return now;
+    }
+  };
+`;
+
 /** Starts the built server and waits until it says where it listens. */
 async function start(project: string, databaseFile: string, cwd = project) {
-  const child: ChildProcess = spawn(process.execPath, [join(project, 'dist', 'server.js')], {
+  const clock = join(tempFolder({ 'clock.mjs': fixedClock }), 'clock.mjs');
+  const args = ['--import', pathToFileURL(clock).href, join(project, 'dist', 'server.js')];
+  const child: ChildProcess = spawn(process.execPath, args, {
     cwd,
     env: { ...process.env, PORT: '0', HOST: '127.0.0.1', DATABASE_FILE: databaseFile },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -70,7 +86,7 @@ describe('copied app', { timeout: 60_000 }, () => {
     const server = await start(app, join(elsewhere, 'leave.db'), elsewhere);
     const health = await fetch(`${server.url}/health`);
     expect(health.status).toBe(200);
-    expect(await health.json()).toEqual({ ok: true, version: '9.9.9-<copy>' });
+    expect(await health.json()).toEqual({ ok: true, version: '9.9.9-<copy>', schema: newestMigration });
     const page = await (await fetch(`${server.url}/`)).text();
     expect(page).toContain('<footer>Version 9.9.9-&lt;copy&gt;</footer>');
     await server.stop('SIGTERM');
@@ -104,7 +120,7 @@ describe('server', { timeout: 60_000 }, () => {
       body: JSON.stringify({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-08' }),
     });
     expect(added.status).toBe(201);
-    await vi.waitFor(() => expect(first.output()).toMatch(/Z POST \/api\/requests 201 \d+ms\n/));
+    await vi.waitFor(() => expect(first.output()).toMatch(/2027-01-04T12:00:00\.000Z POST \/api\/requests 201 \d+ms\n/));
     const code = await first.stop(signal);
     // Windows ends a process at once on kill, so there is no clean exit to see there.
     if (process.platform !== 'win32') expect(code).toBe(0);

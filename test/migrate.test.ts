@@ -191,4 +191,40 @@ describe('openDatabase', () => {
     expect(second.db.prepare('SELECT id FROM leave_requests').all()).toHaveLength(1);
     second.db.close();
   });
+
+  it('adds the start date index to a filled database and keeps its requests', () => {
+    const file = join(tempFolder(), 'leave.db');
+    const names = readdirSync(migrations).filter((name) => /^00[1-4]_/.test(name));
+    const before = tempFolder(
+      Object.fromEntries(names.map((name) => [name, readFileSync(join(migrations, name), 'utf8')])),
+    );
+    const old = openDatabase(file, before);
+    old.db.exec(`INSERT INTO leave_requests (person_id, start_date, end_date) VALUES
+      (1, '2027-02-01', '2027-02-05'), (4, '2027-01-04', '2027-01-08')`);
+    const requests = old.db.prepare('SELECT * FROM leave_requests ORDER BY id').all();
+    old.db.close();
+
+    const { db, applied } = openDatabase(file, migrations);
+    expect(applied).toEqual(expect.arrayContaining([expect.stringMatching(/_index_start_date\.sql$/)]));
+    expect(
+      db.prepare('PRAGMA index_info(leave_requests_start_date_id)').all().map((row) => row.name),
+    ).toEqual(['start_date', 'id']);
+    expect(
+      db.prepare("SELECT tbl_name FROM sqlite_master WHERE name = 'leave_requests_start_date_id'").get(),
+    ).toMatchObject({ tbl_name: 'leave_requests' });
+    expect(db.prepare('SELECT * FROM leave_requests ORDER BY id').all()).toMatchObject(requests);
+    db.close();
+  });
+
+  it('gives the requests of the previous version the type holiday and changes nothing else', () => {
+    const db = new DatabaseSync(':memory:');
+    const first = readFileSync(join(migrations, '001_first.sql'), 'utf8');
+    migrate(db, tempFolder({ '001_first.sql': first }));
+    db.exec("INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (2, '2027-01-04', '2027-01-08')");
+    const before = db.prepare('SELECT * FROM leave_requests').all();
+
+    expect(migrate(db, migrations)).toContain('006_add_leave_type.sql');
+    expect(db.prepare('SELECT * FROM leave_requests').all()).toMatchObject([{ ...before[0], type: 'holiday' }]);
+    expect(() => db.exec("UPDATE leave_requests SET type = 'vacation'")).toThrow(/CHECK/);
+  });
 });

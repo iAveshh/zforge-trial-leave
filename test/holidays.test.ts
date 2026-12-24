@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HOLIDAYS, holidaysFrom } from '../src/leave/holidays.js';
+import { HOLIDAYS, holidayName, holidaysFrom } from '../src/leave/holidays.js';
 
 describe('HOLIDAYS', () => {
   it('holds the fixed list, in date order', () => {
@@ -9,6 +9,21 @@ describe('HOLIDAYS', () => {
       { date: '2027-03-26', name: 'Good Friday' },
       { date: '2027-12-24', name: 'Christmas holiday' },
     ]);
+  });
+});
+
+describe('holidayName', () => {
+  it('names a listed holiday and no other day', () => {
+    expect(holidayName('2027-01-01')).toBe("New Year's Day");
+    expect(holidayName('2027-01-26')).toBe('Republic Day');
+    expect(holidayName('2027-01-25')).toBeUndefined();
+    expect(holidayName('2027-01-27')).toBeUndefined();
+  });
+
+  it('reads the list it is given, a weekend date included', () => {
+    const list = [{ date: '2027-01-02', name: 'Test holiday' }];
+    expect(holidayName('2027-01-02', list)).toBe('Test holiday');
+    expect(holidayName('2027-01-01', list)).toBeUndefined();
   });
 });
 
