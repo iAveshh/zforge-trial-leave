@@ -6,24 +6,26 @@ The pages could be framed by another site, the browser could guess content types
 
 ## What changed
 
-Every HTML response now has a Content-Security-Policy, X-Content-Type-Options nosniff, X-Frame-Options DENY and a same-origin Referrer-Policy. The policy allows no scripts, only the app's own style sheet (by its SHA-256 hash) and forms that post to the app. The page markup is unchanged. JSON, plain-text and redirect responses get no new headers. The README describes the headers.
+Every HTML response now has a Content-Security-Policy, X-Content-Type-Options nosniff, X-Frame-Options DENY and a same-origin Referrer-Policy. The policy allows no scripts, only the app's own style sheet (by its SHA-256 hash), images from the app itself and forms that post to the app. The page markup is unchanged. JSON, plain-text, CSV, image and redirect responses get no new headers. The README describes the headers, and duplicated out-of-date lines from earlier merges are removed from it.
+
+One difference from the approved spec: the policy also allows images from the app itself, because the main branch now serves a browser tab icon that the stricter policy would block.
 
 ## How verified
 
-After main was merged into the branch, npm test (114 of 114 passed) and npm run build passed. A code review found nothing. The security review was done by hand, as the security review command was not available. The AI review saw the list and new-request pages styled in screenshots, and form posts sent over HTTP returned 303 to the list. Nobody has submitted a form from a browser or read the browser console, and the styled error page was not screenshotted.
+On the branch with the latest merge of main, npm test (852 of 852 passed) and npm run build passed. A code review found nothing. The security review was done by hand, as the security review command was not available. Nobody has submitted a form from a browser or read the browser console. The earlier screenshots from the AI review were taken before this merge, so the calendar and person pages and the tab icon have not been looked at in a browser.
 
-- AC1: test/app.test.ts "security headers > are sent with" (the list page, the form page and the rejected request) - passed
+- AC1: test/app.test.ts "security headers > are sent with" (list, form, calendar, person and rejected request) - passed
 - AC2: test/app.test.ts "security headers > allow only its own styles and no script on" - passed
 - AC3: test/app.test.ts "security headers > allow only its own styles and no script on" (hash recomputed from the returned page) - passed
 - AC4: test/app.test.ts "security headers > allow only its own styles and no script on" - passed
 - AC5: manual check of the diff (views.ts and page() output unchanged, test changes are additions only) and the existing tests in npm test - passed
 - AC6: browser check of page appearance, policy violations and both forms - not verified
 
-To check AC6, open the list and new-request pages and confirm the styles apply with no style violation in the console (a blocked favicon request is expected). Then switch person, send a valid request, and send one with the last day before the first.
+To check AC6, open the list, new-request, calendar and person pages and confirm the styles apply, the tab icon shows and the console reports no violation. Then switch person, send a valid request, and send one with the last day before the first.
 
 ## Risk and rollback
 
-A wrong style hash would show the pages unstyled; a test guards against it. A later page that adds a script, image, font or style attribute will have it blocked until the policy is widened. Rollback is a revert of the commits, with no data involved.
+A wrong style hash would show the pages unstyled; a test guards against it. A later page that adds a script, font or style attribute will have it blocked until the policy is widened. Rollback is a revert of the commits, with no data involved.
 
 ## Out of scope
 

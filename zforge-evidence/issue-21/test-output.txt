@@ -6,23 +6,60 @@ $ npm test
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-leave/zforge-trial-leave[39m
 
- [32m✓[39m test/migrate.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 31[2mms[22m[39m
- [32m✓[39m test/days.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 7[2mms[22m[39m
- [32m✓[39m test/app.test.ts [2m([22m[2m45 tests[22m[2m)[22m[32m 220[2mms[22m[39m
- [32m✓[39m test/store.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 11[2mms[22m[39m
- [32m✓[39m test/rules.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m test/server.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 2700[2mms[22m[39m
-   [32m✓[39m server [2m(2)[22m
-     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 428[2mms[22m[39m
-   [32m✓[39m sandbox deploy [2m(10)[22m
-     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 411[2mms[22m[39m
-     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 414[2mms[22m[39m
-     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 404[2mms[22m[39m
+ [32m✓[39m test/open.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 2067[2mms[22m[39m
+   [32m✓[39m openDatabase while another process reads [2m(2)[22m
+     [33m[2m✓[22m[39m lets a write wait for the reader[33m 1038[2mms[22m[39m
+     [33m[2m✓[22m[39m lets a migration at startup wait for the reader[33m 1028[2mms[22m[39m
+ [32m✓[39m test/backup.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 2082[2mms[22m[39m
+   [32m✓[39m backup script [2m(15)[22m
+     [33m[2m✓[22m[39m waits while another process holds an exclusive lock[33m 1591[2mms[22m[39m
+ [32m✓[39m test/calendar-page.test.ts [2m([22m[2m40 tests[22m[2m)[22m[32m 257[2mms[22m[39m
+ [32m✓[39m test/store.test.ts [2m([22m[2m89 tests[22m[2m)[22m[32m 162[2mms[22m[39m
+[90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mruns as many statements for 5,000 requests as for none, one of them reading the requests
+[22m[39m2026-12-24T04:55:39.140Z GET / 200 4ms
 
-[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
-[2m      Tests [22m [1m[32m114 passed[39m[22m[90m (114)[39m
-[2m   Start at [22m 01:37:03
-[2m   Duration [22m 2.87s[2m (tests 89%, transform 6%, import 5%, worker 1%)[22m
+[90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mruns as many statements for 5,000 requests as for none, one of them reading the requests
+[22m[39m2026-12-24T04:55:39.160Z GET / 200 2ms
+
+[90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mruns as many statements for 5,000 requests as for none, one of them reading the requests
+[22m[39m2026-12-24T04:55:39.200Z GET / 200 61ms
+
+[90mstdout[2m | test/start-page.test.ts[2m > [22m[2mthe start page[2m > [22m[2mcounts the days of each request once and shows one page of rows
+[22m[39m2026-12-24T04:55:39.304Z GET / 200 30ms
+
+ [32m✓[39m test/start-page.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 213[2mms[22m[39m
+ [32m✓[39m test/migrate.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m test/days.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/rules.test.ts [2m([22m[2m85 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m test/calendar.test.ts [2m([22m[2m32 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m test/dates.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/app.test.ts [2m([22m[2m471 tests[22m[2m)[22m[33m 1765[2mms[22m[39m
+ [32m✓[39m test/csv.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/sort.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m test/count-statements.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/holidays.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/server.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 4399[2mms[22m[39m
+   [32m✓[39m copied app [2m(4)[22m
+     [33m[2m✓[22m[39m shows the version of its own package.json from any working directory[33m 308[2mms[22m[39m
+   [32m✓[39m server [2m(2)[22m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 333[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGINT[33m 347[2mms[22m[39m
+   [32m✓[39m sandbox deploy [2m(10)[22m
+     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 439[2mms[22m[39m
+     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 628[2mms[22m[39m
+     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGTERM[33m 364[2mms[22m[39m
+     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGINT[33m 368[2mms[22m[39m
+     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGHUP[33m 311[2mms[22m[39m
+     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 497[2mms[22m[39m
+ [32m✓[39m test/docs.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+[2m      Tests [22m [1m[32m852 passed[39m[22m[90m (852)[39m
+[2m   Start at [22m 04:55:35
+[2m   Duration [22m 4.58s[2m (tests 93%, transform 4%, import 3%, worker 1%)[22m
+
+[2m    Isolate [22m [33m17 workers spawned[39m[2m · ~94ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~437ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
 
 
 [exit 0]

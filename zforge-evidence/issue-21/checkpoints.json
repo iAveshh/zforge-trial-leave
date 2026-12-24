@@ -52,16 +52,22 @@
     "at": "2026-12-24T01:36:00.402Z"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T01:36:02.899Z",
+    "at": "2026-12-24T04:54:55.646Z",
     "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: at 0da598c 852 of 852 tests and the build pass, criteria 1-5 met, review and security review find nothing blocking. img-src 'self' departs from the approved spec (tab icon) and the approver should accept it knowingly. Criterion 6 (browser check) is not verified; a person checks it before merge.",
+    "at": "2026-12-24T04:55:17.821Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS, nothing blocking: sandbox deploy with a temporary database, no schema or dependency change, rollback is a revert. The recorded test-result.json predates the merge of main; npm test (114 of 114) and the build passed on the merged tree and the workflow records the tests again after this run. Criterion 6 (browser check) is not verified; a person should check it before merge.",
-    "at": "2026-12-24T01:36:27.972Z"
+    "summary": "APPROVE: nothing risky or irreversible; no data, schema, dependency or settings change, so a revert rolls it back. Criterion 6 (browser check) is still not verified. The stored test output predates the latest merge until the workflow overwrites it; confirm it passes before deploy.",
+    "at": "2026-12-24T04:55:20.658Z"
   }
 ]
