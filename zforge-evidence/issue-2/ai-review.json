@@ -1,0 +1,61 @@
+{
+  "round": 1,
+  "codeSig": "86a24c9be8ef77ba881869f5025edfd54ae3dc921ebb2e16515d9c1c33e6bdd1",
+  "at": "2026-12-24T00:55:59.456Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "86a24c9be8ef77ba881869f5025edfd54ae3dc921ebb2e16515d9c1c33e6bdd1",
+      "at": "2026-12-24T00:55:59.456Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "src/leave/holidays.ts:8-13 holds the four dates and names; GET /requests/new (200) lists all four; test/holidays.test.ts 'holds the f​ixed list, in date order' is in the passing run (121/121)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "POST /api/requests 2027-01-25 to 2027-01-29 returned 201 with days:4; test/days.test.ts 'does not count a holiday on a weekday' is in the passing run."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "days.ts:21 skips weekends regardless of the list, so a weekend holiday subtracts nothing; test 'is not changed by a holiday on a weekend' injects Sat and Sun holidays and passed. No listed date is on a weekend."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "2027-01-01 to 2027-01-03: POST /requests and POST /api/requests both returned 400 'The period has no working day'; GET /api/requests then returned []."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "GET /requests/new and the 400 form list the four in date order (app date 2026-12-24). Past-date and none-left cases: holidays.ts:17 filters date >= today; tests 'lists holidays from today on...' and 'says when none is left' passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "POST /api/requests returned days:4; GET /api/requests returned days:4; list page shows 4 (review-e2e-1.png). store.ts:41 and rules.ts:31 both use countLeaveDays."
+    }
+  ]
+}
