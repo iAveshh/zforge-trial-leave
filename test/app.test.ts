@@ -171,7 +171,7 @@ describe('the rest', () => {
     expect((await request(path, { method })).status).toBe(404);
   });
 
-  it.each(['/requests', '/act-as', '/api/requests'])('answers 413 to a body over 16 KB on %s', async (path) => {
+  it.each(['/requests', '/act-as', '/api/requests', '/api/requests/1/decision'])('answers 413 to a body over 16 KB on %s', async (path) => {
     const response = await request(path, { method: 'POST', body: 'x'.repeat(16 * 1024 + 1) });
     expect(response.status).toBe(413);
     expect(store.listRequests()).toEqual([]);
@@ -180,6 +180,82 @@ describe('the rest', () => {
   it('reads a body of exactly 16 KB', async () => {
     const json = JSON.stringify({ personId: 1, ...week });
     expect((await postJson(json.padEnd(16 * 1024))).status).toBe(201);
+  });
+});
+
+describe('API decisions', () => {
+  const decide = (id: number | string, body: string, type = 'application/json') =>
+    request(`/api/requests/${id}/decision`, { method: 'POST', body, headers: { 'content-type': type } });
+  const approve = JSON.stringify({ decision: 'approved', actorId: 6 });
+  const add = (personId = 2) => store.addRequest({ personId, ...week }).id;
+
+  it.each(['approved', 'declined'])('sets %s and returns the request', async (decision) => {
+    const id = add();
+    const response = await decide(id, JSON.stringify({ decision, actorId: 6 }));
+    expect(response.status).toBe(200);
+    const updated = await response.json();
+    expect(updated).toMatchObject({ id, status: decision });
+    expect(await (await request('/api/requests')).json()).toEqual([updated]);
+  });
+
+  it('accepts a charset on the content type', async () => {
+    expect((await decide(add(), approve, 'Application/JSON; charset=utf-8')).status).toBe(200);
+  });
+
+  it.each([
+    ['not JSON', '{"decision":'],
+    ['empty', ''],
+    ['a number', '7'],
+    ['null', 'null'],
+    ['an array', '[]'],
+    ['a wrong decision', JSON.stringify({ decision: 'maybe', actorId: 6 })],
+    ['without actorId', JSON.stringify({ decision: 'approved' })],
+    ['with a text actorId', JSON.stringify({ decision: 'approved', actorId: '6' })],
+  ])('answers 400 to a body that is %s', async (_name, body) => {
+    const response = await decide(add(), body);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: expect.any(String) });
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it.each([1, 99])('answers 403 to actor %d', async (actorId) => {
+    const response = await decide(add(), JSON.stringify({ decision: 'approved', actorId }));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: expect.any(String) });
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it("answers 403 to the manager's own request", async () => {
+    expect((await decide(add(6), approve)).status).toBe(403);
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it('answers 409 to a second answer and keeps the first', async () => {
+    const id = add();
+    await decide(id, approve);
+    const response = await decide(id, JSON.stringify({ decision: 'declined', actorId: 6 }));
+    expect(response.status).toBe(409);
+    expect(store.listRequests()).toMatchObject([{ status: 'approved' }]);
+  });
+
+  it.each(['999', '0', '-1', '1.5', 'abc', ''])('answers 404 to the id %j', async (id) => {
+    const response = await decide(id, approve);
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: expect.any(String) });
+  });
+
+  it.each(['text/plain', 'application/x-www-form-urlencoded', 'application/jsonx'])(
+    'answers 415 to the content type %s',
+    async (type) => {
+      expect((await decide(add(), approve, type)).status).toBe(415);
+      expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+    },
+  );
+
+  it('answers 415 without a content type', async () => {
+    const id = add();
+    const body = new TextEncoder().encode(approve);
+    expect((await request(`/api/requests/${id}/decision`, { method: 'POST', body })).status).toBe(415);
   });
 });
 

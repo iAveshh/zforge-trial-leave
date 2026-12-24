@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { LeaveStore } from '../db/store.js';
-import { ValidationError } from '../leave/rules.js';
+import { DecisionError, ValidationError } from '../leave/rules.js';
 import { newRequestPage, requestListPage } from './views.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -46,8 +46,37 @@ function currentPersonId(req: IncomingMessage, store: LeaveStore): number {
   return (people.find((person) => person.id === Number(cookie)) ?? people[0]!).id;
 }
 
+/** The order of the checks: body size, content type, path id, body, then the store's rules. */
+async function answerByApi(store: LeaveStore, req: IncomingMessage, res: ServerResponse, idText: string): Promise<void> {
+  const body = await readBody(req);
+  const type = (req.headers['content-type'] ?? '').split(';')[0]!.trim().toLowerCase();
+  // Another website cannot send this type from a visitor's browser without a CORS preflight.
+  if (type !== 'application/json') return sendJson(res, 415, { error: 'The content type must be application/json' });
+  const id = toId(idText);
+  if (Number.isNaN(id)) return sendJson(res, 404, { error: 'No such request' });
+  let input: unknown;
+  try {
+    input = JSON.parse(body);
+  } catch {
+    return sendJson(res, 400, { error: 'The body must be JSON' });
+  }
+  if (typeof input !== 'object' || input === null || Array.isArray(input)) {
+    return sendJson(res, 400, { error: 'The body must be a JSON object' });
+  }
+  const { decision, actorId } = input as Record<string, unknown>;
+  try {
+    return sendJson(res, 200, store.answerRequest(id, decision, actorId));
+  } catch (error) {
+    if (!(error instanceof DecisionError)) throw error;
+    return sendJson(res, error.status, { error: error.message });
+  }
+}
+
 async function handle(store: LeaveStore, req: IncomingMessage, res: ServerResponse): Promise<void> {
   const [path = '', ...query] = (req.url ?? '').split('?');
+
+  const apiDecision = /^\/api\/requests\/([^/]*)\/decision$/.exec(path);
+  if (req.method === 'POST' && apiDecision) return answerByApi(store, req, res, apiDecision[1]!);
 
   switch (`${req.method} ${path}`) {
     case 'GET /':
