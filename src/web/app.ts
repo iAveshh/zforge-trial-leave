@@ -6,6 +6,7 @@ import { checkPeriod, DecisionError, ValidationError } from '../leave/rules.js';
 import { isSortKey, sortRequests } from '../leave/sort.js';
 import { VERSION } from '../version.js';
 import { requestsCsv } from './csv.js';
+import { FAVICON_SVG } from './favicon.js';
 import {
   calendarErrorPage,
   calendarPage,
@@ -145,6 +146,7 @@ const KNOWN_PATHS: [RegExp, string][] = [
   [/^\/act-as$/, 'POST'],
   [/^\/export\.csv$/, 'GET'],
   [/^\/health$/, 'GET'],
+  [/^\/favicon\.(svg|ico)$/, 'GET'],
   [PERSON_PAGE, 'GET'],
   [PAGE_DECISION, 'POST'],
   [/^\/api\/people$/, 'GET'],
@@ -308,6 +310,12 @@ async function handle(
       res.end(csv);
       return;
     }
+
+    case 'GET /favicon.svg':
+      return send(res, 200, 'image/svg+xml', FAVICON_SVG);
+
+    case 'GET /favicon.ico':
+      return redirect(res, '/favicon.svg');
 
     case 'GET /health':
       return sendJson(res, 200, { ok: true, version: VERSION, schema });

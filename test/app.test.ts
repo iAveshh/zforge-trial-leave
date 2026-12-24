@@ -1163,6 +1163,8 @@ describe('wrong method', () => {
     ['/act-as', 'POST'],
     ['/export.csv', 'GET'],
     ['/health', 'GET'],
+    ['/favicon.svg', 'GET'],
+    ['/favicon.ico', 'GET'],
     ['/people/1', 'GET'],
     ['/people/999', 'GET'],
     ['/people/abc', 'GET'],
@@ -1681,5 +1683,56 @@ describe('paging', () => {
     expect(html).not.toContain('No leave requests yet.');
     expect(html).not.toContain('<table>');
     expect(pageLinks(html)).toEqual([`Back to the last page ${lastPage}`]);
+  });
+});
+
+describe('favicon', () => {
+  it('serves an SVG icon at /favicon.svg', async () => {
+    const response = await request('/favicon.svg');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('image/svg+xml; charset=utf-8');
+    const svg = await response.text();
+    expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" [\s\S]*<\/svg>\n$/);
+    expect(svg).not.toMatch(/<script|<text|href|url\(/);
+  });
+
+  it('serves the icon without reading the database', async () => {
+    const listPeople = vi.spyOn(store, 'listPeople');
+    expect((await request('/favicon.svg', { headers: { cookie: 'act_as=2' } })).status).toBe(200);
+    expect(listPeople).not.toHaveBeenCalled();
+  });
+
+  it('redirects /favicon.ico to the SVG icon', async () => {
+    const listPeople = vi.spyOn(store, 'listPeople');
+    const response = await request('/favicon.ico', { headers: { cookie: 'act_as=2' } });
+    expect(response.status).toBe(303);
+    expect(response.headers.get('location')).toBe('/favicon.svg');
+    expect(listPeople).not.toHaveBeenCalled();
+  });
+
+  it('ends at the icon when the /favicon.ico redirect is followed', async () => {
+    const response = await fetch(`${base}/favicon.ico`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('image/svg+xml; charset=utf-8');
+  });
+
+  it('links the icon in the head of every HTML page, error pages included', async () => {
+    const responses = await Promise.all([
+      request('/'),
+      request('/?page=2'),
+      request('/?personId=abc'),
+      request('/?personId=999'),
+      request('/calendar'),
+      request('/calendar?month=abc'),
+      request('/requests/new'),
+      postForm('/requests', { startDate: '', endDate: '' }),
+      request('/people/1'),
+      request('/people/999'),
+    ]);
+    expect(responses.map((response) => response.status)).toEqual([200, 200, 400, 404, 200, 400, 200, 400, 200, 404]);
+    for (const response of responses) {
+      const head = /<head>([\s\S]*?)<\/head>/.exec(await response.text())?.[1];
+      expect(head).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml">');
+    }
   });
 });
