@@ -1,0 +1,67 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:42:06.811Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Tightened the spec: names differing only in letter case count as equal; AC7 now covers different letter case, plain text without echo, and empty list. Request-id tie-break stays a design detail; no visible mark of the current column, noted in the spec.",
+    "at": "2026-12-24T00:42:22.863Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:50:01.929Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all 7 criteria and the README point covered, expected orders and failing-test predictions checked by reading the code (tests not run). No changes to the plan.",
+    "at": "2026-12-24T00:50:24.297Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:01:39.605Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all 7 criteria met and tested, sort value limited to the three keys and never reaches SQL or HTML. Stored test output predates the small refactor commit; tests and build passed after it and the workflow reruns them. Manual security review only; no browser or screen reader check.",
+    "at": "2026-12-24T01:01:57.887Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:32:47.938Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change complete and safe for human review. All 7 criteria met; sort value limited to three keys and never reaches SQL or HTML. Stored test output predates the merge of main; npm test (124 passed) and build passed on the merged tree and the workflow reruns them. No screen reader or manual browser check.",
+    "at": "2026-12-24T01:33:09.023Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:33:12.190Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete and nothing irreversible (sandbox deploy on localhost with a temporary database; no schema, data or dependency change; revert to roll back). The health check does not load the list page; tests cover it. Depends on the workflow rerun of tests and build passing, as the stored output predates the merge of main.",
+    "at": "2026-12-24T01:33:14.094Z"
+  }
+]
