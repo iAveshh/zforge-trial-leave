@@ -47,6 +47,7 @@ The people, ordered by `id`.
 | `id` | number | id of the person |
 | `name` | string | name |
 | `role` | string | `employee` or `manager` |
+| `allowanceDays` | number | days of leave per year, a whole number, 0 or more; 25 by default |
 
 **Errors:**
 
@@ -64,12 +65,12 @@ Status `200`:
 
 ```json
 [
-  { "id": 1, "name": "Asha Verma", "role": "employee" },
-  { "id": 2, "name": "Ben Okafor", "role": "employee" },
-  { "id": 3, "name": "Carla Mendes", "role": "employee" },
-  { "id": 4, "name": "Dmitri Sokolov", "role": "employee" },
-  { "id": 5, "name": "Elin Haugen", "role": "employee" },
-  { "id": 6, "name": "Farid Haddad", "role": "manager" }
+  { "id": 1, "name": "Asha Verma", "role": "employee", "allowanceDays": 25 },
+  { "id": 2, "name": "Ben Okafor", "role": "employee", "allowanceDays": 25 },
+  { "id": 3, "name": "Carla Mendes", "role": "employee", "allowanceDays": 25 },
+  { "id": 4, "name": "Dmitri Sokolov", "role": "employee", "allowanceDays": 25 },
+  { "id": 5, "name": "Elin Haugen", "role": "employee", "allowanceDays": 25 },
+  { "id": 6, "name": "Farid Haddad", "role": "manager", "allowanceDays": 25 }
 ]
 ```
 
