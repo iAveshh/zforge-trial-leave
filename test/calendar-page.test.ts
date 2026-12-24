@@ -168,6 +168,19 @@ describe('calendar page', () => {
     }
   });
 
+  it('gives only a holiday a double border, in both layouts', async () => {
+    const { html } = await get('/calendar?month=2027-01');
+    const styles = /<style>([\s\S]*)<\/style>/.exec(html)![1]!;
+    const [narrow = '', wide = ''] = styles.split('@media (min-width: 40rem)');
+    // Two classes beat the single class of .day, so its border in the wide layout does not win.
+    expect(narrow).toContain('.day.holiday { border: 3px double #1f2933; }');
+    expect(narrow).toContain('.holiday-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }');
+    expect(wide).not.toContain('.holiday ');
+    expect(wide).not.toContain('.holiday.');
+    expect(styles.match(/double/g)).toHaveLength(1);
+    expect(styles).toContain('.weekend { background: #eef1f4; color: #52606d; }');
+  });
+
   it('is linked from the header of every page, in a header that can wrap', async () => {
     for (const path of ['/', '/requests/new', '/calendar', '/calendar?month=bad']) {
       const { html } = await get(path);
