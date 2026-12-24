@@ -74,7 +74,7 @@ A person can cancel their own pending request, with the Cancel button in the lis
 
 The JSON routes, with their fields, examples and errors, are described in [docs/api.md](docs/api.md).
 
-The export holds all requests, or those with at least one day in the period. `from` and `to` are optional `YYYY-MM-DD` dates: leave a parameter out rather than empty. A date that is not real, or a `to` before `from`, is answered with 400. Two things may be unexpected: a name that starts with `=`, `+`, `-`, `@`, a tab or a line break gets a `'` in front, so that a spreadsheet does not run it as a formula; and Days counts the whole request, also when the period cuts it.
+The export holds all requests, or those with at least one day in the period. Its columns are `Name`, `First day`, `Last day`, `Days`, `Type` and `Status`; `Type` is `holiday`, `sick` or `other`. `from` and `to` are optional `YYYY-MM-DD` dates: leave a parameter out rather than empty. A date that is not real, or a `to` before `from`, is answered with 400. Two things may be unexpected: a name that starts with `=`, `+`, `-`, `@`, a tab or a line break gets a `'` in front, so that a spreadsheet does not run it as a formula; and Days counts the whole request, also when the period cuts it.
 
 ## Request log
 
