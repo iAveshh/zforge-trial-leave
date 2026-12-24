@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:52:11.554Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer APPROVE: spec covers the ticket and matches the code. Minor gaps applied: added a criterion for the plain-text 404 paths and noted that switching Acting as still goes to the list. For the plan: test tie order with requests added out of date order, and check long-name wrapping in CSS.",
+    "at": "2026-12-24T00:52:33.601Z"
+  }
+]
