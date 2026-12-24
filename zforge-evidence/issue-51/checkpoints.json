@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:08:51.010Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS: the planned overflow hidden would break the existing no-clipping test, and the automated checks for criteria 4 and 5 were not stated. Both addressed: overflow dropped, that assertion stays unchanged, and the test assertions are listed.",
+    "at": "2026-12-24T02:09:15.714Z"
+  }
+]
