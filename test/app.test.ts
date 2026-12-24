@@ -1,6 +1,6 @@
 import type { AddressInfo } from 'node:net';
 import type { DatabaseSync } from 'node:sqlite';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openDatabase } from '../src/db/open.js';
 import { LeaveStore } from '../src/db/store.js';
 import { createApp } from '../src/web/app.js';
@@ -11,16 +11,19 @@ let db: DatabaseSync;
 let store: LeaveStore;
 let server: ReturnType<typeof createApp>;
 let base: string;
+let lines: string[];
 
 beforeEach(async () => {
   db = openDatabase(':memory:', migrations).db;
   store = new LeaveStore(db);
-  server = createApp(store);
+  lines = [];
+  server = createApp(store, (line) => lines.push(line));
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   server.closeAllConnections();
   await new Promise((resolve) => server.close(resolve));
   db.close();
@@ -180,6 +183,69 @@ describe('the rest', () => {
   it('reads a body of exactly 16 KB', async () => {
     const json = JSON.stringify({ personId: 1, ...week });
     expect((await postJson(json.padEnd(16 * 1024))).status).toBe(201);
+  });
+});
+
+describe('request log', () => {
+  /** The line is written when the response closes, which can be after the client has it. */
+  const logged = async (count: number) => {
+    await vi.waitFor(() => expect(lines).toHaveLength(count));
+    return lines;
+  };
+  /** A line without its time and duration. */
+  const what = (line: string) => line.split(' ').slice(1, -1).join(' ');
+
+  it('writes time, method, path, status and milliseconds', async () => {
+    const before = Date.now();
+    await request('/api/people');
+    const [line] = await logged(1);
+    const after = Date.now();
+    expect(line).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z GET \/api\/people 200 \d+ms$/);
+    const time = Date.parse(line!.split(' ')[0]!);
+    expect(time).toBeGreaterThanOrEqual(before);
+    expect(time).toBeLessThanOrEqual(after);
+  });
+
+  it('leaves the query out of the path', async () => {
+    await request('/api/requests?personId=2');
+    expect((await logged(1)).map(what)).toEqual(['GET /api/requests 200']);
+  });
+
+  it('logs the status that was sent', async () => {
+    await postForm('/act-as', { personId: '6' });
+    await request('/api/requests?personId=abc');
+    await request('/nothing');
+    await request('/requests', { method: 'POST', body: 'x'.repeat(16 * 1024 + 1) });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(store, 'listPeople').mockImplementation(() => {
+      throw new Error('broken');
+    });
+    await request('/api/people');
+    expect((await logged(5)).map(what)).toEqual([
+      'POST /act-as 303',
+      'GET /api/requests 400',
+      'GET /nothing 404',
+      'POST /requests 413',
+      'GET /api/people 500',
+    ]);
+  });
+
+  it('leaves out GET /health only', async () => {
+    await request('/health');
+    await request('/health?from=monitor');
+    await request('/health', { method: 'POST' });
+    expect((await logged(1)).map(what)).toEqual(['POST /health 404']);
+  });
+
+  it('keeps what was typed out of the log', async () => {
+    const marker = 'MARKER7f3a';
+    const cookie = `act_as=1; note=${marker}`;
+    await postForm(`/requests?note=${marker}`, { startDate: marker, endDate: marker, note: marker }, cookie);
+    await postForm('/act-as', { personId: marker }, cookie);
+    await postJson(JSON.stringify({ personId: 1, startDate: marker, endDate: marker, note: marker }));
+    await postJson(`{"note": "${marker}`);
+    await request(`/api/requests?personId=${marker}`, { headers: { cookie } });
+    expect((await logged(5)).join('\n')).not.toContain(marker);
   });
 });
 

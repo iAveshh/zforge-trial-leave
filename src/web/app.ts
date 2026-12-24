@@ -39,6 +39,21 @@ function redirect(res: ServerResponse, location: string, headers: Record<string,
 /** A positive whole number written in digits, or NaN. */
 const toId = (text: string) => (/^[1-9]\d*$/.test(text) ? Number(text) : NaN);
 
+/** The request target up to the first `?`. Routing and the log both use it. */
+const pathOf = (req: IncomingMessage) => (req.url ?? '').split('?', 1)[0]!;
+
+/** Writes one line when the response closes. Only the method and the path are read from the request. */
+function logRequest(req: IncomingMessage, res: ServerResponse, log: (line: string) => void): void {
+  const path = pathOf(req);
+  const { method } = req;
+  if (method === 'GET' && path === '/health') return;
+  const time = new Date().toISOString();
+  const started = performance.now();
+  res.once('close', () => {
+    log(`${time} ${method} ${path} ${res.statusCode} ${Math.round(performance.now() - started)}ms`);
+  });
+}
+
 /** The person named by the act_as cookie, or else the first one. This is a demo sign-in, not security. */
 function currentPersonId(req: IncomingMessage, store: LeaveStore): number {
   const cookie = /(?:^|;\s*)act_as=(\d+)(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
@@ -47,7 +62,8 @@ function currentPersonId(req: IncomingMessage, store: LeaveStore): number {
 }
 
 async function handle(store: LeaveStore, req: IncomingMessage, res: ServerResponse): Promise<void> {
-  const [path = '', ...query] = (req.url ?? '').split('?');
+  const path = pathOf(req);
+  const query = (req.url ?? '').split('?').slice(1);
 
   switch (`${req.method} ${path}`) {
     case 'GET /':
@@ -113,8 +129,9 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
   }
 }
 
-export function createApp(store: LeaveStore): Server {
+export function createApp(store: LeaveStore, log: (line: string) => void = () => {}): Server {
   return createServer((req, res) => {
+    logRequest(req, res, log);
     handle(store, req, res).catch((error: unknown) => {
       if (error instanceof BodyTooLarge) return sendText(res, 413, 'The request body is too large');
       console.error(error);
