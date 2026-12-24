@@ -39,9 +39,22 @@
     "at": "2026-12-24T00:59:37.375Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:35:15.483Z",
+    "advisorError": "no advisor tool available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: matches the spec design, all 7 criteria tested, README merge resolved correctly; 110 tests and build pass on the merged code (run in this verify run). Open limits are disclosed and do not block human review.",
+    "at": "2026-12-24T01:35:41.548Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence complete; the deploy is a throwaway sandbox with a temporary database and /health check, nothing irreversible; no schema or dependency change, rollback is a revert.",
-    "at": "2026-12-24T00:59:43.716Z"
+    "summary": "APPROVE: verified evidence complete; no schema, data or dependency change; sandbox deploy uses a temporary database and a revert rolls back. Nothing risky or irreversible found.",
+    "at": "2026-12-24T01:35:43.438Z"
   }
 ]
