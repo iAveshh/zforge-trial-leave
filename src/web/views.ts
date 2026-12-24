@@ -1,7 +1,19 @@
 import type { LeaveRequest, Person } from '../db/store.js';
 import { escapeHtml, page } from './html.js';
 
-export function requestListPage(requests: LeaveRequest[], people: Person[], currentPersonId: number): string {
+export const PAGE_SIZE = 50;
+
+const pageLink = (to: number, text: string) => `<a href="/?page=${to}">${text}</a>`;
+
+const pagingNav = (links: string[]) =>
+  links.length === 0 ? '' : `\n<nav aria-label="Pages">${links.join(' ')}</nav>`;
+
+export function requestListPage(
+  requests: LeaveRequest[],
+  people: Person[],
+  currentPersonId: number,
+  { pageNumber, lastPage }: { pageNumber: number; lastPage: number },
+): string {
   const rows = requests
     .map(
       (request) => `<tr>
@@ -21,7 +33,10 @@ export function requestListPage(requests: LeaveRequest[], people: Person[], curr
 ${rows}
 </tbody>
 </table>`;
-  return page('Leave requests', body, people, currentPersonId);
+  const links: string[] = [];
+  if (pageNumber > 1) links.push(pageLink(pageNumber - 1, 'Previous page'));
+  if (pageNumber < lastPage) links.push(pageLink(pageNumber + 1, 'Next page'));
+  return page('Leave requests', body + pagingNav(links), people, currentPersonId);
 }
 
 export function newRequestPage(

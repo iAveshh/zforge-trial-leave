@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { LeaveStore } from '../db/store.js';
 import { ValidationError } from '../leave/rules.js';
-import { newRequestPage, requestListPage } from './views.js';
+import { newRequestPage, PAGE_SIZE, requestListPage } from './views.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
 
@@ -54,7 +54,12 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
       const wanted = new URLSearchParams(query.join('?')).get('page');
       const pageNumber = wanted === null ? 1 : toId(wanted);
       if (Number.isNaN(pageNumber)) return sendText(res, 400, 'page must be a positive whole number');
-      return sendHtml(res, 200, requestListPage(store.listRequests(), store.listPeople(), currentPersonId(req, store)));
+      const lastPage = Math.max(1, Math.ceil(store.countRequests() / PAGE_SIZE));
+      // A page after the last one is not queried: its offset may be too large for SQLite.
+      const requests =
+        pageNumber > lastPage ? [] : store.listRequestsSlice(PAGE_SIZE, (pageNumber - 1) * PAGE_SIZE);
+      const paging = { pageNumber, lastPage };
+      return sendHtml(res, 200, requestListPage(requests, store.listPeople(), currentPersonId(req, store), paging));
     }
 
     case 'GET /requests/new':

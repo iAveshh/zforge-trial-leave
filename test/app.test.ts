@@ -36,6 +36,31 @@ const postJson = (body: string) =>
 
 const week = { startDate: '2027-01-04', endDate: '2027-01-08' };
 
+/** The date of the Monday that is `weeks` weeks after 2027-01-04. */
+const monday = (weeks: number) => new Date(Date.UTC(2027, 0, 4 + 7 * weeks)).toISOString().slice(0, 10);
+
+/** Adds one request on each of the first `count` Mondays, latest first, so that id order is not date order. */
+function addRequests(count: number) {
+  for (let i = count - 1; i >= 0; i--) store.addRequest({ personId: 1, startDate: monday(i), endDate: monday(i) });
+}
+
+const mondays = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => monday(from + i));
+
+const rows = (html: string) =>
+  [...html.matchAll(/<tr>\n<td>(.*?)<\/td>\n<td><span class="date">(.*?)<\/span>/g)].map((match) => ({
+    name: match[1],
+    start: match[2],
+  }));
+
+const pageLinks = (html: string) =>
+  [...html.matchAll(/<a href="\/\?page=(\d+)">(.*?)<\/a>/g)].map((match) => `${match[2]} ${match[1]}`);
+
+const listPage = async (path: string) => {
+  const response = await request(path);
+  expect(response.status).toBe(200);
+  return response.text();
+};
+
 describe('pages', () => {
   it('lists requests with name, dates, days and status', async () => {
     store.addRequest({ personId: 2, ...week });
@@ -198,5 +223,48 @@ describe('the rest', () => {
 describe('escapeHtml', () => {
   it('escapes the five special characters', () => {
     expect(escapeHtml(`&<>"'`)).toBe('&amp;&lt;&gt;&quot;&#39;');
+  });
+});
+
+describe('paging', () => {
+  it('says there are no requests, without links', async () => {
+    const html = await listPage('/');
+    expect(html).toContain('No leave requests yet.');
+    expect(html).not.toContain('<nav aria-label="Pages">');
+  });
+
+  it('shows 50 requests on one page, without links', async () => {
+    addRequests(50);
+    const html = await listPage('/');
+    expect(rows(html).map((row) => row.start)).toEqual(mondays(0, 50));
+    expect(html).not.toContain('<nav aria-label="Pages">');
+  });
+
+  it('puts the 51st request on page 2', async () => {
+    addRequests(51);
+    const first = await listPage('/');
+    expect(rows(first).map((row) => row.start)).toEqual(mondays(0, 50));
+    expect(pageLinks(first)).toEqual(['Next page 2']);
+    expect(await listPage('/?page=1')).toBe(first);
+    const second = await listPage('/?page=2');
+    expect(rows(second).map((row) => row.start)).toEqual(mondays(50, 51));
+    expect(pageLinks(second)).toEqual(['Previous page 1']);
+  });
+
+  it('links both ways from a middle page and shows every request once', async () => {
+    addRequests(101);
+    const pages = [await listPage('/?page=1'), await listPage('/?page=2'), await listPage('/?page=3')];
+    expect(pages.flatMap((html) => rows(html).map((row) => row.start))).toEqual(mondays(0, 101));
+    expect(pages.map(pageLinks)).toEqual([['Next page 2'], ['Previous page 1', 'Next page 3'], ['Previous page 2']]);
+    expect(pages[1]).toContain('<nav aria-label="Pages">');
+  });
+
+  it('keeps id order for one start date across a page boundary', async () => {
+    addRequests(49);
+    const sameDay = { startDate: monday(49), endDate: monday(49) };
+    store.addRequest({ personId: 2, ...sameDay });
+    store.addRequest({ personId: 3, ...sameDay });
+    expect(rows(await listPage('/'))[49]).toEqual({ name: store.getPerson(2)!.name, start: monday(49) });
+    expect(rows(await listPage('/?page=2'))).toEqual([{ name: store.getPerson(3)!.name, start: monday(49) }]);
   });
 });
