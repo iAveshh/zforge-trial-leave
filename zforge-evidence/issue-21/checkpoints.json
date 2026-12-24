@@ -39,16 +39,29 @@
     "at": "2026-12-24T00:54:14.597Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:35:42.555Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: on the tree with main merged, 114 of 114 tests and the build pass, criteria 1-5 are met, review and security review find nothing. Criterion 6 (browser check of forms and console) is not verified; a person must check it before merge.",
+    "at": "2026-12-24T01:36:00.402Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T00:54:23.109Z",
+    "at": "2026-12-24T01:36:02.899Z",
     "advisorError": "No advisor tool is available in this run"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence complete and consistent; the deploy is a local sandbox with a temporary database, no persistent data or migration, and rollback is a revert. Criterion 6 (browser check) is not verified and should be checked before merge.",
-    "at": "2026-12-24T00:54:43.952Z"
+    "summary": "CONCERNS, nothing blocking: sandbox deploy with a temporary database, no schema or dependency change, rollback is a revert. The recorded test-result.json predates the merge of main; npm test (114 of 114) and the build passed on the merged tree and the workflow records the tests again after this run. Criterion 6 (browser check) is not verified; a person should check it before merge.",
+    "at": "2026-12-24T01:36:27.972Z"
   }
 ]

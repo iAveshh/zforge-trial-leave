@@ -10,7 +10,7 @@ Every HTML response now has a Content-Security-Policy, X-Content-Type-Options no
 
 ## How verified
 
-npm test (114 of 114 passed) and npm run build passed. A code review found nothing. The security review was done by hand, as the security review command was not available. No browser check was done.
+After main was merged into the branch, npm test (114 of 114 passed) and npm run build passed. A code review found nothing. The security review was done by hand, as the security review command was not available. The AI review saw the list and new-request pages styled in screenshots, and form posts sent over HTTP returned 303 to the list. Nobody has submitted a form from a browser or read the browser console, and the styled error page was not screenshotted.
 
 - AC1: test/app.test.ts "security headers > are sent with" (the list page, the form page and the rejected request) - passed
 - AC2: test/app.test.ts "security headers > allow only its own styles and no script on" - passed
