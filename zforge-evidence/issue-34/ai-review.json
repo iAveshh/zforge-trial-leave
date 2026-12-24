@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "b28919d18033ac222eeb9f2d3b7063834024d44a3465e7422ca826e5f6a42757",
-  "at": "2026-12-24T01:48:48.517Z",
+  "at": "2026-12-24T01:50:59.697Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -25,10 +25,10 @@
       "suggestion": "Add to \"How verified\": `npm run typecheck` (which checks the tests and runs in CI) was not run; check the CI result before merging.",
       "status": "accepted",
       "evidence": ".github/workflows/ci.yml:21 `- run: npm run typecheck`; package.json:10 `\"build\": \"tsc -p tsconfig.build.json\"`; test-result.json command `npm test && npm run build`; plan.md: \"There is no type check of the tests in a run\".",
+      "closedAt": "2026-12-24T01:49:40.350Z",
       "raisedRound": 1,
       "closedRound": 1,
-      "closedBy": "reply",
-      "closedAt": "2026-12-24T01:49:40.350Z"
+      "closedBy": "reply"
     }
   ],
   "e2e": {
@@ -51,18 +51,31 @@
         "low": 1,
         "decision": 1
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "b28919d18033ac222eeb9f2d3b7063834024d44a3465e7422ca826e5f6a42757",
+      "at": "2026-12-24T01:50:59.697Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Migration 002 only adds `type TEXT NOT NULL DEFAULT 'holiday'` with a CHECK. test/migrate.test.ts 'gives the requests of the previous version the type holiday and changes nothing else' compares whole rows; migrate tests passed (20)."
+      "evidence": "Existing rows must become holiday, otherwise unchanged: 002_add_leave_type.sql only adds the column with DEFAULT 'holiday'; test/migrate.test.ts compares whole rows, and migrate tests passed (20) in test-output.txt."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "POST /api/requests with sick, other and holiday each answered 201 with that type; GET /api/requests returned the same values for ids 1, 2 and 3."
+      "evidence": "POST /api/requests with sick, other and holiday each answered 201 with that type; GET /api/requests returned the same for ids 1, 2 and 3."
     },
     {
       "criterion": 3,
@@ -77,32 +90,32 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "GET /requests/new: `&lt;label for=\"type\">Type&lt;/label>` and a select with holiday (selected), sick, other; screenshot review-e2e-2.png shows holiday chosen."
+      "evidence": "GET /requests/new has label for=\"type\" and a select with holiday (selected), sick, other; review-e2e-2.png shows holiday chosen."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Form POST /requests with type=sick answered 303 and was stored as sick (id 5); without a type field answered 303 and was stored as holiday (id 6)."
+      "evidence": "Form POST /requests with type=sick answered 303 and was stored as sick (id 5); without type answered 303 and was stored as holiday (id 6)."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Form POST with type=vacation answered 400 with the type error and values 2027-03-01 and 2027-03-02 kept; GET /api/requests has no such request."
+      "evidence": "Form POST with type=vacation answered 400 with the type error and dates 2027-03-01 and 2027-03-02 kept; GET /api/requests holds no such request."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Form POST with end before start and type=other answered 400 with the date error and `&lt;option value=\"other\" selected>`."
+      "evidence": "Form POST with end before start and type=other answered 400 with the date error and option value=\"other\" selected."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Screenshot review-e2e-1.png: a Type column between Name and Dates shows sick, other and holiday for the stored requests."
+      "evidence": "review-e2e-1.png: a Type column between Name and Dates shows sick, other and holiday for the stored requests."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "docs/api.md:33 response field, :133 optional request field, :154 new error between the working-day and person errors; README.md:48 names the optional type and its values."
+      "evidence": "docs/api.md has the response field, the optional request field and the new error between the working-day and person errors (test/docs.test.ts, 2 passed); README.md:48 names the optional type and its values."
     },
     {
       "criterion": 11,
@@ -112,7 +125,7 @@
     {
       "criterion": 12,
       "verdict": "met",
-      "evidence": "Judged from CSS and markup: table width 100%, 14px below 30rem (html.ts:28), names wrap anywhere, only single dates are nowrap, so the five columns' minimum is well under 351px. No 375px browser check is possible here."
+      "evidence": "Judged from CSS and markup, as the criterion allows (no 375px browser here): table width 100%, 14px below 30rem (html.ts:28), names wrap anywhere, only single dates are nowrap, so five columns fit in 351px."
     }
   ]
 }
