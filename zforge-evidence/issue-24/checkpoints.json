@@ -52,16 +52,29 @@
     "at": "2026-12-24T01:34:21.872Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:06:06.502Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all nine criteria are implemented and tested, 506 of 506 tests and the build pass after the merge of main, inputs are escaped or bound. Non-blocking: PR 75 already appears merged, so the added test commit f11d95f is on the branch only; half-day display on the person page and 375px wrap are untested.",
+    "at": "2026-12-24T02:06:25.198Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T01:34:25.256Z",
+    "at": "2026-12-24T02:06:28.194Z",
     "advisorError": "No advisor tool is available in this run"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence is sufficient, nothing irreversible; no migration, schema change or new dependency, rollback is reverting the pull request. The sandbox deploy only checks /health, so the new page rests on the tests.",
-    "at": "2026-12-24T01:34:25.796Z"
+    "summary": "APPROVE: evidence is sufficient and the sandbox deploy is not risky or irreversible; temporary database, no schema or dependency change. Non-blocking: PR 75 appears already merged, so test commit f11d95f is on the branch only; deploy.json predates it.",
+    "at": "2026-12-24T02:06:51.724Z"
   }
 ]

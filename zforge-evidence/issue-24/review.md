@@ -1,14 +1,14 @@
 # Review of issue-24
 
-Base: origin/main. Verified again after main was merged into the branch. Changed product files: README.md, src/web/app.ts, src/web/html.ts, src/web/views.ts, test/app.test.ts.
+Verified again after main was merged into the branch by hand (commit 4d3d6b9). PR 75 already appears merged into origin/main (merge commit 8382bac), with the same content as 4d3d6b9, so the change was read as `git diff 50966ea HEAD`, 50966ea being main before that merge.
 
 ## Method
 
-The diff against origin/main was read against the nine acceptance criteria. `/code-review low` was run and returned no findings. `/simplify` was not run; reuse and dead code were checked by reading the diff.
+The product and test diff was read against the nine acceptance criteria, together with the merged `app.ts`, `views.ts` and `html.ts`. `/code-review low 50966ea...HEAD` was run and returned no findings. `/simplify` was not run; reuse and dead code were checked by reading.
 
 ## Test output
 
-After the merge, `npm test`: 123 of 123 tests passed, and `npm run build` succeeded. Both were run in this verify run.
+`npm test`: 506 of 506 tests passed, and `npm run build` succeeded, both after the added test.
 
 ## Spec compliance
 
@@ -16,16 +16,16 @@ Criteria 1 to 9 are each met in the code and have a test in the `person page` bl
 
 ## Correctness and quality
 
-- Non-id segments become NaN, which matches no row: 404 page (tested for abc, 0, 01, 1.5).
-- Newest-first is a reversed copy of the store's `start_date, id` order; the list and API order are unchanged.
-- The merge from main changed no file under src or test; the README diff against main is still the one added route row.
-- No unrelated changes and no dead code found.
+- The person page reuses `period()`, so a half-day request shows its date and part of the day. No test covers a half day on this page.
+- The list link keeps the "you" marker and the person filter working.
+- The list and API order are unchanged; the page reverses a copy of the store's `start_date, id` order.
 
 ## Findings
 
-No defect found, so no code was changed.
+1. Fixed (commit f11d95f, pushed to the PR branch): after the merge, overlapping requests are refused and the test dates had been changed, so no test covered two requests with the same start date (criterion 3). A test was added with a declined request followed by a new one.
 
-Notes, not fixed (open, non-blocking):
+## Open, non-blocking
 
-- The long-name wrap test only checks the CSS string. The 375 pixel layout was not checked in a browser by this review.
-- The person route calls `listPeople` twice (once through `currentPersonId`), the same pattern the other pages use.
+- Commit f11d95f was made after PR 75 was merged, so it is on the branch only and not on main.
+- The 375 pixel layout was not checked in a browser; the test only checks the CSS string. The earlier end to end run (review-e2e.md) was made before the merge and was not repeated.
+- The person page does not show a request's note or the person's team, both of which came from main; the spec asks for neither.
