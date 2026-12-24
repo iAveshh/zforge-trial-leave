@@ -149,6 +149,12 @@ describe('pages', () => {
     expect(html).toMatch(/\.note \{[^}]*overflow-wrap: anywhere/);
   });
 
+  it('keeps a long note from widening its column', async () => {
+    const html = await (await request('/')).text();
+    // A zero width keeps the note out of the column sizes; the minimum then fills the cell.
+    expect(html).toMatch(/\.note \{[^}]*\bwidth: 0; min-width: 100%;/);
+  });
+
   it('shows a note holding HTML as text', async () => {
     store.addRequest({ personId: 1, ...week, note: '<script>alert(1)</script>' });
     const html = await (await request('/')).text();
