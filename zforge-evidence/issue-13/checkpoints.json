@@ -24,5 +24,24 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: all four acceptance criteria covered, new tests fail before implementation, tree stays green (from reading, tests not run). One wording fix applied: the expected red status of the does-not-start cases.",
     "at": "2026-12-24T00:49:31.036Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:58:03.486Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all four acceptance criteria met and tested, 111 of 111 tests and the build passed, no open review or security finding. Limits: footer not viewed in a browser, security review done by hand without a scanner.",
+    "at": "2026-12-24T00:58:35.528Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete; the sandbox deploy starts on localhost with a temporary database and only checks health, so nothing is irreversible. The deploy check looks at status only; the version value is covered by the copied-app tests.",
+    "at": "2026-12-24T00:58:37.628Z"
   }
 ]
