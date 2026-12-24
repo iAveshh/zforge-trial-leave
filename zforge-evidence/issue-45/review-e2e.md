@@ -1,13 +1,17 @@
 # End to end, issue-45
 
-Data: requests added through POST /api/requests; 2 approved, 4 declined, 5 cancelled.
+Data: requests 1-7 created through `POST /api/requests`; 2 approved, 6 declined, 7 cancelled.
 
-1. Pass: GET /leave.ics answered 200 with text/calendar; charset=utf-8 and the calendar frame. CRLF is covered by test/app.test.ts.
-2. Pass: events for requests 1, 2 and 3 only; no STATUS; same UIDs on a second read.
-3. Pass: all-day events with the start date and the name. The half day is titled without its part (finding f-2, against decision d-2; review-e2e-1.png shows the calendar page's title).
-4. Pass: DTEND across a year end and 29 February.
-5. Pass (unit tests only): no route adds a name.
-6. Pass (unit tests only): no route adds a long name.
-7. Pass: empty calendar before any request.
-8. Pass (unit test only): POST with 9999-12-31 answers 400, so it cannot be tried live.
-9. Pass (files read): README.md and docs/api.md describe the route.
+1. Status, type, frame: pass. `GET /leave.ics` 200, `text/calendar; charset=utf-8`; CRLF judged from the code and the app test.
+2. One event per pending or approved request: pass. Events for 1-5 only, unique UIDs, same over two reads, DTSTAMP = createdAt, no STATUS.
+3. All-day, start date, title: pass. Half days are `Carla Mendes\, morning` and `Elin Haugen\, afternoon`; `review-e2e-1.png` shows the calendar page wording.
+4. Exclusive DTEND: pass. Month end, year end and 29 February.
+5. Escaping: pass. Unit tests and code; no route adds a name, only the title comma was seen live.
+6. Folding: pass. Unit tests and code.
+7. Empty calendar: pass. Read before any request was created.
+8. 9999-12-31: pass. Unit test and code.
+9. Documentation: pass. `README.md` and `docs/api.md`.
+
+Also: `?personId=2` returned the same feed; `POST /leave.ics` answered 405 with `Allow: GET`.
+
+The spec's "Open questions" entry reads "None" and records the answers to d-1 and d-2, so no new decision is raised.
