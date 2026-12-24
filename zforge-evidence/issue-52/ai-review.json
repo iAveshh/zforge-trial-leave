@@ -1,0 +1,51 @@
+{
+  "round": 1,
+  "codeSig": "31958631f64e15c760d01c42d4dd2193232a6d372f956805c426d6da6d43340d",
+  "at": "2026-12-24T03:42:49.303Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 4,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "31958631f64e15c760d01c42d4dd2193232a6d372f956805c426d6da6d43340d",
+      "at": "2026-12-24T03:42:49.303Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires index leave_requests_start_date_id on (start_date, id). db/migrations/005_index_start_date.sql:1 creates it; app.log shows 005 applied; test/migrate.test.ts:209-214 checks columns and table; migrate.test.ts passed (23 tests)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires a plan test on listRequests() SQL. test/store.test.ts:88-100 captures the prepared SQL, asserts the index is used and no TEMP B-TREE; store.test.ts passed (48 tests) in zforge's test-output.txt."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires upgrade from 001-004 to add the index and keep requests. test/migrate.test.ts:195-217 fills such a database, reopens it, checks the index and identical rows; passed in test-output.txt."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires npm test and npm run build to pass. zforge's test-result.json: 'npm test && npm run build' exit 0; test-output.txt shows 535 of 535 tests passed and tsc exit 0."
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import type { LeaveRequest } from '../src/db/store.js';
 import { sortRequests } from '../src/leave/sort.js';
 
 const request = (id: number, personName: string, startDate: string, days: number): LeaveRequest => ({
-  dayPart: null,
+  type: 'holiday', dayPart: null,
   note: null,
   id,
   personId: id,
