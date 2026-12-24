@@ -183,6 +183,7 @@ Says that the server answers. It does not query the database.
 | Field | Type | Meaning |
 |---|---|---|
 | `ok` | boolean | always `true` |
+| `version` | string | the `version` field of the app's `package.json`, read when the server starts |
 
 **Errors:** none of its own.
 
@@ -195,5 +196,5 @@ curl http://127.0.0.1:3000/health
 Status `200`:
 
 ```json
-{ "ok": true }
+{ "ok": true, "version": "0.1.0" }
 ```
