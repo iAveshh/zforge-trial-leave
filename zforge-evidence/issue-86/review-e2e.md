@@ -1,17 +1,15 @@
 # End to end checks, issue-86
 
-Requests were sent to the running app with `review http`. Screenshots: `review-e2e-1.png` (list), `review-e2e-2.png` (calendar), both as the default employee.
+Run against the app at http://127.0.0.1:3000, starting with no requests.
 
-| AC | Result | Evidence |
-| --- | --- | --- |
-| 1 | pass | API: person 1 morning 201, afternoon 201, 0.5 days each |
-| 2 | pass | API: person 2 afternoon 201, morning 201 |
-| 3 | pass | API: repeated morning and afternoon 400 |
-| 4 | pass | API: half days inside a whole week and a whole day 400 |
-| 5 | pass | API: whole week and whole day over a morning half 400 (afternoon variant from the tests) |
-| 6 | pass | API: morning, afternoon, whole day and week over both halves 400 |
-| 7 | pass | API: partial whole-day overlap 400, declined half re-added 201, other person accepted |
-| 8 | pass | Form: 303, 303, then 400 for the same half; API: 201 then 400 |
-| 9 | pass | Read README.md and docs/api.md; test/docs.test.ts passed |
+1. Pass. Person 1, 2027-01-13: morning 201, then afternoon 201, 0.5 days each.
+2. Pass. Person 2, 2027-01-13: afternoon 201, then morning 201.
+3. Pass. Repeated morning and repeated afternoon: 400 with the overlap message.
+4. Pass. Halves inside person 3's whole week and on their whole day: 400.
+5. Pass. Week and whole day over person 4's morning: 400. The afternoon case was checked by the tests only.
+6. Pass. Person 1 with both halves: morning, afternoon, whole day and week all 400.
+7. Pass. Overlapping whole-day periods 400; a declined half blocks nothing (201); other people block nothing.
+8. Pass. Form: 303, 303, then 400 for the same half. API: 201, then 400 for the same half.
+9. Pass. README.md and docs/api.md state the exception (read from the files).
 
-Also checked: the manager's list page names the half in the button labels; the calendar lists a person with both halves once (`review-e2e-2.png`).
+Pages: review-e2e-1.png (list), review-e2e-2.png (calendar, each person once per day). The Approve and Decline names were checked in the HTML of GET / as the manager.
