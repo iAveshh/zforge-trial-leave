@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "b23bb449cb25fe68262a783d28483fac5de35634560efa0e3350a7345edbbf7e",
-  "at": "2026-12-24T01:08:47.512Z",
+  "round": 2,
+  "codeSig": "a0bf42aa91520c1f41e9866880d1143262ed8f8cc09a107f37e7b08d707f29da",
+  "at": "2026-12-24T01:12:35.043Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -11,18 +11,19 @@
       "severity": "low",
       "file": "PR description",
       "title": "The list page reads the people list four times, not three, when nobody is chosen",
-      "body": "The description says the list page reads the people list three times per request. That is so with a chosen person. Without one (no cookie, or a cookie naming nobody) it is four: the GET / case reads it once, currentPersonId reads it in chosenPersonId and again for the fallback, and the second chosenPersonId call reads it once more. The page output is correct.",
-      "status": "open",
-      "suggestion": "In the GET / case, read the people once and work out the chosen id once, then pass `chosen ?? people[0]!.id` as the current person. Or correct the count in the description.",
-      "evidence": "src/web/app.ts:60 `store.listPeople(),`; :50 `return chosenPersonId(req, store) ?? store.listPeople()[0]!.id;`; :62 `chosenPersonId(req, store),`; :45 `return store.listPeople().find(...)`.",
-      "raisedRound": 1
+      "body": "F​ixed: the GET / case now reads the people once and passes the array to both helpers, and the description says so.",
+      "status": "fixed",
+      "evidence": "src/web/app.ts:58 `const people = store.listPeople();`; chosenPersonId and currentPersonId take `people: Person[]`; test 'reads the people once for the list page with the cookie' is part of the passing run (114/114).",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
     }
   ],
   "e2e": {
     "passed": 6,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -38,6 +39,19 @@
         "low": 1,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "a0bf42aa91520c1f41e9866880d1143262ed8f8cc09a107f37e7b08d707f29da",
+      "at": "2026-12-24T01:12:35.043Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
@@ -49,12 +63,12 @@
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires a different background. With act_as=2 both own rows are &lt;tr class=\"mine\">, and the served CSS has tr.mine { background: #e8f1fb; } on a #fff page. Marked view not screenshotted (no cookie support)."
+      "evidence": "Requires a different background. With act_as=2 both own rows are &lt;tr class=\"mine\">; served CSS has tr.mine { background: #e8f1fb; } on a #fff page. Marked view not screenshotted (no cookie support)."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "With act_as=2 the Carla Mendes row is a plain &lt;tr> without 'you'. Same name: views.ts:12 matches personId; test 'matches by person id, not by name' in test/app.test.ts, suite passed (111/111)."
+      "evidence": "With act_as=2 the Carla Mendes row is a plain &lt;tr> without 'you'. Same name: src/web/views.ts:12 matches personId; test 'matches by person id, not by name' is in test/app.test.ts and the suite passed (114/114)."
     },
     {
       "criterion": 4,
