@@ -39,16 +39,29 @@
     "at": "2026-12-24T00:46:41.053Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:34:57.375Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: complete and safe for human review after the merge of main. All ten criteria are in the code, security.md matches it, no open finding, README keeps both paragraphs. Not verified: type-check of test files, opening the file in a spreadsheet. Reviewer read only; did not run tests.",
+    "at": "2026-12-24T01:35:24.979Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T00:46:43.821Z",
+    "at": "2026-12-24T01:35:26.955Z",
     "advisorError": "No advisor tool is available in this harness run"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence complete and consistent; deploy risk low and reversible (sandbox start and health check, temporary database, no migration). Notes: recorded test output predates d043211 until the workflow re-runs tests; test type-check not verified; the health check does not call the export.",
-    "at": "2026-12-24T00:47:09.364Z"
+    "summary": "APPROVE: low and reversible deploy risk (read-only route, no migration or new dependency, sandbox health check with a temporary database). Condition: the workflow's test rerun on the merged head must pass, as the recorded test output predates the merge. The health check does not call the export.",
+    "at": "2026-12-24T01:35:27.638Z"
   }
 ]

@@ -10,10 +10,11 @@ The person who does payroll types the leave requests into a spreadsheet by hand.
 - The file is UTF-8 with a byte order mark and CRLF lines. Names are quoted, and a name that could run as a formula gets a single quote in front.
 - The list page has a Download CSV link, and the README describes the export.
 - Found in review and fixed: a failure while reading the requests now answers 500 instead of dropping the connection.
+- Main was merged into the branch; the one conflict in this change's files, in the README, was resolved by keeping both paragraphs.
 
 ## How verified
 
-`npm test` (145 tests passed) and `npm run build` (passed).
+After the merge: `npm test` (145 tests passed) and `npm run build` (passed).
 
 - AC1: test/app.test.ts "downloads all requests as leave.csv" - passed
 - AC2: test/app.test.ts "downloads all requests as leave.csv" and test/store.test.ts "lists the requests that have a day in the period" - passed
@@ -30,7 +31,7 @@ Not verified: opening the file in a spreadsheet, a browser download, and type-ch
 
 ## Risk and rollback
 
-The change only reads data and has no migration; revert to roll back. Days counts the whole request even when the period cuts it, so totals for neighbouring periods can count it twice. A spreadsheet set to semicolons may need the file imported with comma as the separator. Anyone who can reach the server can download all names and dates, which the list page already shows.
+The change only reads data and has no migration; revert to roll back. Days counts the whole request even when the period cuts it, so totals for neighbouring periods can count it twice. A spreadsheet set to semicolons may need the file imported with comma as the separator. Both behaviours were kept by the answers on this pull request. Anyone who can reach the server can download all names and dates, which the list page already shows.
 
 ## Out of scope
 

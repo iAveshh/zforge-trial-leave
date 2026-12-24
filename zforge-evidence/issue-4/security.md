@@ -1,6 +1,6 @@
 # Security review: issue-4
 
-Scan performed: manual read of the diff (`/security-review` was denied in this run, so it was not used). No scanner tool was run.
+Scan performed: manual read of the diff against main, after main was merged in (87c4d97). `/security-review` was not used (it was denied in the earlier verify run). No scanner tool was run.
 
 | Item examined | Result |
 | --- | --- |
