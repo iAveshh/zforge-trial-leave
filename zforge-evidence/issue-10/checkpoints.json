@@ -24,5 +24,24 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer: APPROVE. Minor points: CI type-checks tests (the empty form fields case is now typed in the plan); the 375 px layout is checked only through the CSS rule; two identical requests get the same button names.",
     "at": "2026-12-24T00:49:34.849Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:58:43.325Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: 161 tests and the build pass, decision rules match the spec, security.md claims hold against the code. Not blocking: the 375 px layout is not viewed in a browser, the security review was manual, the demo sign-in is accepted in the spec, a 413 answers in plain text, tests are type-checked only in CI.",
+    "at": "2026-12-24T00:59:14.392Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete and evidence verify passed. Low deploy risk: a sandbox build and health check with a temporary database; no migration, dependency or configuration change, so a revert is enough. The health check does not exercise the decision routes.",
+    "at": "2026-12-24T00:59:18.060Z"
   }
 ]
