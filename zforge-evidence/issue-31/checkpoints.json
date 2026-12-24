@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:51:30.026Z",
+    "advisorError": "no advisor tool is available in this run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: scope is the empty branch of the start page and its tests; acceptance criteria testable. Noted that the reported table head cannot come from the current code; the spec already raises this as an open question. Spec unchanged.",
+    "at": "2026-12-24T00:51:42.023Z"
+  }
+]
