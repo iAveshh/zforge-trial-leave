@@ -51,6 +51,8 @@ Set them as environment variables.
 
 A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC.
 
+An unmatched request under `/api/` (an unknown path or an unsupported method) gets status 404 with `{"error":"Not found"}`; any other unmatched request gets a plain-text `Not found`.
+
 The JSON routes, with their fields, examples and errors, are described in [docs/api.md](docs/api.md).
 
 ## Folders

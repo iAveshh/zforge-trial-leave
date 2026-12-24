@@ -11,8 +11,8 @@ Error bodies of the routes on this page come in two forms:
 | Status | Body | When |
 |---|---|---|
 | 400 | JSON `{"error": "..."}` | a route refuses the input; the messages are listed under each route |
-| 404 | plain text `Not found` | the server has no such method and path |
 | 404 | JSON `{"error": "..."}` | the path names something that does not exist, as under [GET /api/requests/&lt;id&gt;](#get-apirequestsid) |
+| 404 | under `/api/`, JSON `{"error": "Not found"}`; elsewhere, plain text `Not found` | the server has no such method and path |
 | 413 | plain text `The request body is too large` | the body sent to a `POST` route is over 16384 bytes |
 | 500 | plain text `Something went wrong` | an unexpected failure, such as a database error; the details go to the server log, not to the caller |
 

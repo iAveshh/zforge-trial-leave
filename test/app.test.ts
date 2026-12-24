@@ -461,11 +461,38 @@ describe('the rest', () => {
   });
 
   it.each([
+    ['GET', '/api/nothing'],
+    ['GET', '/api/'],
     ['GET', '/api/requests/'],
     ['GET', '/api/requests/1/x'],
     ['DELETE', '/api/requests/1'],
-  ])('answers Not found as text to %s %s', async (method, path) => {
-    store.addRequest({ personId: 1, ...week });
+    ['GET', '/api/nothing?x=1'],
+    ['POST', '/api/nothing'],
+    ['PUT', '/api/nothing'],
+    ['DELETE', '/api/nothing'],
+    ['DELETE', '/api/requests'],
+  ])('answers a JSON 404 to %s %s', async (method, path) => {
+    const response = await request(path, { method });
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toBe('application/json; charset=utf-8');
+    expect(await response.text()).toBe('{"error":"Not found"}');
+  });
+
+  it('answers a JSON 404 without a body to HEAD under /api/', async () => {
+    const response = await request('/api/nothing', { method: 'HEAD' });
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toBe('application/json; charset=utf-8');
+    expect(await response.text()).toBe('');
+  });
+
+  it.each([
+    ['GET', '/nothing'],
+    ['GET', '/api'],
+    ['GET', '/apix'],
+    ['GET', '/API/x'],
+    ['GET', '//api/x'],
+    ['POST', '/'],
+  ])('answers a plain-text 404 to %s %s', async (method, path) => {
     const response = await request(path, { method });
     expect(response.status).toBe(404);
     expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
