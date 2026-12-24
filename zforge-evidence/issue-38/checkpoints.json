@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:08:57.888Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: design proportionate, criteria testable. Notes: the existing page test would pass unchanged, so assert visible text (added to Risks); set and restore TZ for criterion 4; test criterion 5 with a hand-built request; tests are not type-checked by npm test or build; 375px fit left to review.",
+    "at": "2026-12-24T01:09:17.756Z"
+  }
+]
