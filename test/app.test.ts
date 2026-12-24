@@ -71,6 +71,12 @@ describe('pages', () => {
     expect(await response.text()).toContain('<title>New request - Leave planner</title>');
   });
 
+  it('titles the list page', async () => {
+    const response = await request('/');
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('<title>Leave requests - Leave planner</title>');
+  });
+
   it('saves the form for the person acted as, then goes to the list', async () => {
     const response = await postForm('/requests', week, 'other=1; act_as=3');
     expect(response.status).toBe(303);
