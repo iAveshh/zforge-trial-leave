@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: design proportionate, criteria testable. Notes: the existing page test would pass unchanged, so assert visible text (added to Risks); set and restore TZ for criterion 4; test criterion 5 with a hand-built request; tests are not type-checked by npm test or build; 375px fit left to review.",
     "at": "2026-12-24T01:09:17.756Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:31:39.394Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer APPROVE on the revised spec: covers ticket and feedback, no page with a date missed. Applied its minor point: a value that is not a real date is shown as plain escaped text, without a time element.",
+    "at": "2026-12-24T01:32:04.232Z"
   }
 ]
