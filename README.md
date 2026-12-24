@@ -50,7 +50,7 @@ Set them as environment variables.
 | `GET /api/requests?personId=&team=` | requests: all, or narrowed by person, by team or by both |
 | `GET /api/requests/<id>` | one request; 404 if there is none, 400 if the id is not a positive whole number |
 | `GET /export.csv?from=&to=` | download requests as `leave.csv`; see below |
-| `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08", "note": "Moving house"}`; `note` is optional, one line of at most 200 characters, and so is `dayPart` |
+| `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08", "note": "Moving house"}`; an optional `type` is `holiday` (the default), `sick` or `other`; `note` is optional, one line of at most 200 characters, and so is `dayPart` |
 | `POST /api/requests/<id>/decision` | the same as JSON: `{"decision": "approved", "actorId": 6}`, sent as `application/json` |
 | `GET /health` | `{"ok": true, "version": "0.1.0", "schema": 4}`, with the version from `package.json` and the number of the newest migration that ran on the database |
 | `GET /favicon.svg` | the icon of the browser tab, as SVG |
@@ -93,7 +93,7 @@ The query, headers, cookies and body are not logged. The path is logged as sent,
 
 ## Add a migration
 
-1. Add a file to `db/migrations/` named `NNN_name.sql`, with the next free three-digit number, for example `003_add_reason.sql`. Name it with letters, digits, `_` and `-`.
+1. Add a file to `db/migrations/` named `NNN_name.sql`, with the next free three-digit number, for example `007_add_reason.sql`. Name it with letters, digits, `_` and `-`.
 2. Restart the server. It applies new files in number order and records them in the `schema_migrations` table.
 
 Each file runs in one transaction, so do not write `BEGIN` or `COMMIT` in it. Never rename or delete a file that has been applied, and do not edit one: the edit would not run again. The server does not start if two files share a number, a name does not fit the pattern, or an applied file is missing.

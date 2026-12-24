@@ -34,6 +34,7 @@ These are the errors the application sends for these routes; the HTML pages and 
 | `personName` | string | name of the person |
 | `startDate` | string | first day, `YYYY-MM-DD` |
 | `endDate` | string | last day, `YYYY-MM-DD` |
+| `type` | string | `holiday`, `sick` or `other` |
 | `status` | string | `pending` for a new request, then `approved` or `declined` once a manager has answered it |
 | `dayPart` | string or `null` | `morning` or `afternoon` for half a day, `null` for whole days |
 | `note` | string or `null` | the note given with the request, `null` when there is none |
@@ -91,7 +92,7 @@ All requests, or those of one person, one team or both filters together, ordered
 | `personId` | query | no | only this person's requests; digits, starting with 1 to 9 |
 | `team` | query | no | only the requests of the people now in this team; the name must match exactly, including case and spaces; an empty value matches nobody; if given more than once, the first counts |
 
-**Response fields** (200): an array of [request objects](#the-request-object): `id`, `personId`, `personName`, `startDate`, `endDate`, `dayPart`, `note`, `status`, `createdAt`, `days`.
+**Response fields** (200): an array of [request objects](#the-request-object): `id`, `personId`, `personName`, `startDate`, `endDate`, `type`, `dayPart`, `note`, `status`, `createdAt`, `days`.
 
 An id that no person has, a team that no person is in, and a `personId` outside the named `team` are not errors: the answer is 200 with `[]`. `team` only narrows the answer; it is not access control.
 
@@ -118,6 +119,7 @@ Status `200` (after the request in the `POST` example below was added to a new d
     "personName": "Asha Verma",
     "startDate": "2027-01-04",
     "endDate": "2027-01-08",
+    "type": "holiday",
     "dayPart": null,
     "note": "Moving house",
     "status": "pending",
@@ -189,12 +191,13 @@ Adds a request.
 | `personId` | number | yes | a positive whole number; the string `"1"` is refused |
 | `startDate` | string | yes | first day, a real date as `YYYY-MM-DD`, at most 730 days after today (UTC) |
 | `endDate` | string | yes | last day, a real date as `YYYY-MM-DD`, not before `startDate` |
+| `type` | string | no | `holiday`, `sick` or `other`, written exactly so; `holiday` when the field is absent |
 | `dayPart` | string or `null` | no | `morning` or `afternoon` for half a day, with `startDate` equal to `endDate`; missing or `null` means whole days |
 | `note` | string or `null` | no | one line of at most 200 characters (Unicode code points), counted after trimming; an empty or blank note is stored as `null` |
 
 The `Content-Type` header is not checked, and other fields in the object are ignored.
 
-**Response fields** (201): the new [request object](#the-request-object): `id`, `personId`, `personName`, `startDate`, `endDate`, `dayPart`, `note`, `status`, `createdAt`, `days`.
+**Response fields** (201): the new [request object](#the-request-object): `id`, `personId`, `personName`, `startDate`, `endDate`, `type`, `dayPart`, `note`, `status`, `createdAt`, `days`.
 
 **Errors:**
 
@@ -214,6 +217,7 @@ The size of the body is checked first, then the causes of 400 in the order below
 | 400 | `Part of the day must be morning or afternoon` | `dayPart` is present and is not `morning`, `afternoon` or `null` |
 | 400 | `Half a day needs the same first and last day` | `dayPart` is `morning` or `afternoon` and `startDate` differs from `endDate` |
 | 400 | `The period has no working day` | the period holds no day from Monday to Friday that is not a listed public holiday |
+| 400 | `Type must be holiday, sick or other` | `type` is present and is not one of those three strings; `null` and an empty string count |
 | 400 | `Note must be text` | `note` is neither a string nor `null` |
 | 400 | `Note must be a single line without control characters` | the trimmed `note` holds a control character, such as a line break, a tab or NUL |
 | 400 | `Note can be at most 200 characters` | the trimmed `note` is longer |
@@ -224,7 +228,7 @@ The size of the body is checked first, then the causes of 400 in the order below
 **Example**
 
 ```
-curl -X POST http://127.0.0.1:3000/api/requests -d '{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08", "note": "Moving house"}'
+curl -X POST http://127.0.0.1:3000/api/requests -d '{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08", "type": "holiday", "note": "Moving house"}'
 ```
 
 Status `201` (on a new database):
@@ -236,6 +240,7 @@ Status `201` (on a new database):
   "personName": "Asha Verma",
   "startDate": "2027-01-04",
   "endDate": "2027-01-08",
+  "type": "holiday",
   "dayPart": null,
   "note": "Moving house",
   "status": "pending",

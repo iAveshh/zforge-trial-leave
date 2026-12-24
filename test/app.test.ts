@@ -63,7 +63,7 @@ function addRequests(count: number) {
 const mondays = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => monday(from + i));
 
 const rows = (html: string) =>
-  [...html.matchAll(/<tr>\n<td><a [^>]*>(.*?)<\/a><\/td>\n<td>.*?<\/td>\n<td><time class="date" datetime="(.*?)"/g)].map((match) => ({
+  [...html.matchAll(/<tr>\n<td><a [^>]*>(.*?)<\/a><\/td>\n<td>.*?<\/td>\n<td>.*?<\/td>\n<td><time class="date" datetime="(.*?)"/g)].map((match) => ({
     name: match[1],
     start: match[2],
   }));
@@ -137,7 +137,7 @@ describe('pages', () => {
     store.addRequest({ personId: 2, ...week });
     store.addRequest({ personId: 4, ...week });
     const html = await (await request('/')).text();
-    expect(html).toMatch(/>Name<\/a><\/th><th>Team<\/th><th[^>]*><a [^>]*>Dates</);
+    expect(html).toMatch(/>Name<\/a><\/th><th>Team<\/th><th>Type<\/th><th[^>]*><a [^>]*>Dates</);
     expect(html).toContain('>Ben Okafor</a></td>\n<td>Maple</td>');
     expect(html).toContain('>Dmitri Sokolov</a></td>\n<td>Cedar</td>');
   });
@@ -158,7 +158,7 @@ describe('pages', () => {
   /** The content of the dates cell (the second one) of every row of the list. */
   const dateCells = async () => {
     const html = await (await request('/')).text();
-    return [...html.matchAll(/<tr>\n<td>.*<\/td>\n<td>.*<\/td>\n<td>(.*)<\/td>/g)].map((match) => match[1]!);
+    return [...html.matchAll(/<tr>\n<td>.*<\/td>\n<td>.*<\/td>\n<td>.*<\/td>\n<td>(.*)<\/td>/g)].map((match) => match[1]!);
   };
   const time = (value: string, text: string) => `<time class="date" datetime="${value}">${text}</time>`;
 
@@ -189,10 +189,50 @@ describe('pages', () => {
     expect(response.status).toBe(200);
     const html = await response.text();
     expect(html).toContain('name="viewport"');
-    for (const id of ['person', 'startDate', 'endDate', 'dayPart', 'note']) {
+    for (const id of ['person', 'startDate', 'endDate', 'type', 'dayPart', 'note']) {
       expect(html).toContain(`<label for="${id}">`);
       expect(html).toContain(`id="${id}"`);
     }
+  });
+
+  it('shows the type of each request in its own column', async () => {
+    store.addRequest({ personId: 2, ...week, type: 'sick' });
+    const html = await (await request('/')).text();
+    expect(html).toContain('<th>Team</th><th>Type</th>');
+    expect(html).toContain('Ben Okafor</a></td>\n<td>Maple</td>\n<td>sick</td>');
+  });
+
+  it('offers the three types with holiday chosen', async () => {
+    const html = await (await request('/requests/new')).text();
+    expect(html).toContain('<select id="type" name="type">');
+    expect(html).toContain(
+      '<option value="holiday" selected>holiday</option><option value="sick">sick</option><option value="other">other</option>',
+    );
+  });
+
+  it.each([
+    [{ type: 'sick' }, 'sick'],
+    [{}, 'holiday'],
+  ])('stores the form sent with %j as %s', async (fields, type) => {
+    expect((await postForm('/requests', { ...week, ...fields })).status).toBe(303);
+    expect(store.listRequests()).toMatchObject([{ type }]);
+  });
+
+  it.each(['', 'Sick', 'vacation'])('refuses the form type %j and keeps the dates', async (type) => {
+    const response = await postForm('/requests', { ...week, type });
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).toContain('Type must be holiday, sick or other');
+    expect(html).toContain('value="2027-01-04"');
+    expect(html).toContain('value="2027-01-08"');
+    expect(html).toContain('<option value="holiday" selected>');
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('keeps the chosen type after another error', async () => {
+    const response = await postForm('/requests', { startDate: '2027-01-08', endDate: '2027-01-04', type: 'other' });
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain('<option value="other" selected>');
   });
 
   it('saves the form for the person acted as, then goes to the list', async () => {
@@ -466,7 +506,7 @@ describe('pages', () => {
     const cell = (key: string, title: string) =>
       `<th${key === used ? ' aria-sort="ascending"' : ''}><a href="/?sort=${key}">${title}</a></th>`;
     expect(html).toContain(
-      `<tr>${cell('name', 'Name')}<th>Team</th>${cell('start', 'Dates')}${cell('days', 'Days')}<th>Status</th>`,
+      `<tr>${cell('name', 'Name')}<th>Team</th><th>Type</th>${cell('start', 'Dates')}${cell('days', 'Days')}<th>Status</th>`,
     );
     expect(html.match(/aria-sort/g)).toHaveLength(1);
   });
@@ -909,6 +949,35 @@ describe('API', () => {
     const response = await postJson(JSON.stringify({ personId: 4, ...week }));
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual(store.listRequests()[0]);
+  });
+
+  it.each(['holiday', 'sick', 'other'])('adds and returns the type %s', async (type) => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...week, type }));
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ type });
+    expect(await (await request('/api/requests')).json()).toMatchObject([{ type }]);
+  });
+
+  it('adds a request without a type as holiday', async () => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...week }));
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ type: 'holiday' });
+  });
+
+  it.each([null, '', 'Sick', 7])('refuses the type %j and stores nothing', async (type) => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...week, type }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: 'Type must be holiday, sick or other' });
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it.each([
+    [{ personId: 1, endDate: 'x' }, 'End date must be a real date as YYYY-MM-DD'],
+    [{ personId: 99 }, 'Type must be holiday, sick or other'],
+  ])('reports one error for a bad type with %j', async (wrong, error) => {
+    const response = await postJson(JSON.stringify({ ...week, type: 'x', ...wrong }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error });
   });
 
   it('returns one request as it is in the list', async () => {

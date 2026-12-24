@@ -1,6 +1,6 @@
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
 import { countLeaveDays } from '../leave/days.js';
-import { checkRequest, type DayPart, DecisionError, ValidationError } from '../leave/rules.js';
+import { checkRequest, type DayPart, DecisionError, type LeaveType, ValidationError } from '../leave/rules.js';
 import { newestApplied } from './migrate.js';
 
 export interface Person {
@@ -16,6 +16,7 @@ export interface LeaveRequest {
   personName: string;
   startDate: string;
   endDate: string;
+  type: LeaveType;
   dayPart: DayPart | null;
   note: string | null;
   status: string;
@@ -25,7 +26,7 @@ export interface LeaveRequest {
 }
 
 const SELECT_REQUESTS = `
-  SELECT r.id, r.person_id, p.name, r.start_date, r.end_date, r.day_part, r.note, r.status, r.created_at
+  SELECT r.id, r.person_id, p.name, r.start_date, r.end_date, r.type, r.day_part, r.note, r.status, r.created_at
   FROM leave_requests r JOIN people p ON p.id = r.person_id`;
 
 function toPerson(row: Record<string, SQLOutputValue>): Person {
@@ -42,6 +43,7 @@ function toRequest(row: Record<string, SQLOutputValue>): LeaveRequest {
     personName: String(row.name),
     startDate,
     endDate,
+    type: row.type as LeaveType,
     dayPart,
     note: row.note === null ? null : String(row.note),
     status: String(row.status),
@@ -76,7 +78,7 @@ export class LeaveStore {
   }
 
   addRequest(input: unknown): LeaveRequest {
-    const { personId, startDate, endDate, dayPart, note } = checkRequest(input, this.now());
+    const { personId, startDate, endDate, type, dayPart, note } = checkRequest(input, this.now());
     if (!this.getPerson(personId)) throw new ValidationError(`No person has the id ${personId}`);
     // Periods include both ends, so they share a calendar day when each starts no later than the other ends.
     // Two half days with different parts do not conflict. A comparison with NULL is not true, so whole days are named.
@@ -94,8 +96,8 @@ export class LeaveStore {
       );
     }
     const { lastInsertRowid } = this.db
-      .prepare('INSERT INTO leave_requests (person_id, start_date, end_date, day_part, note) VALUES (?, ?, ?, ?, ?)')
-      .run(personId, startDate, endDate, dayPart, note);
+      .prepare('INSERT INTO leave_requests (person_id, start_date, end_date, type, day_part, note) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(personId, startDate, endDate, type, dayPart, note);
     return this.getRequest(Number(lastInsertRowid))!;
   }
 

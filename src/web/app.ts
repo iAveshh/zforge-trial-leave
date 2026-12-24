@@ -245,14 +245,15 @@ async function handle(
       const personId = currentPersonId(req, store.listPeople());
       const startDate = form.get('startDate') ?? '';
       const endDate = form.get('endDate') ?? '';
+      const type = form.get('type') ?? undefined;
       const dayPart = form.get('dayPart') ?? '';
       const note = form.get('note') ?? '';
       try {
         // The empty choice is "Whole day".
-        store.addRequest({ personId, startDate, endDate, dayPart: dayPart || undefined, note });
+        store.addRequest({ personId, startDate, endDate, type, dayPart: dayPart || undefined, note });
       } catch (error) {
         if (!(error instanceof ValidationError)) throw error;
-        const filled = { startDate, endDate, dayPart, note, error: error.message };
+        const filled = { startDate, endDate, type, dayPart, note, error: error.message };
         return sendHtml(res, 400, newRequestPage(store.listPeople(), personId, todayUtc(), filled));
       }
       return redirect(res, '/');

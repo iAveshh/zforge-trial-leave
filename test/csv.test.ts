@@ -3,7 +3,7 @@ import type { LeaveRequest } from '../src/db/store.js';
 import { requestsCsv } from '../src/web/csv.js';
 
 const request = (personName: string, status = 'pending'): LeaveRequest => ({
-  dayPart: null,
+  type: 'holiday', dayPart: null,
   note: null,
   id: 1,
   personId: 1,

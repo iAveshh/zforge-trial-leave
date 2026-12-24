@@ -89,6 +89,14 @@ describe('LeaveStore', () => {
     expect(store.listRequests({ personId: 1 }).map((r) => r.startDate)).toEqual(['2027-03-01']);
   });
 
+  it('stores the type, holiday when none is given', () => {
+    const store = newStore();
+    const week = { personId: 1, startDate: '2027-01-04', endDate: '2027-01-08' };
+    expect(store.addRequest({ ...week, type: 'sick' }).type).toBe('sick');
+    expect(store.addRequest({ ...week, personId: 2 }).type).toBe('holiday');
+    expect(store.listRequests().map((r) => r.type)).toEqual(['sick', 'holiday']);
+  });
+
   it('reads the unfiltered list in the order of the start date index', () => {
     const { db } = openDatabase(':memory:', migrations);
     const prepare = vi.spyOn(db, 'prepare');

@@ -1,4 +1,5 @@
 import type { LeaveRequest, Person } from '../db/store.js';
+import { DEFAULT_LEAVE_TYPE, isLeaveType, LEAVE_TYPES } from '../leave/rules.js';
 import { type CalendarDay, formatMonth, type Month, nextMonth, previousMonth } from '../leave/calendar.js';
 import { isIsoDate, isWeekend } from '../leave/days.js';
 import type { SortKey } from '../leave/sort.js';
@@ -100,6 +101,7 @@ export function requestListPage(
       return `<tr${mine ? ' class="mine"' : ''}>
 <td><a href="/people/${escapeHtml(request.personId)}">${escapeHtml(request.personName)}</a>${mine ? ' <span class="you">you</span>' : ''}</td>
 <td>${escapeHtml(teams.get(request.personId) ?? '')}</td>
+<td>${escapeHtml(request.type)}</td>
 <td>${period(request)}${note}</td>
 <td>${escapeHtml(request.days)}</td>
 <td>${statusLabel(request.status)}${canAnswer(request) ? decisionForm(request) : ''}</td>
@@ -112,7 +114,7 @@ export function requestListPage(
     requests.length === 0
       ? `<p>${none}</p>`
       : `<table>
-<thead><tr>${column('name', 'Name')}<th>Team</th>${column('start', 'Dates')}${column('days', 'Days')}<th>Status</th><th>Asked on</th></tr></thead>
+<thead><tr>${column('name', 'Name')}<th>Team</th><th>Type</th>${column('start', 'Dates')}${column('days', 'Days')}<th>Status</th><th>Asked on</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>
@@ -141,6 +143,7 @@ export function personPage(
     .reverse()
     .map(
       (request) => `<tr>
+<td>${escapeHtml(request.type)}</td>
 <td>${period(request)}</td>
 <td>${escapeHtml(request.days)}</td>
 <td>${escapeHtml(request.status)}</td>
@@ -151,7 +154,7 @@ export function personPage(
     requests.length === 0
       ? '<p>No leave requests yet.</p>'
       : `<table>
-<thead><tr><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
+<thead><tr><th>Type</th><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>
@@ -181,7 +184,7 @@ export function newRequestPage(
   people: Person[],
   currentPersonId: number,
   today: string,
-  form: { startDate: string; endDate: string; dayPart: string; note: string; error?: string } = {
+  form: { startDate: string; endDate: string; type?: string; dayPart: string; note: string; error?: string } = {
     startDate: '',
     endDate: '',
     dayPart: '',
@@ -194,6 +197,10 @@ export function newRequestPage(
     const selected = value === form.dayPart ? ' selected' : '';
     return `<option value="${value}"${selected}>${label}</option>`;
   }).join('');
+  const chosen = isLeaveType(form.type) ? form.type : DEFAULT_LEAVE_TYPE;
+  const types = LEAVE_TYPES.map(
+    (type) => `<option value="${type}"${type === chosen ? ' selected' : ''}>${type}</option>`,
+  ).join('');
   const body = `${error}<p>Requesting leave for ${escapeHtml(name)}.</p>
 <form method="post" action="/requests">
 <div class="field">
@@ -203,6 +210,10 @@ export function newRequestPage(
 <div class="field">
 <label for="endDate">Last day</label>
 <input type="date" id="endDate" name="endDate" value="${escapeHtml(form.endDate)}" required>
+</div>
+<div class="field">
+<label for="type">Type</label>
+<select id="type" name="type">${types}</select>
 </div>
 <div class="field">
 <label for="dayPart">Part of the day</label>
