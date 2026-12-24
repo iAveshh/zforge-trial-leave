@@ -65,7 +65,7 @@ A request counts Monday to Friday, both ends included. It needs at least one suc
 
 ## Add a migration
 
-1. Add a file to `db/migrations/` named `NNN_name.sql`, with the next free three-digit number, for example `002_add_reason.sql`. Name it with letters, digits, `_` and `-`.
+1. Add a file to `db/migrations/` named `NNN_name.sql`, with the next free three-digit number, for example `003_add_reason.sql`. Name it with letters, digits, `_` and `-`.
 2. Restart the server. It applies new files in number order and records them in the `schema_migrations` table.
 
 Each file runs in one transaction, so do not write `BEGIN` or `COMMIT` in it. Never rename or delete a file that has been applied, and do not edit one: the edit would not run again. The server does not start if two files share a number, a name does not fit the pattern, or an applied file is missing.
