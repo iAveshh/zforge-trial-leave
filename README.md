@@ -45,10 +45,13 @@ Set them as environment variables.
 | `POST /act-as` | choose who you act as (form field `personId`) |
 | `GET /api/people` | the people |
 | `GET /api/requests?personId=` | requests, all or one person's |
+| `GET /export.csv?from=&to=` | download requests as `leave.csv`; see below |
 | `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08"}` |
 | `GET /health` | `{"ok": true}` |
 
 A request counts Monday to Friday, both ends included. It needs at least one such day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC.
+
+The export holds all requests, or those with at least one day in the period. `from` and `to` are optional `YYYY-MM-DD` dates: leave a parameter out rather than empty. A date that is not real, or a `to` before `from`, is answered with 400. Two things may be unexpected: a name that starts with `=`, `+`, `-`, `@`, a tab or a line break gets a `'` in front, so that a spreadsheet does not run it as a formula; and Days counts the whole request, also when the period cuts it.
 
 ## Folders
 

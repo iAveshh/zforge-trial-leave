@@ -48,6 +48,13 @@ describe('pages', () => {
     }
   });
 
+  it('links to the export, with and without requests', async () => {
+    const link = '<a href="/export.csv">Download CSV</a>';
+    expect(await (await request('/')).text()).toContain(link);
+    store.addRequest({ personId: 1, ...week });
+    expect(await (await request('/')).text()).toContain(link);
+  });
+
   it('shows a form with a label on every field', async () => {
     const response = await request('/requests/new');
     expect(response.status).toBe(200);

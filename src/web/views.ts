@@ -12,7 +12,7 @@ export function requestListPage(requests: LeaveRequest[], people: Person[], curr
 </tr>`,
     )
     .join('\n');
-  const body =
+  const list =
     requests.length === 0
       ? '<p>No leave requests yet.</p>'
       : `<table>
@@ -21,6 +21,7 @@ export function requestListPage(requests: LeaveRequest[], people: Person[], curr
 ${rows}
 </tbody>
 </table>`;
+  const body = `<p><a href="/export.csv">Download CSV</a></p>\n${list}`;
   return page('Leave requests', body, people, currentPersonId);
 }
 
