@@ -4,6 +4,7 @@ import { type CalendarDay, formatMonth, type Month, nextMonth, previousMonth } f
 import { isIsoDate, isWeekend } from '../leave/days.js';
 import type { SortKey } from '../leave/sort.js';
 import { holidaysFrom } from '../leave/holidays.js';
+import type { ReportRow } from '../leave/report.js';
 import { escapeHtml, page } from './html.js';
 import { formatDate } from './dates.js';
 
@@ -286,4 +287,28 @@ export function calendarErrorPage(current: Month, people: Person[], currentPerso
   const body = `<p class="error" role="alert">Month must be a real month as YYYY-MM, for example 2027-01</p>
 <p>${monthLink(current, 'Show the current month')}</p>`;
   return page('Calendar', body, people, currentPersonId);
+}
+
+export function reportPage(year: string, rows: ReportRow<Person>[], people: Person[], currentPersonId: number): string {
+  const head = ['Name', ...LEAVE_TYPES, 'Total'].map((title) => `<th>${title}</th>`).join('');
+  const lines = rows
+    .map(({ person, days, total }) => {
+      const cells = [...LEAVE_TYPES.map((type) => days[type]), total].map((count) => `<td>${count}</td>`).join('');
+      return `<tr><td><a href="/people/${person.id}">${escapeHtml(person.name)}</a></td>${cells}</tr>`;
+    })
+    .join('\n');
+  const body = `<p>Pending and approved requests are counted. Declined and cancelled requests are not.</p>
+<table>
+<thead><tr>${head}</tr></thead>
+<tbody>
+${lines}
+</tbody>
+</table>`;
+  return page(`Leave report ${year}`, body, people, currentPersonId);
+}
+
+export function reportErrorPage(people: Person[], currentPersonId: number): string {
+  const body = `<p class="error" role="alert">Year must be four digits, for example 2027</p>
+<p><a href="/report">Show the current year</a></p>`;
+  return page('Leave report', body, people, currentPersonId);
 }

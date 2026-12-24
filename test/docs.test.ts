@@ -24,4 +24,8 @@ describe('documents', () => {
     const text = readFileSync(new URL(path, import.meta.url), 'utf8');
     expect(text).toContain('a morning and an afternoon of the same day do not overlap');
   });
+
+  it('describes the report page in the README', () => {
+    expect(readFile('README.md')).toContain('| `GET /report?year=` |');
+  });
 });
