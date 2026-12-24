@@ -179,7 +179,7 @@ Adds a request.
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `personId` | number | yes | a positive whole number; the string `"1"` is refused |
-| `startDate` | string | yes | first day, a real date as `YYYY-MM-DD`, at most 730 days after today (UTC) |
+| `startDate` | string | yes | first day, a real date as `YYYY-MM-DD`, at most 7 days before and at most 730 days after today (UTC) |
 | `endDate` | string | yes | last day, a real date as `YYYY-MM-DD`, not before `startDate` |
 | `dayPart` | string or `null` | no | `morning` or `afternoon` for half a day, with `startDate` equal to `endDate`; missing or `null` means whole days |
 | `note` | string or `null` | no | one line of at most 200 characters (Unicode code points), counted after trimming; an empty or blank note is stored as `null` |
@@ -201,6 +201,7 @@ The size of the body is checked first, then the causes of 400 in the order below
 | 400 | `Start date must be a real date as YYYY-MM-DD` | `startDate` is missing, is not a string, or is not a real date in that form |
 | 400 | `End date must be a real date as YYYY-MM-DD` | `endDate` is missing, is not a string, or is not a real date in that form |
 | 400 | `Start date must be no later than <date> (730 days after today)` | `startDate` is more than 730 days after today (UTC); `<date>` is the latest accepted start date |
+| 400 | `Start date must be no earlier than <date> (7 days before today)` | `startDate` is more than 7 days before today (UTC); `<date>` is the earliest accepted start date |
 | 400 | `End date must not be before the start date` | `endDate` is earlier than `startDate` |
 | 400 | `A request can cover at most 366 calendar days` | the period is longer, counting both ends |
 | 400 | `Part of the day must be morning or afternoon` | `dayPart` is present and is not `morning`, `afternoon` or `null` |
