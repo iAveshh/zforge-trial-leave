@@ -1,4 +1,5 @@
 import type { Person } from '../db/store.js';
+import { VERSION } from '../version.js';
 
 export function escapeHtml(value: string | number): string {
   return String(value)
@@ -12,9 +13,11 @@ export function escapeHtml(value: string | number): string {
 const STYLES = `
   * { box-sizing: border-box; }
   body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1f2933; background: #fff; }
-  header, main { max-width: 40rem; margin: 0 auto; padding: 0.75rem; }
+  header, main, footer { max-width: 40rem; margin: 0 auto; padding: 0.75rem; }
   header { border-bottom: 1px solid #d9e0e6; }
+  footer { border-top: 1px solid #d9e0e6; }
   h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.15rem; }
   a { color: #0b5cad; }
   nav { display: flex; gap: 1rem; }
   form.picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
@@ -25,6 +28,14 @@ const STYLES = `
   th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.3rem; border-bottom: 1px solid #d9e0e6; }
   td:first-child { overflow-wrap: anywhere; }
   .date { white-space: nowrap; }
+  .holidays li { overflow-wrap: anywhere; }
+  tr.mine { background: #e8f1fb; }
+  .you { white-space: nowrap; font-size: 0.85em; font-weight: 600; }
+  @media (max-width: 30rem) {
+    table { font-size: 0.75rem; }
+    th, td { padding: 0.4rem 0.25rem; }
+    th:first-child::after { content: ''; display: block; width: 4.5em; }
+  }
 `;
 
 /** A whole page. The title and the people are escaped here; the body must already be safe HTML. */
@@ -56,6 +67,7 @@ export function page(title: string, body: string, people: Person[], currentPerso
 <h1>${escapeHtml(title)}</h1>
 ${body}
 </main>
+<footer>Version ${escapeHtml(VERSION)}</footer>
 </body>
 </html>
 `;

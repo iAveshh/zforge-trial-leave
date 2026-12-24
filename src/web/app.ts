@@ -1,6 +1,8 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import type { LeaveStore } from '../db/store.js';
+import type { LeaveStore, Person } from '../db/store.js';
 import { ValidationError } from '../leave/rules.js';
+import { isSortKey, sortRequests } from '../leave/sort.js';
+import { VERSION } from '../version.js';
 import { newRequestPage, requestListPage } from './views.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -56,27 +58,56 @@ function logRequest(req: IncomingMessage, res: ServerResponse, log: (line: strin
   });
 }
 
-/** The person named by the act_as cookie, or else the first one. This is a demo sign-in, not security. */
-function currentPersonId(req: IncomingMessage, store: LeaveStore): number {
+/** Today's ISO date in UTC. */
+const todayUtc = () => new Date().toISOString().slice(0, 10);
+
+/** The person named by the act_as cookie, if that person exists. This is a demo sign-in, not security. */
+function chosenPersonId(req: IncomingMessage, people: Person[]): number | undefined {
   const cookie = /(?:^|;\s*)act_as=(\d+)(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
-  const people = store.listPeople();
-  return (people.find((person) => person.id === Number(cookie)) ?? people[0]!).id;
+  return people.find((person) => person.id === Number(cookie))?.id;
+}
+
+/** The chosen person, or else the first one. */
+function currentPersonId(req: IncomingMessage, people: Person[]): number {
+  return chosenPersonId(req, people) ?? people[0]!.id;
 }
 
 async function handle(store: LeaveStore, req: IncomingMessage, res: ServerResponse): Promise<void> {
   const path = pathOf(req);
   const query = (req.url ?? '').slice(path.length + 1);
 
-  switch (`${req.method} ${path}`) {
-    case 'GET /':
-      return sendHtml(res, 200, requestListPage(store.listRequests(), store.listPeople(), currentPersonId(req, store)));
+  const wantedId = req.method === 'GET' ? /^\/api\/requests\/([^/]+)$/.exec(path)?.[1] : undefined;
+  if (wantedId !== undefined) {
+    const id = toId(wantedId);
+    if (Number.isNaN(id)) return sendJson(res, 400, { error: 'id must be a positive whole number' });
+    const found = store.getRequest(id);
+    if (!found) return sendJson(res, 404, { error: `No request has the id ${wantedId}` });
+    return sendJson(res, 200, found);
+  }
 
-    case 'GET /requests/new':
-      return sendHtml(res, 200, newRequestPage(store.listPeople(), currentPersonId(req, store)));
+  switch (`${req.method} ${path}`) {
+    case 'GET /': {
+      const [sort = 'start', ...repeated] = new URLSearchParams(query).getAll('sort');
+      if (repeated.length > 0 || !isSortKey(sort)) return sendText(res, 400, 'Unknown sort order');
+      const people = store.listPeople();
+      const page = requestListPage(
+        sortRequests(store.listRequests(), sort),
+        people,
+        currentPersonId(req, people),
+        sort,
+        chosenPersonId(req, people),
+      );
+      return sendHtml(res, 200, page);
+    }
+
+    case 'GET /requests/new': {
+      const people = store.listPeople();
+      return sendHtml(res, 200, newRequestPage(people, currentPersonId(req, people), todayUtc()));
+    }
 
     case 'POST /requests': {
       const form = await readForm(req);
-      const personId = currentPersonId(req, store);
+      const personId = currentPersonId(req, store.listPeople());
       const startDate = form.get('startDate') ?? '';
       const endDate = form.get('endDate') ?? '';
       try {
@@ -84,7 +115,7 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
       } catch (error) {
         if (!(error instanceof ValidationError)) throw error;
         const filled = { startDate, endDate, error: error.message };
-        return sendHtml(res, 400, newRequestPage(store.listPeople(), personId, filled));
+        return sendHtml(res, 400, newRequestPage(store.listPeople(), personId, todayUtc(), filled));
       }
       return redirect(res, '/');
     }
@@ -124,9 +155,10 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
     }
 
     case 'GET /health':
-      return sendJson(res, 200, { ok: true });
+      return sendJson(res, 200, { ok: true, version: VERSION });
 
     default:
+      if (path.startsWith('/api/')) return sendJson(res, 404, { error: 'Not found' });
       return sendText(res, 404, 'Not found');
   }
 }

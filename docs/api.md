@@ -11,17 +11,18 @@ Error bodies of the routes on this page come in two forms:
 | Status | Body | When |
 |---|---|---|
 | 400 | JSON `{"error": "..."}` | a route refuses the input; the messages are listed under each route |
-| 404 | plain text `Not found` | the server has no such method and path |
+| 404 | JSON `{"error": "..."}` | the path names something that does not exist, as under [GET /api/requests/&lt;id&gt;](#get-apirequestsid) |
+| 404 | under `/api/`, JSON `{"error": "Not found"}`; elsewhere, plain text `Not found` | the server has no such method and path |
 | 413 | plain text `The request body is too large` | the body sent to a `POST` route is over 16384 bytes |
 | 500 | plain text `Something went wrong` | an unexpected failure, such as a database error; the details go to the server log, not to the caller |
 
-A 404 covers an unknown path, a known path with another method (there is no 405) and a path with a trailing slash, such as `/api/people/`.
+A plain-text 404 covers an unknown path, a known path with another method (there is no 405) and a path with a trailing slash, such as `/api/people/`.
 
 These are the errors the application sends for these routes; the HTML pages and form routes answer in their own way. Answers that Node's HTTP server gives by itself to malformed or too slow requests are not listed.
 
 ## The request object
 
-`GET /api/requests` and `POST /api/requests` answer with request objects.
+`GET /api/requests`, `GET /api/requests/<id>` and `POST /api/requests` answer with request objects.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -32,7 +33,7 @@ These are the errors the application sends for these routes; the HTML pages and 
 | `endDate` | string | last day, `YYYY-MM-DD` |
 | `status` | string | `pending` for a new request |
 | `createdAt` | string | time of creation in UTC, `YYYY-MM-DDTHH:MM:SSZ` |
-| `days` | number | days from Monday to Friday from start to end, both included; holidays are not considered |
+| `days` | number | days from Monday to Friday from start to end, both included, without the public holidays listed in [`holidays.ts`](../src/leave/holidays.ts) |
 
 ## GET /api/people
 
@@ -117,6 +118,51 @@ Status `200` (after the request in the `POST` example below was added to a new d
 ]
 ```
 
+## GET /api/requests/&lt;id&gt;
+
+One request.
+
+**Request fields:**
+
+| Field | Where | Required | Meaning |
+|---|---|---|---|
+| `id` | path | yes | id of the request; digits, starting with 1 to 9 |
+
+The id is read as sent, without percent-decoding. A query string is ignored.
+
+**Response fields** (200): one [request object](#the-request-object): `id`, `personId`, `personName`, `startDate`, `endDate`, `status`, `createdAt`, `days`.
+
+**Errors:**
+
+| Status | Message | Cause |
+|---|---|---|
+| 400 | `id must be a positive whole number` | the id is not written as digits starting with 1 to 9 |
+| 404 | `No request has the id <id>` | no request has that id; `<id>` is the id as sent |
+| 500 | `Something went wrong` | unexpected failure |
+
+A path with nothing after `/api/requests/`, or with a further `/`, is an unknown path.
+
+**Example**
+
+```
+curl http://127.0.0.1:3000/api/requests/1
+```
+
+Status `200` (after the request in the `POST` example below was added to a new database):
+
+```json
+{
+  "id": 1,
+  "personId": 1,
+  "personName": "Asha Verma",
+  "startDate": "2027-01-04",
+  "endDate": "2027-01-08",
+  "status": "pending",
+  "createdAt": "2026-12-24T09:00:00Z",
+  "days": 5
+}
+```
+
 ## POST /api/requests
 
 Adds a request.
@@ -147,7 +193,7 @@ The size of the body is checked first, then the causes of 400 in the order below
 | 400 | `End date must be a real date as YYYY-MM-DD` | `endDate` is missing, is not a string, or is not a real date in that form |
 | 400 | `End date must not be before the start date` | `endDate` is earlier than `startDate` |
 | 400 | `A request can cover at most 366 calendar days` | the period is longer, counting both ends |
-| 400 | `The period has no working day` | the period holds no day from Monday to Friday |
+| 400 | `The period has no working day` | the period holds no day from Monday to Friday that is not a listed public holiday |
 | 400 | `No person has the id <personId>` | no person has that id; `<personId>` is the number sent |
 | 500 | `Something went wrong` | unexpected failure |
 
@@ -183,6 +229,7 @@ Says that the server answers. It does not query the database.
 | Field | Type | Meaning |
 |---|---|---|
 | `ok` | boolean | always `true` |
+| `version` | string | the `version` field of the app's `package.json`, read when the server starts |
 
 **Errors:** none of its own.
 
@@ -195,5 +242,5 @@ curl http://127.0.0.1:3000/health
 Status `200`:
 
 ```json
-{ "ok": true }
+{ "ok": true, "version": "0.1.0" }
 ```
