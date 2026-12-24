@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:29:51.537Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Non-blocking: test the repeated and untrimmed team values, and make team without personId reach the store. Added the space case to AC4 and added AC8 for repeated values; AC1 and AC6 cover the absent parameter.",
+    "at": "2026-12-24T03:30:10.663Z"
+  }
+]
