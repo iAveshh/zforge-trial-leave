@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
@@ -226,5 +226,23 @@ describe('openDatabase', () => {
     expect(migrate(db, migrations)).toContain('006_add_leave_type.sql');
     expect(db.prepare('SELECT * FROM leave_requests').all()).toMatchObject([{ ...before[0], type: 'holiday' }]);
     expect(() => db.exec("UPDATE leave_requests SET type = 'vacation'")).toThrow(/CHECK/);
+  });
+
+  it('gives the people of a first-version database 25 days and keeps its requests', () => {
+    const firstVersion = tempFolder();
+    copyFileSync(join(migrations, '001_first.sql'), join(firstVersion, '001_first.sql'));
+    const file = join(tempFolder(), 'leave.db');
+    const old = openDatabase(file, firstVersion);
+    old.db.exec("INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (1, '2027-01-04', '2027-01-08')");
+    const requests = old.db.prepare('SELECT * FROM leave_requests').all();
+    old.db.close();
+
+    const { db, applied } = openDatabase(file, migrations);
+    expect(applied).toContain('007_allowance.sql');
+    expect(db.prepare('SELECT * FROM leave_requests').all()).toMatchObject(requests);
+    expect(db.prepare('SELECT allowance_days FROM people').all().map((row) => row.allowance_days)).toEqual([
+      25, 25, 25, 25, 25, 25,
+    ]);
+    db.close();
   });
 });

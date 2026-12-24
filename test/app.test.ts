@@ -918,8 +918,8 @@ describe('API', () => {
   it('gives every person a team next to id, name and role', async () => {
     const people = await (await request('/api/people')).json();
     expect(people).toHaveLength(6);
-    expect(people[0]).toEqual({ id: 1, name: 'Asha Verma', role: 'employee', team: 'Maple' });
-    expect(people[5]).toEqual({ id: 6, name: 'Farid Haddad', role: 'manager', team: 'Cedar' });
+    expect(people[0]).toEqual({ id: 1, name: 'Asha Verma', role: 'employee', team: 'Maple', allowanceDays: 25 });
+    expect(people[5]).toEqual({ id: 6, name: 'Farid Haddad', role: 'manager', team: 'Cedar', allowanceDays: 25 });
     expect(people.map((person: { team: string }) => person.team)).toEqual([
       'Maple',
       'Maple',
@@ -928,6 +928,13 @@ describe('API', () => {
       'Cedar',
       'Cedar',
     ]);
+  });
+
+  it('gives each person an allowance of 25 days', async () => {
+    const response = await request('/api/people');
+    expect(response.status).toBe(200);
+    const people = (await response.json()) as { allowanceDays: unknown }[];
+    expect(people.map((person) => person.allowanceDays)).toEqual([25, 25, 25, 25, 25, 25]);
   });
 
   it('lists requests, all or for one person', async () => {
@@ -1280,20 +1287,20 @@ describe('coming holidays', () => {
 });
 
 describe('CSV export', () => {
-  const header = '\uFEFFName,First day,Last day,Days,Status\r\n';
+  const header = '\uFEFFName,First day,Last day,Days,Type,Status\r\n';
   // response.text() would drop the byte order mark, so read the bytes.
   const text = async (response: Response) =>
     new TextDecoder('utf-8', { ignoreBOM: true }).decode(await response.arrayBuffer());
 
   it('downloads all requests as leave.csv', async () => {
-    store.addRequest({ personId: 2, startDate: '2027-02-01', endDate: '2027-02-02' });
+    store.addRequest({ personId: 2, startDate: '2027-02-01', endDate: '2027-02-02', type: 'sick' });
     store.addRequest({ personId: 1, ...week });
     const response = await request('/export.csv');
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('text/csv; charset=utf-8');
     expect(response.headers.get('content-disposition')).toBe('attachment; filename="leave.csv"');
     expect(await text(response)).toBe(
-      `${header}"Asha Verma",2027-01-04,2027-01-08,5,pending\r\n"Ben Okafor",2027-02-01,2027-02-02,2,pending\r\n`,
+      `${header}"Asha Verma",2027-01-04,2027-01-08,5,holiday,pending\r\n"Ben Okafor",2027-02-01,2027-02-02,2,sick,pending\r\n`,
     );
   });
 

@@ -56,6 +56,7 @@ The people, ordered by `id`.
 | `name` | string | name |
 | `role` | string | `employee` or `manager` |
 | `team` | string | name of the person's team |
+| `allowanceDays` | number | days of leave per year, a whole number, 0 or more; 25 by default |
 
 **Errors:**
 
@@ -73,12 +74,12 @@ Status `200`:
 
 ```json
 [
-  { "id": 1, "name": "Asha Verma", "role": "employee", "team": "Maple" },
-  { "id": 2, "name": "Ben Okafor", "role": "employee", "team": "Maple" },
-  { "id": 3, "name": "Carla Mendes", "role": "employee", "team": "Maple" },
-  { "id": 4, "name": "Dmitri Sokolov", "role": "employee", "team": "Cedar" },
-  { "id": 5, "name": "Elin Haugen", "role": "employee", "team": "Cedar" },
-  { "id": 6, "name": "Farid Haddad", "role": "manager", "team": "Cedar" }
+  { "id": 1, "name": "Asha Verma", "role": "employee", "team": "Maple", "allowanceDays": 25 },
+  { "id": 2, "name": "Ben Okafor", "role": "employee", "team": "Maple", "allowanceDays": 25 },
+  { "id": 3, "name": "Carla Mendes", "role": "employee", "team": "Maple", "allowanceDays": 25 },
+  { "id": 4, "name": "Dmitri Sokolov", "role": "employee", "team": "Cedar", "allowanceDays": 25 },
+  { "id": 5, "name": "Elin Haugen", "role": "employee", "team": "Cedar", "allowanceDays": 25 },
+  { "id": 6, "name": "Farid Haddad", "role": "manager", "team": "Cedar", "allowanceDays": 25 }
 ]
 ```
 
@@ -388,5 +389,5 @@ curl http://127.0.0.1:3000/health
 Status `200`:
 
 ```json
-{ "ok": true, "version": "0.1.0", "schema": 4 }
+{ "ok": true, "version": "0.1.0", "schema": 7 }
 ```
