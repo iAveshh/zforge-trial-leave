@@ -63,12 +63,12 @@ describe('backup script', { timeout: 60_000 }, () => {
     expect(contents(join(cwd, 'copy.db')).rows.leave_requests).toHaveLength(1);
   });
 
-  it('does not take a target that names a folder as a file name', () => {
+  it.each(['nightly/', 'nightly/.'])('does not take the folder name %s as a file name', (name) => {
     const { file } = serverDatabase();
     const cwd = tempFolder();
-    const result = backup(['nightly/'], file, cwd);
+    const result = backup([name], file, cwd);
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain('nightly/ names a folder');
+    expect(result.stderr).toContain(`Backup of ${file} failed`);
     expect(existsSync(join(cwd, 'nightly'))).toBe(false);
   });
 
