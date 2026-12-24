@@ -1,25 +1,34 @@
-# Add a script that backs up the database (issue-49)
+# Add a script that backs up the database
 
 ## Why
 
-There is no safe way to copy the database while the server runs.
+There is no safe way to copy the database while the server runs: a plain file copy can catch it in the middle of a write.
 
 ## What changed
 
-Planned:
-
-- A new script, `node scripts/backup.mjs <target file>`, writes a consistent copy with SQLite's `VACUUM INTO` and refuses to overwrite a file.
-- The server sets a busy timeout, so that a write waits for a running backup instead of failing.
+- New script `scripts/backup.mjs`, run as `node scripts/backup.mjs TARGET`. It writes a consistent copy with SQLite's `VACUUM INTO`, never overwrites anything, creates nothing when the source is missing, removes its own file when the copy fails, and waits up to 5 seconds for a write of the server.
+- The server now waits up to 5 seconds for a database lock, so a write during a backup waits instead of failing.
 - The README describes how to back up and restore.
+- Review fixes: a target that names a folder, such as `nightly/`, is refused instead of becoming a file, and a test that cannot work on Windows is skipped there.
 
 ## How verified
 
-Not built yet. The plan is to add tests that run the script against a database in use (content, integrity, uncommitted writes, refusals and failures) and a test that a server write waits for a lock, then to run `npm test` and `npm run build`.
+`npm test` (550 tests in 14 files passed) and `npm run build` (passed). Code review, cleanup review and a manual security review were done. Not verified: the type check of `test/` (CI runs it), Windows, and a manual backup and restore against a running server.
+
+- AC1: test/backup.test.ts "copies every table of a database the server has open" - passed
+- AC2: test/backup.test.ts "leaves out a write that is not committed" - passed
+- AC3: test/backup.test.ts "does not overwrite a file" - passed
+- AC4: test/backup.test.ts "fails without a source and creates nothing" - passed
+- AC5: test/backup.test.ts "prints the usage for the arguments" - passed
+- AC6: test/backup.test.ts "removes the target when the copy fails" - passed
+- AC7: test/open.test.ts "lets a write wait for the reader" - passed
+- AC8: test/backup.test.ts "says how to back up and restore" and reading the README section - passed
+- AC9: test/backup.test.ts "waits while another process holds an exclusive lock" - passed
 
 ## Risk and rollback
 
-A server write that waits for a backup stalls the process for up to 5 seconds. There is no schema or data change; reverting the pull request undoes everything.
+A server write that waits for a backup stalls the whole process for up to 5 seconds, and still fails if the copy takes longer. A backup holds all the data and gets the permissions of the user's umask; inside the repository only `data/` is ignored by git. A killed backup can leave an incomplete file, so only exit status 0 means a good backup. There is no schema or data change; reverting the pull request undoes everything.
 
 ## Out of scope
 
-Schedules, retention, encryption, off-machine copies and a restore script.
+Schedules, retention, compression, encryption, off-machine copies and a restore script.

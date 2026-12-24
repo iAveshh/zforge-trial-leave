@@ -24,5 +24,24 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer: CONCERNS. The design and code meet criteria 1 to 9. 1) The symlink test would pass before the script exists: fixed, it now asserts the 'already exists' message. 2) The plan does not run the type check of test/, which CI runs: not changed, because the run allows no such command; the plan keeps the note to keep test code strictly typed. Minor: on a very slow runner the lock tests could pass without exercising the wait; accepted.",
     "at": "2026-12-24T02:15:41.073Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:35:40.651Z",
+    "advisorError": "no advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Each of the nine criteria has an implementation and a test; scope matches the spec. Points for the human: the workflow reruns the tests after the two final fixes, test/ is type-checked only by CI, and backup files follow the umask.",
+    "at": "2026-12-24T03:36:11.698Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Evidence is complete; deploy risk is low and reversible: sandbox with a temporary database, no migration, schema or dependency change. The workflow's test rerun must be green on the final commit, and the sandbox deploy does not exercise the backup script.",
+    "at": "2026-12-24T03:36:40.971Z"
   }
 ]
