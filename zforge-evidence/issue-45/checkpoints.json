@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:09:19.777Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE, nothing blocking. Added: DTSTAMP equals creation time in AC2, control-character removal in AC5, UID reuse after database recreation as a risk. Noted: an empty calendar with no requests is not strictly RFC 5545 conformant (stated under Assumptions).",
+    "at": "2026-12-24T01:09:42.304Z"
+  }
+]
