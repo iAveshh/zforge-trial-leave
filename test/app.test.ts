@@ -150,7 +150,7 @@ describe('pages', () => {
     expect(html).toContain('<td>&lt;script&gt;alert(1)&lt;/script&gt;</td>');
   });
 
-  it('makes the table smaller on a narrow screen so five columns fit 375 px', async () => {
+  it('serves a narrow-screen rule with the list page',async () => {
     const html = await (await request('/')).text();
     expect(html).toContain('@media (max-width: 30rem)');
   });

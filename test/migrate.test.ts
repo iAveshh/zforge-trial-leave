@@ -117,6 +117,18 @@ describe('migrate', () => {
   });
 });
 
+describe('README', () => {
+  it('names no new migration file with a number that is already taken', () => {
+    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+    const files = readdirSync(migrations);
+    const numbers = files.map((name) => name.slice(0, 3));
+    const clashes = [...readme.matchAll(/\b(\d{3})_\w+\.sql\b/g)].filter(
+      ([name, number]) => numbers.includes(number as string) && !files.includes(name),
+    );
+    expect(clashes.map(([name]) => name)).toEqual([]);
+  });
+});
+
 describe('openDatabase', () => {
   it('adds the part of the day to a filled database, and limits its values', () => {
     const before = tempFolder({ '001_first.sql': readFileSync(join(migrations, '001_first.sql'), 'utf8') });
