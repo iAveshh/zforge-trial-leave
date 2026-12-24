@@ -50,6 +50,8 @@ Set them as environment variables.
 
 A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC.
 
+The JSON routes, with their fields, examples and errors, are described in [docs/api.md](docs/api.md).
+
 ## Folders
 
 | Folder | Holds |
@@ -61,7 +63,7 @@ A request counts Monday to Friday, both ends included, but not the public holida
 | `db/migrations/` | the database schema |
 | `scripts/` | the sandbox deploy |
 | `test/` | the tests |
-| `docs/` | plans |
+| `docs/` | plans and the API description |
 
 ## Add a migration
 
