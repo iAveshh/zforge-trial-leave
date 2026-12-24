@@ -141,6 +141,33 @@ describe('API', () => {
     expect(await response.json()).toEqual(store.listRequests()[0]);
   });
 
+  const oneDay = { personId: 4, startDate: '2027-01-04', endDate: '2027-01-04' };
+
+  it.each(['morning', 'afternoon'])('adds half a day in the %s', async (dayPart) => {
+    const response = await postJson(JSON.stringify({ ...oneDay, dayPart }));
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ dayPart, days: 0.5 });
+    expect(store.listRequests()).toMatchObject([{ dayPart, days: 0.5 }]);
+  });
+
+  it.each([{}, { dayPart: null }])('adds whole days with %j', async (part) => {
+    const response = await postJson(JSON.stringify({ personId: 4, ...week, ...part }));
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ dayPart: null, days: 5 });
+  });
+
+  it.each([
+    [{ ...oneDay, endDate: '2027-01-05', dayPart: 'morning' }, 'Half a day needs the same first and last day'],
+    [{ ...oneDay, dayPart: 'evening' }, 'Part of the day must be morning or afternoon'],
+    [{ ...oneDay, dayPart: '' }, 'Part of the day must be morning or afternoon'],
+    [{ ...oneDay, startDate: '2027-01-09', endDate: '2027-01-09', dayPart: 'morning' }, 'The period has no working day'],
+  ])('refuses %j and stores nothing', async (input, error) => {
+    const response = await postJson(JSON.stringify(input));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error });
+    expect(store.listRequests()).toEqual([]);
+  });
+
   it.each([
     ['bad JSON', '{"personId":'],
     ['an empty body', ''],

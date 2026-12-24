@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { migrate } from '../src/db/migrate.js';
 import { openDatabase } from '../src/db/open.js';
+import { LeaveStore } from '../src/db/store.js';
 import { migrations, tempFolder } from './helpers.js';
 
 const tables = (db: DatabaseSync) =>
@@ -127,6 +128,7 @@ describe('openDatabase', () => {
     const { db, applied } = openDatabase(file, migrations);
     expect(applied).toEqual(readdirSync(migrations).sort().slice(1));
     expect(db.prepare('SELECT day_part FROM leave_requests').all().map((row) => row.day_part)).toEqual([null]);
+    expect(new LeaveStore(db).listRequests()).toMatchObject([{ dayPart: null, days: 5 }]);
     expect(() => db.exec("UPDATE leave_requests SET day_part = 'evening'")).toThrow(/CHECK/);
     db.exec("UPDATE leave_requests SET day_part = 'morning'");
     db.exec("UPDATE leave_requests SET day_part = 'afternoon'");
