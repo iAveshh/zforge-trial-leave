@@ -137,6 +137,25 @@ describe('pages', () => {
     expect(html).toContain('value="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;"');
   });
 
+  const datesCell = '<td><span class="date">2027-01-04</span> to <span class="date">2027-01-08</span>';
+
+  it('shows a note under the dates, and nothing extra without one', async () => {
+    store.addRequest({ personId: 1, ...week, note: 'Moving house' });
+    store.addRequest({ personId: 2, ...week });
+    const html = await (await request('/')).text();
+    expect(html).toContain(`${datesCell}<div class="note">Moving house</div></td>`);
+    expect(html).toContain(`${datesCell}</td>`);
+    expect(html.match(/class="note"/g)).toHaveLength(1);
+    expect(html).toMatch(/\.note \{[^}]*overflow-wrap: anywhere/);
+  });
+
+  it('shows a note holding HTML as text', async () => {
+    store.addRequest({ personId: 1, ...week, note: '<script>alert(1)</script>' });
+    const html = await (await request('/')).text();
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('<div class="note">&lt;script&gt;alert(1)&lt;/script&gt;</div>');
+  });
+
   it('remembers who to act as in a cookie', async () => {
     const response = await postForm('/act-as', { personId: '6' });
     expect(response.status).toBe(303);

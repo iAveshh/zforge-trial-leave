@@ -3,14 +3,15 @@ import { escapeHtml, page } from './html.js';
 
 export function requestListPage(requests: LeaveRequest[], people: Person[], currentPersonId: number): string {
   const rows = requests
-    .map(
-      (request) => `<tr>
+    .map((request) => {
+      const note = request.note === null ? '' : `<div class="note">${escapeHtml(request.note)}</div>`;
+      return `<tr>
 <td>${escapeHtml(request.personName)}</td>
-<td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span></td>
+<td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span>${note}</td>
 <td>${escapeHtml(request.days)}</td>
 <td>${escapeHtml(request.status)}</td>
-</tr>`,
-    )
+</tr>`;
+    })
     .join('\n');
   const body =
     requests.length === 0
