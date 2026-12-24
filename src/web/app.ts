@@ -268,6 +268,9 @@ async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, 
     case 'GET /favicon.svg':
       return send(res, 200, 'image/svg+xml', FAVICON_SVG);
 
+    case 'GET /favicon.ico':
+      return redirect(res, '/favicon.svg');
+
     case 'GET /health':
       return sendJson(res, 200, { ok: true, version: VERSION });
 

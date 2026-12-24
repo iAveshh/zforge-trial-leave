@@ -1478,4 +1478,18 @@ describe('favicon', () => {
     expect((await request('/favicon.svg', { headers: { cookie: 'act_as=2' } })).status).toBe(200);
     expect(listPeople).not.toHaveBeenCalled();
   });
+
+  it('redirects /favicon.ico to the SVG icon', async () => {
+    const listPeople = vi.spyOn(store, 'listPeople');
+    const response = await request('/favicon.ico', { headers: { cookie: 'act_as=2' } });
+    expect(response.status).toBe(303);
+    expect(response.headers.get('location')).toBe('/favicon.svg');
+    expect(listPeople).not.toHaveBeenCalled();
+  });
+
+  it('ends at the icon when the /favicon.ico redirect is followed', async () => {
+    const response = await fetch(`${base}/favicon.ico`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('image/svg+xml; charset=utf-8');
+  });
 });
