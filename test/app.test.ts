@@ -647,6 +647,15 @@ describe('person page', () => {
     expect(html).toContain('<td>5</td>\n<td>pending</td>');
   });
 
+  it('shows the request added last first when two start on the same date', async () => {
+    // Only a declined request can share its start date with a later one of the same person.
+    const declined = add(2, '2027-02-01');
+    store.answerRequest(declined.id, 'declined', 6);
+    add(2, '2027-02-01', '2027-02-03');
+    const html = await (await request('/people/2')).text();
+    expect(dates(html)).toEqual(['2027-02-01 2027-02-03', '2027-02-01 2027-02-01']);
+  });
+
   it("shows a manager's role and says when there are no requests", async () => {
     const response = await request('/people/6');
     expect(response.status).toBe(200);
