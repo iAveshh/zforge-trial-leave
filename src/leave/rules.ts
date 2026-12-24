@@ -4,6 +4,7 @@ const MAX_CALENDAR_DAYS = 366;
 
 export const LEAVE_TYPES = ['holiday', 'sick', 'other'] as const;
 export type LeaveType = (typeof LEAVE_TYPES)[number];
+export const DEFAULT_LEAVE_TYPE: LeaveType = 'holiday';
 
 export const isLeaveType = (value: unknown): value is LeaveType => (LEAVE_TYPES as readonly unknown[]).includes(value);
 
@@ -16,7 +17,7 @@ export function checkRequest(input: unknown): { personId: number; startDate: str
   if (typeof input !== 'object' || input === null || Array.isArray(input)) {
     throw new ValidationError('A request must be an object');
   }
-  const { personId, startDate, endDate, type = 'holiday' } = input as Record<string, unknown>;
+  const { personId, startDate, endDate, type = DEFAULT_LEAVE_TYPE } = input as Record<string, unknown>;
   if (typeof personId !== 'number' || !Number.isSafeInteger(personId) || personId < 1) {
     throw new ValidationError('Person must be a positive whole number');
   }

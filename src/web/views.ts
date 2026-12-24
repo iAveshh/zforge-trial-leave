@@ -1,5 +1,5 @@
 import type { LeaveRequest, Person } from '../db/store.js';
-import { isLeaveType, LEAVE_TYPES } from '../leave/rules.js';
+import { DEFAULT_LEAVE_TYPE, isLeaveType, LEAVE_TYPES } from '../leave/rules.js';
 import { escapeHtml, page } from './html.js';
 
 export function requestListPage(requests: LeaveRequest[], people: Person[], currentPersonId: number): string {
@@ -33,7 +33,7 @@ export function newRequestPage(
 ): string {
   const name = people.find((person) => person.id === currentPersonId)?.name ?? '';
   const error = form.error ? `<p class="error" role="alert">${escapeHtml(form.error)}</p>\n` : '';
-  const chosen = isLeaveType(form.type) ? form.type : 'holiday';
+  const chosen = isLeaveType(form.type) ? form.type : DEFAULT_LEAVE_TYPE;
   const types = LEAVE_TYPES.map(
     (type) => `<option value="${type}"${type === chosen ? ' selected' : ''}>${type}</option>`,
   ).join('');
