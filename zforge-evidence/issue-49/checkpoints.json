@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "CONCERNS, design sound. Applied all: PRAGMA busy_timeout in script and openDatabase (timeout option absent on Node 22.13), pragma before migrations, readOnly source with hot-journal consequence stated, restore moves database and journals keeping names, new acceptance criterion 9 for the script waiting on an exclusive lock.",
     "at": "2026-12-24T02:06:58.191Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:14:33.728Z",
+    "advisorError": "no advisor tool is available in this session"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: CONCERNS. The design and code meet criteria 1 to 9. 1) The symlink test would pass before the script exists: fixed, it now asserts the 'already exists' message. 2) The plan does not run the type check of test/, which CI runs: not changed, because the run allows no such command; the plan keeps the note to keep test code strictly typed. Minor: on a very slow runner the lock tests could pass without exercising the wait; accepted.",
+    "at": "2026-12-24T02:15:41.073Z"
   }
 ]
