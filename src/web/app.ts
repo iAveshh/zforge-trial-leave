@@ -65,7 +65,7 @@ function currentPersonId(req: IncomingMessage, store: LeaveStore): number {
 
 async function handle(store: LeaveStore, req: IncomingMessage, res: ServerResponse): Promise<void> {
   const path = pathOf(req);
-  const query = (req.url ?? '').split('?').slice(1);
+  const query = (req.url ?? '').slice(path.length + 1);
 
   switch (`${req.method} ${path}`) {
     case 'GET /':
@@ -100,7 +100,7 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
       return sendJson(res, 200, store.listPeople());
 
     case 'GET /api/requests': {
-      const wanted = new URLSearchParams(query.join('?')).get('personId');
+      const wanted = new URLSearchParams(query).get('personId');
       if (wanted === null) return sendJson(res, 200, store.listRequests());
       const personId = toId(wanted);
       if (Number.isNaN(personId)) return sendJson(res, 400, { error: 'personId must be a positive whole number' });
