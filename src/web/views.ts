@@ -24,6 +24,35 @@ ${rows}
   return page('Leave requests', body, people, currentPersonId);
 }
 
+/** One person's leave. The requests come oldest first, as the store lists them, and are shown newest first. */
+export function personPage(
+  person: Person,
+  requests: LeaveRequest[],
+  people: Person[],
+  currentPersonId: number,
+): string {
+  const rows = [...requests]
+    .reverse()
+    .map(
+      (request) => `<tr>
+<td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span></td>
+<td>${escapeHtml(request.days)}</td>
+<td>${escapeHtml(request.status)}</td>
+</tr>`,
+    )
+    .join('\n');
+  const list =
+    requests.length === 0
+      ? '<p>No leave requests yet.</p>'
+      : `<table>
+<thead><tr><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
+<tbody>
+${rows}
+</tbody>
+</table>`;
+  return page(person.name, `<p>Role: ${escapeHtml(person.role)}</p>\n${list}`, people, currentPersonId);
+}
+
 export function newRequestPage(
   people: Person[],
   currentPersonId: number,

@@ -115,6 +115,71 @@ describe('pages', () => {
   });
 });
 
+describe('person page', () => {
+  const add = (personId: number, startDate: string, endDate = startDate) =>
+    store.addRequest({ personId, startDate, endDate });
+  const dates = (html: string) =>
+    [...html.matchAll(/<span class="date">([^<]*)<\/span> to <span class="date">([^<]*)<\/span>/g)].map(
+      (match) => `${match[1]} ${match[2]}`,
+    );
+
+  it("shows the name, the role and only that person's requests, newest start date first", async () => {
+    add(2, '2027-02-01');
+    add(2, '2027-01-04', '2027-01-08');
+    add(3, '2027-04-05');
+    add(2, '2027-02-01', '2027-02-03');
+    add(2, '2027-03-01', '2027-03-02');
+    const response = await request('/people/2?from=list');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    const html = await response.text();
+    expect(html).toContain('<h1>Ben Okafor</h1>');
+    expect(html).toContain('<p>Role: employee</p>');
+    expect(html).toContain('<th>Dates</th><th>Days</th><th>Status</th>');
+    expect(html).not.toContain('<th>Name</th>');
+    expect(dates(html)).toEqual([
+      '2027-03-01 2027-03-02',
+      '2027-02-01 2027-02-03',
+      '2027-02-01 2027-02-01',
+      '2027-01-04 2027-01-08',
+    ]);
+    expect(html).toContain('<td>5</td>\n<td>pending</td>');
+  });
+
+  it("shows a manager's role and says when there are no requests", async () => {
+    const response = await request('/people/6');
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('<p>Role: manager</p>');
+    expect(html).toContain('No leave requests yet.');
+    expect(html).not.toContain('<table>');
+  });
+
+  it('keeps showing who is acted as in the picker', async () => {
+    const html = await (await request('/people/2', { headers: { cookie: 'act_as=3' } })).text();
+    expect(html).toContain('<option value="3" selected>');
+  });
+
+  it('shows a name holding HTML as text in the title and heading', async () => {
+    db.prepare("INSERT INTO people (id, name, role) VALUES (7, ?, 'employee')").run('<script>alert(1)</script>');
+    const html = await (await request('/people/7')).text();
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('<title>&lt;script&gt;alert(1)&lt;/script&gt; - Leave planner</title>');
+    expect(html).toContain('<h1>&lt;script&gt;alert(1)&lt;/script&gt;</h1>');
+  });
+
+  it('leaves the order of the list and the API as it was', async () => {
+    add(2, '2027-02-01');
+    add(2, '2027-01-04');
+    add(2, '2027-02-01', '2027-02-03');
+    await request('/people/2');
+    const oldestFirst = ['2027-01-04 2027-01-04', '2027-02-01 2027-02-01', '2027-02-01 2027-02-03'];
+    expect(dates(await (await request('/')).text())).toEqual(oldestFirst);
+    const json = (await (await request('/api/requests')).json()) as { startDate: string; endDate: string }[];
+    expect(json.map((item) => `${item.startDate} ${item.endDate}`)).toEqual(oldestFirst);
+  });
+});
+
 describe('API', () => {
   it('lists people', async () => {
     const response = await request('/api/people');
