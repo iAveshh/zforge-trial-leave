@@ -1,18 +1,7 @@
 # End to end, issue-49
 
-The backup is a command-line script with no HTTP route, and the review tools cannot run it. The app was running and was checked for the server side. Criteria about the script were judged from the code and zforge's test run (`test-output.txt`, 550 passed), not end to end.
+The app was exercised over HTTP and with one screenshot. The backup script cannot be run with the review tools, so criteria 1 to 6, 8 and 9 were not exercised end to end. They rest on the code, the README and zforge's trusted test run (test-output.txt).
 
-Requests sent:
-
-- `GET /health`: 200.
-- `GET /api/requests`: 200, `[]`.
-- `GET /` screenshot: page renders (`review-e2e-1.png`).
-- `POST /requests` (form): 303.
-- `GET /api/requests`: 200, the new request is listed.
-
-By criterion:
-
-- AC1 to AC6: not exercised end to end (script only); covered by test/backup.test.ts.
-- AC7: pass for an ordinary write on the running server (POST 303, row listed). Waiting on a lock cannot be tried over HTTP; covered by test/open.test.ts.
-- AC8: not an app behaviour; README read.
-- AC9: not exercised end to end (script only); covered by test/backup.test.ts.
+- AC1 to AC6, AC9: not exercised against the app (command line script). See the trusted tests in findings.json.
+- AC7: pass for the server smoke check only. `GET /health` 200, `GET /` 200, `POST /api/requests` 201, `GET /api/requests` 200 with the new row, screenshot `review-e2e-1.png`. No lock was held by another process here; the waiting itself rests on test/open.test.ts.
+- AC8: not exercised against the app (README). Read in README.md:99-116.
