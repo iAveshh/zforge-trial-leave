@@ -75,12 +75,14 @@ export function requestListPage(
   const isManager = people.find((person) => person.id === currentPersonId)?.role === 'manager';
   const canAnswer = (request: LeaveRequest) =>
     isManager && request.status === 'pending' && request.personId !== currentPersonId;
+  const teams = new Map(people.map((person) => [person.id, person.team]));
   const rows = requests
     .map((request) => {
       const note = request.note === null ? '' : `<div class="note">${escapeHtml(request.note)}</div>`;
       const mine = request.personId === chosenId;
       return `<tr${mine ? ' class="mine"' : ''}>
 <td>${escapeHtml(request.personName)}${mine ? ' <span class="you">you</span>' : ''}</td>
+<td>${escapeHtml(teams.get(request.personId) ?? '')}</td>
 <td>${period(request)}${note}</td>
 <td>${escapeHtml(request.days)}</td>
 <td>${escapeHtml(request.status)}${canAnswer(request) ? decisionForm(request) : ''}</td>
@@ -93,7 +95,7 @@ export function requestListPage(
     requests.length === 0
       ? `<p>${none}</p>`
       : `<table>
-<thead><tr>${column('name', 'Name')}${column('start', 'Dates')}${column('days', 'Days')}<th>Status</th><th>Asked on</th></tr></thead>
+<thead><tr>${column('name', 'Name')}<th>Team</th>${column('start', 'Dates')}${column('days', 'Days')}<th>Status</th><th>Asked on</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>

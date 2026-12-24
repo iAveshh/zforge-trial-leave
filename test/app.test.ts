@@ -63,7 +63,7 @@ function addRequests(count: number) {
 const mondays = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => monday(from + i));
 
 const rows = (html: string) =>
-  [...html.matchAll(/<tr>\n<td>(.*?)<\/td>\n<td><span class="date">(.*?)<\/span>/g)].map((match) => ({
+  [...html.matchAll(/<tr>\n<td>(.*?)<\/td>\n<td>.*?<\/td>\n<td><span class="date">(.*?)<\/span>/g)].map((match) => ({
     name: match[1],
     start: match[2],
   }));
@@ -131,6 +131,28 @@ describe('pages', () => {
     expect(await (await request('/')).text()).toContain(link);
     store.addRequest({ personId: 1, ...week });
     expect(await (await request('/')).text()).toContain(link);
+  });
+
+  it('shows the team of each request next to the name', async () => {
+    store.addRequest({ personId: 2, ...week });
+    store.addRequest({ personId: 4, ...week });
+    const html = await (await request('/')).text();
+    expect(html).toMatch(/>Name<\/a><\/th><th>Team<\/th><th[^>]*><a [^>]*>Dates</);
+    expect(html).toContain('<td>Ben Okafor</td>\n<td>Maple</td>');
+    expect(html).toContain('<td>Dmitri Sokolov</td>\n<td>Cedar</td>');
+  });
+
+  it('shows a team holding HTML as text', async () => {
+    db.prepare('UPDATE people SET team = ? WHERE id = 2').run('<script>alert(1)</script>');
+    store.addRequest({ personId: 2, ...week });
+    const html = await (await request('/')).text();
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('<td>&lt;script&gt;alert(1)&lt;/script&gt;</td>');
+  });
+
+  it('makes the table smaller on a narrow screen so five columns fit 375 px', async () => {
+    const html = await (await request('/')).text();
+    expect(html).toContain('@media (max-width: 30rem)');
   });
 
   it('shows a form with a label on every field', async () => {
@@ -404,7 +426,7 @@ describe('pages', () => {
     const cell = (key: string, title: string) =>
       `<th${key === used ? ' aria-sort="ascending"' : ''}><a href="/?sort=${key}">${title}</a></th>`;
     expect(html).toContain(
-      `<tr>${cell('name', 'Name')}${cell('start', 'Dates')}${cell('days', 'Days')}<th>Status</th>`,
+      `<tr>${cell('name', 'Name')}<th>Team</th>${cell('start', 'Dates')}${cell('days', 'Days')}<th>Status</th>`,
     );
     expect(html.match(/aria-sort/g)).toHaveLength(1);
   });
@@ -599,6 +621,21 @@ describe('API', () => {
     const response = await request('/api/people');
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(store.listPeople());
+  });
+
+  it('gives every person a team next to id, name and role', async () => {
+    const people = await (await request('/api/people')).json();
+    expect(people).toHaveLength(6);
+    expect(people[0]).toEqual({ id: 1, name: 'Asha Verma', role: 'employee', team: 'Maple' });
+    expect(people[5]).toEqual({ id: 6, name: 'Farid Haddad', role: 'manager', team: 'Cedar' });
+    expect(people.map((person: { team: string }) => person.team)).toEqual([
+      'Maple',
+      'Maple',
+      'Maple',
+      'Cedar',
+      'Cedar',
+      'Cedar',
+    ]);
   });
 
   it('lists requests, all or for one person', async () => {
