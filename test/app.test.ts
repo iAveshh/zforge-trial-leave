@@ -183,6 +183,36 @@ describe('the list filtered by person', () => {
     expect(html).not.toContain('<script>');
     expect(html).not.toContain('No leave requests yet.');
   });
+
+  const expectErrorPage = (html: string, message: string) => {
+    expect(html).toContain(`<p class="error" role="alert">${message}</p>`);
+    expect(filterOptions(html)).toContain('<option value="">Everybody</option>');
+    expect(filterOptions(html)).not.toContain('selected');
+    expect(html).not.toContain('<table>');
+    expect(html).not.toContain('leave requests');
+  };
+
+  it.each(['99', '9'.repeat(400)])('answers 404 for the unknown person %s', async (personId) => {
+    store.addRequest({ personId: 1, ...week });
+    const response = await request(`/?personId=${personId}`);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    expectErrorPage(await response.text(), `No person has the id ${personId}`);
+  });
+
+  it.each(['abc', '-1', '0', '1.5', '%202', '2%20', '+'])('answers 400 for personId %s', async (personId) => {
+    store.addRequest({ personId: 1, ...week });
+    const response = await request(`/?personId=${personId}`);
+    expect(response.status).toBe(400);
+    expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    expectErrorPage(await response.text(), 'personId must be a positive whole number');
+  });
+
+  it('does not echo the rejected value', async () => {
+    const response = await request('/?personId=zzz%3Cb%3E');
+    expect(response.status).toBe(400);
+    expect(await response.text()).not.toContain('zzz');
+  });
 });
 
 describe('API', () => {

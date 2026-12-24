@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { LeaveStore } from '../db/store.js';
 import { ValidationError } from '../leave/rules.js';
-import { newRequestPage, requestListPage } from './views.js';
+import { filterErrorPage, newRequestPage, requestListPage } from './views.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
 
@@ -52,9 +52,18 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
   switch (`${req.method} ${path}`) {
     case 'GET /': {
       const wanted = new URLSearchParams(query.join('?')).get('personId');
-      const person = wanted ? store.getPerson(toId(wanted)) : undefined;
-      const requests = store.listRequests(person ? { personId: person.id } : {});
-      return sendHtml(res, 200, requestListPage(requests, store.listPeople(), currentPersonId(req, store), person));
+      const people = store.listPeople();
+      const actingAs = currentPersonId(req, store);
+      // An empty value is the form's "Everybody".
+      if (!wanted) return sendHtml(res, 200, requestListPage(store.listRequests(), people, actingAs));
+      const personId = toId(wanted);
+      if (Number.isNaN(personId)) {
+        return sendHtml(res, 400, filterErrorPage('personId must be a positive whole number', people, actingAs));
+      }
+      const person = store.getPerson(personId);
+      if (!person) return sendHtml(res, 404, filterErrorPage(`No person has the id ${wanted}`, people, actingAs));
+      const requests = store.listRequests({ personId });
+      return sendHtml(res, 200, requestListPage(requests, people, actingAs, person));
     }
 
     case 'GET /requests/new':
