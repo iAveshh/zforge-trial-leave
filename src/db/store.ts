@@ -1,6 +1,7 @@
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
 import { countLeaveDays } from '../leave/days.js';
 import { checkRequest, type DayPart, DecisionError, ValidationError } from '../leave/rules.js';
+import { newestApplied } from './migrate.js';
 
 export interface Person {
   id: number;
@@ -54,6 +55,11 @@ export class LeaveStore {
     private readonly db: DatabaseSync,
     private readonly now: () => Date = () => new Date(),
   ) {}
+
+  /** The number of the newest migration recorded in the database, or 0 when none is. */
+  schemaVersion(): number {
+    return newestApplied(this.db);
+  }
 
   listPeople(): Person[] {
     return this.db.prepare('SELECT id, name, role, team FROM people ORDER BY id').all().map(toPerson);
