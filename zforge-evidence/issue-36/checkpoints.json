@@ -39,16 +39,22 @@
     "at": "2026-12-24T04:24:51.892Z"
   },
   {
-    "id": "pre-deploy",
+    "id": "pre-done",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T04:24:54.350Z",
+    "at": "2026-12-24T04:44:33.799Z",
     "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all five criteria met, 838 of 838 tests and the build passed on the current head, no open security defects, d-1 answered. After the fact: PR 106 was already merged. No browser, spreadsheet or payroll import check.",
+    "at": "2026-12-24T04:45:00.056Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: verified evidence is complete, nothing irreversible in the deploy, no migration or stored-data change, revert rolls back. Status moves a column, so check payroll's import before or at deploy; downloaded files show sick leave and cannot be recalled.",
-    "at": "2026-12-24T04:24:55.106Z"
+    "summary": "APPROVE: no migration, data or dependency change, rollback is a revert. Status moves to the sixth column, which can break a position-based payroll import. The recorded deploy (471c6f4) predates the latest main merge; tests and build passed on the current head.",
+    "at": "2026-12-24T04:45:02.692Z"
   }
 ]

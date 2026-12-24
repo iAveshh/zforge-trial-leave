@@ -10,7 +10,7 @@ Payroll needs to know which leave is sick leave, and the CSV export did not say.
 
 ## How verified
 
-`npm test` passed (831 of 831 tests) and `npm run build` passed. No manual download in a browser or spreadsheet was done, and payroll's own import was not tried.
+`npm test` passed (838 of 838 tests) and `npm run build` passed, run on files equal to the merge commit. The pull request was already merged when this verification ran. No manual download in a browser or spreadsheet was done in this run, and payroll's own import was not tried.
 
 - AC1: test/csv.test.ts "writes only the header row when there are no requests" and test/app.test.ts "downloads all requests as leave.csv" - passed
 - AC2: test/csv.test.ts "writes the type %s after the days" (holiday, sick, other) - passed
@@ -20,7 +20,7 @@ Payroll needs to know which leave is sick leave, and the CSV export did not say.
 
 ## Risk and rollback
 
-`Status` moves from the fifth to the sixth column, so anything reading the file by column position has to be adjusted. The downloaded file shows who was on sick leave, which is health information. Rollback is a revert, with no data to undo.
+`Status` moves from the fifth to the sixth column, so anything reading the file by column position has to be adjusted. The downloaded file shows who was on sick leave, which is health information; this was accepted for the demo app. Rollback is a revert, with no data to undo.
 
 ## Out of scope
 
