@@ -1,5 +1,7 @@
 // Dates are ISO calendar dates (YYYY-MM-DD), read and counted in UTC only.
 
+import { type Holiday, HOLIDAYS } from './holidays.js';
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function isIsoDate(s: string): boolean {
@@ -9,12 +11,14 @@ export function isIsoDate(s: string): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(s);
 }
 
-/** Monday to Friday from start to end, both included. */
-export function countLeaveDays(start: string, end: string): number {
+/** Monday to Friday from start to end, both included, without the holidays. */
+export function countLeaveDays(start: string, end: string, holidays: readonly Holiday[] = HOLIDAYS): number {
+  const closed = new Set(holidays.map((holiday) => holiday.date));
   let days = 0;
   for (let time = Date.parse(start); time <= Date.parse(end); time += DAY_MS) {
-    const weekday = new Date(time).getUTCDay();
-    if (weekday !== 0 && weekday !== 6) days += 1;
+    const date = new Date(time);
+    const weekday = date.getUTCDay();
+    if (weekday !== 0 && weekday !== 6 && !closed.has(date.toISOString().slice(0, 10))) days += 1;
   }
   return days;
 }
