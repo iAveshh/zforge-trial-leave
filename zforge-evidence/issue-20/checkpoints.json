@@ -1,0 +1,60 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:41:34.613Z",
+    "advisorError": "no advisor tool available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: CONCERNS, nothing blocking. Applied: status '-' decided by res.headersSent in the close listener (abandoned post case); log and routing use the same path cut at '?', so /health#x is logged; noted absolute-form targets, pipelined limit and tests waiting for the line. Left for the spec gate: unknown paths logged as sent; stderr error output unfiltered.",
+    "at": "2026-12-24T00:42:05.032Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:47:20.765Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer APPROVE: all 7 criteria covered, red/green steps sound, the close event fires before the catch handler so an aborted post logs '-'. Two minor non-blocking notes (Node may write a bare 400 to a half-closed socket; JSON posts in the marker test carry no cookie, which other requests cover). Plan unchanged.",
+    "at": "2026-12-24T00:48:02.386Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:59:14.882Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: matches the spec design; 110 tests and build pass; open items (path logged as sent, some Node-handled requests get no line) are disclosed and do not block human review. The last two-line commit's test rerun is repeated by the workflow.",
+    "at": "2026-12-24T00:59:37.375Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:35:15.483Z",
+    "advisorError": "no advisor tool available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: matches the spec design, all 7 criteria tested, README merge resolved correctly; 110 tests and build pass on the merged code (run in this verify run). Open limits are disclosed and do not block human review.",
+    "at": "2026-12-24T01:35:41.548Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: verified evidence complete; no schema, data or dependency change; sandbox deploy uses a temporary database and a revert rolls back. Nothing risky or irreversible found.",
+    "at": "2026-12-24T01:35:43.438Z"
+  }
+]

@@ -57,13 +57,18 @@ export class LeaveStore {
     return row && toPerson(row);
   }
 
+  getRequest(id: number): LeaveRequest | undefined {
+    const row = this.db.prepare(`${SELECT_REQUESTS} WHERE r.id = ?`).get(id);
+    return row && toRequest(row);
+  }
+
   addRequest(input: unknown): LeaveRequest {
     const { personId, startDate, endDate } = checkRequest(input, this.now());
     if (!this.getPerson(personId)) throw new ValidationError(`No person has the id ${personId}`);
     const { lastInsertRowid } = this.db
       .prepare('INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (?, ?, ?)')
       .run(personId, startDate, endDate);
-    return toRequest(this.db.prepare(`${SELECT_REQUESTS} WHERE r.id = ?`).get(lastInsertRowid)!);
+    return this.getRequest(Number(lastInsertRowid))!;
   }
 
   listRequests(filter: { personId?: number } = {}): LeaveRequest[] {

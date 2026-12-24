@@ -54,4 +54,10 @@ describe('checkRequest', () => {
   it('limits the start date only', () => {
     expect(() => checkRequest({ ...lastStart, endDate: '2029-01-05' }, today)).not.toThrow();
   });
+
+  it('refuses a period of only weekend days and holidays', () => {
+    expect(() => checkRequest({ ...good, startDate: '2027-01-01', endDate: '2027-01-03' }, today)).toThrow(
+      'The period has no working day',
+    );
+  });
 });
