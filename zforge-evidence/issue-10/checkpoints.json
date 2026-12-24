@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "CONCERNS, all addressed: decision API now requires application/json (415) against cross-site forged posts; added acceptance criteria 13-18 for untested behaviour; stated the order of 413, 415, path 404 and body 400.",
     "at": "2026-12-24T00:41:42.231Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:48:48.854Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. Minor points: CI type-checks tests (the empty form fields case is now typed in the plan); the 375 px layout is checked only through the CSS rule; two identical requests get the same button names.",
+    "at": "2026-12-24T00:49:34.849Z"
   }
 ]
