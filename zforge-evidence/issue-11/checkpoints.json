@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:40:06.894Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Applied its non-blocking points: refuse control characters in a note, own wrap rule for the note, emoji counting and wrapping in the acceptance criteria, update the README migration example.",
+    "at": "2026-12-24T00:40:40.666Z"
+  }
+]
