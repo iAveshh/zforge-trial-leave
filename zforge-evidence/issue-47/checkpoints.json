@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer: APPROVE. The path table and listed test changes match the router. Minor points: name tests for 404 without Allow, HEAD/OPTIONS unchanged, and no data change or cookie (added to the spec); place the 405 check before the 404 returns without affecting GET /people (for the plan).",
     "at": "2026-12-24T02:07:17.291Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:14:32.361Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: routing, spec table, existing test changes, new tests and doc edits checked against the code; no commands run. No changes to the plan.",
+    "at": "2026-12-24T02:15:08.607Z"
   }
 ]
