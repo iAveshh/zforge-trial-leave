@@ -1,7 +1,7 @@
 {
-  "round": 5,
-  "codeSig": "39ec5e7d0a8900c9cb954326c59c444f1ea95c0ab35f0f696c1c1d3661591ba0",
-  "at": "2026-12-24T04:04:22.641Z",
+  "round": 6,
+  "codeSig": "12f7bcc75df00f7880665af4859c09a42ba090bea7162d051dcbe7ddf647e1dd",
+  "at": "2026-12-24T04:22:40.676Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -81,7 +81,7 @@
     }
   ],
   "e2e": {
-    "passed": 6,
+    "passed": 4,
     "failed": 0
   },
   "green": true,
@@ -154,38 +154,51 @@
         "low": 0,
         "decision": 3
       }
+    },
+    {
+      "round": 6,
+      "codeSig": "12f7bcc75df00f7880665af4859c09a42ba090bea7162d051dcbe7ddf647e1dd",
+      "at": "2026-12-24T04:22:40.676Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires equal statement counts at 0, 1, 5,000. test/start-page.test.ts:54-63 calls GET / at each size and compares; passed (test-output.txt). Live GET / answered 200 with 0 and 1 requests."
+      "evidence": "Requires equal statement counts at 0, 1, 5,000. test/start-page.test.ts:54-62 calls GET / at each size and compares; passed (test-output.txt). app.ts:236,248 run two reads. Live GET / 200 with 0 requests."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires one statement reading leave_requests at each size. test/start-page.test.ts:59 asserts it in that loop; app.ts:170 calls listRequests once (store.ts:107-110); passed."
+      "evidence": "Requires one statement reading leave_requests at each size. test/start-page.test.ts:59 asserts it in the loop; app.ts:248 calls listRequests once (store.ts:124-127, one joined query); passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires 5,000 day counts and 50 rows. test/start-page.test.ts:65-71 asserts both; passed. app.ts:172 slices to PAGE_SIZE=50 (views.ts:23). Live GET / with 1 request shows 1 row (review-e2e-1.png)."
+      "evidence": "Requires 5,000 day counts and 50 rows. test/start-page.test.ts:65-71 asserts both; passed. app.ts:250 slices to PAGE_SIZE (views.ts:24, 50). Live page with 1 request shows 1 row (review-e2e-1.png)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "count-statements.ts:13-29 wraps run, get, all, iterate and exec; count-statements.test.ts:18-27 runs prepared statements twice each and exec, asserting the exact list; passed."
+      "evidence": "Requires every execution counted. count-statements.ts:13-29 wraps run, get, all, iterate and exec; count-statements.test.ts:18-27 runs each twice (and exec) and asserts the exact list; passed."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires days.ts unchanged. changed-files.txt and diff.patch hold only three new files under test/. Live POST /api/requests for 2027-01-04 to 05: 201, days 2."
+      "evidence": "Requires countLeaveDays and days.ts unchanged. changed-files.txt and diff.patch hold only three new files under test/. Live POST /api/requests for 2027-01-04 to 05: 201, days 2."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires existing tests unchanged and test and build to succeed. Diff only adds files; test-result.json exit 0 for 'npm test && npm run build'; 536 tests passed."
+      "evidence": "Requires existing tests unchanged, test and build succeeding. Diff only adds files; test-result.json exit 0 for 'npm test && npm run build'; 831 tests passed. Live GET /health 200."
     }
   ]
 }
