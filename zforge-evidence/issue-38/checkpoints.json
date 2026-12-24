@@ -24,5 +24,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer APPROVE on the revised spec: covers ticket and feedback, no page with a date missed. Applied its minor point: a value that is not a real date is shown as plain escaped text, without a time element.",
     "at": "2026-12-24T01:32:04.232Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:40:08.626Z",
+    "advisorError": "This harness has no advisor tool"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. All 8 criteria covered, expected fail and pass results checked by reading the code (no tests run), each task leaves the tree green. No changes made to the plan.",
+    "at": "2026-12-24T01:40:35.758Z"
   }
 ]
