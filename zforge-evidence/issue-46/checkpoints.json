@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "CONCERNS, no blockers. Applied: AC4 given a concrete fixture (August 2027, three names of at most 20 characters per weekday); print lifts the 40rem width cap on main and footer and starts from concrete cell sizes; AC6 names the invalid-month page. Paper result still needs a print preview.",
     "at": "2026-12-24T02:07:58.601Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:30:42.411Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: tests fail then pass, cascade and criteria coverage hold, :has scoping acceptable. Added: PR description must state that browsers without :has keep the width cap and may spill.",
+    "at": "2026-12-24T03:31:17.558Z"
   }
 ]
