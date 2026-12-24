@@ -1,15 +1,15 @@
-# End to end checks, issue-24
+# End to end checks (issue-24)
 
-Requests added through `POST /api/requests` (bodies in `zforge-work/review/data/r1.json` to `r4.json`).
+Run against the app at http://127.0.0.1:3000, after adding three requests for person 2 and one for person 3 through `POST /api/requests`.
 
-1. Person page shows name and role: pass. `GET /people/2`, `GET /people/6`; `review-e2e-1.png`.
-2. Lists only that person's requests with dates, days, status: pass. `GET /people/2`; `review-e2e-1.png`.
-3. Newest start date first, last added first on a tie: pass. `GET /people/2`; `review-e2e-1.png`.
-4. No requests message: pass. `GET /people/6`.
-5. Names on the list are links: pass. `GET /`.
-6. 404 page for an unknown person or a non-id: pass. `GET /people/99`, `/people/abc`, `/people/01`, a 23-digit id; `review-e2e-2.png`.
-7. HTML in a name shown as text: pass, judged from the code and the passing tests. No route adds a person, so it was not tried against the app.
-8. Order of `GET /` and `GET /api/requests` unchanged: pass. Both requested.
-9. Plain-text 404 for the other paths and methods: pass. `GET /people`, `/people/`, `/people/1/`, `/people/1/x`, `POST /people/1`.
+1. pass: `GET /people/2` and `/people/6` answer 200 with name and role (review-e2e-1.png).
+2. pass: `GET /people/2` lists only person 2's three requests with dates, days and status.
+3. pass: newest start date first; of the two starting 2027-02-01, the one added last is first (review-e2e-1.png).
+4. pass: `GET /people/6` says `No leave requests yet.`
+5. pass: each name on `GET /` links to `/people/<id>`.
+6. pass: `/people/99`, `abc`, `0`, `01`, `1.5` answer the HTML 404 with a link to `/` (review-e2e-2.png).
+7. pass: judged from the escaping code and the passing tests; a person with HTML in the name cannot be added through the app.
+8. pass: `GET /` and `GET /api/requests` are still oldest first.
+9. pass: `GET /people`, `/people/`, `/people/1/`, `/people/1/x` and `POST /people/1` answer the plain-text 404.
 
-The 375 pixel layout cannot be tried with the review tools; judged from the CSS (`src/web/html.ts:17`) and its test.
+Not exercised: the 375 pixel width, which the review tools cannot set; the CSS rule and its test were read.
