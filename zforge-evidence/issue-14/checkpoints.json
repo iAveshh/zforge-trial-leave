@@ -24,5 +24,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: the plan covers all seven acceptance criteria in a sensible order (store, route, README), code tasks write failing tests first, only allowed commands are used and no risky gaps were found. No changes made to the plan.",
     "at": "2026-12-24T00:49:38.880Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:59:11.694Z",
+    "advisorError": "No advisor tool is available in this harness session"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all seven acceptance criteria met, 116 tests and the build passed, security notes match the code. The security review was manual because the /security-review skill was not permitted.",
+    "at": "2026-12-24T00:59:25.527Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:59:33.958Z",
+    "advisorError": "No advisor tool is available in this harness session"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete; the route is read-only with no migration or dependency change, the sandbox deploy is local and reversible by reverting the PR. The deploy only checks /health, so the new route is covered by the HTTP tests.",
+    "at": "2026-12-24T00:59:50.508Z"
   }
 ]
