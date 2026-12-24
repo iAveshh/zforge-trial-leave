@@ -106,7 +106,7 @@ export function page(title: string, body: string, people: Person[], currentPerso
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <header>
-<nav><a href="/">Requests</a> <a href="/requests/new">New request</a> <a href="/calendar">Calendar</a></nav>
+<nav><a href="/">Requests</a> <a href="/requests/new">New request</a> <a href="/calendar">Calendar</a> <a href="/report">Report</a></nav>
 <form class="picker" method="post" action="/act-as">
 <label for="person">Acting as</label>
 <select id="person" name="personId">${options}</select>

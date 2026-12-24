@@ -80,6 +80,12 @@ describe('report page', () => {
     }
   });
 
+  it('is linked from the header of every page', async () => {
+    for (const path of ['/', '/requests/new', '/calendar', '/people/1', '/report', '/report?year=bad']) {
+      expect((await get(path)).html).toContain('<a href="/report">Report</a>');
+    }
+  });
+
   it('escapes names', async () => {
     db.prepare("INSERT INTO people (id, name, role) VALUES (7, ?, 'employee')").run('<img src=x>');
     const { html } = await get('/report?year=2027');
