@@ -1,0 +1,107 @@
+{
+  "round": 1,
+  "codeSig": "6a3e7131d1e2abc59faaf9f003d3358cab2d1a13dd0746e3aac15cc9d8572f0e",
+  "at": "2026-12-24T04:36:03.896Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-sick-totals",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Is it acceptable that anyone who can reach the server sees each person's yearly sick-day total?",
+      "body": "GET /report shows every person's name with their yearly holiday, sick, other and total days, with no access check (src/web/app.ts, case 'GET /report'). The totals are not stored: they are worked out on each call from the stored requests, which this change gives no retention limit. The request log records the path /report, not the query or the page. Anyone who can reach the server can read the page; the sign-in is a demo. The single requests with their types are already visible on the list, person pages and export, but the yearly sick total per person is new. The spec notes this under Risks and Assumptions, but no non-goal or recorded answer settles it.\n\nOptions: (a) accept it as built, as the spec assumes; (b) limit the report, or its sick column, to managers, accepting that the demo sign-in does not enforce it; (c) leave sick days out of the report.",
+      "status": "open",
+      "evidence": "src/web/app.ts:275-283 serves the page with no role check. GET /report?year=2027 without a cookie returned 200 with a sick column per person (Elin Haugen: 2).",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 13,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "6a3e7131d1e2abc59faaf9f003d3358cab2d1a13dd0746e3aac15cc9d8572f0e",
+      "at": "2026-12-24T04:36:03.896Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /report?year=2027 returned 200 with one row per person (6) and holiday, sick, other, Total; Asha 4, 0.5, 0, 4.5 matched the requests created (review-e2e-1.png)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "After seeding, Carla (declined only), Dmitri (cancelled only) and Farid (none) show 0 in every column for 2027; Asha, with 2027 requests only, shows 0 for 2026 (review-e2e-1.png, review-e2e-2.png)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Pending (Asha, Ben) and approved (Elin) counted, declined (Carla) and cancelled (Dmitri) not; the page states this (review-e2e-1.png); report.ts COUNTED_STATUSES."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Request 2027-01-25 to 01-31, with a weekend and Republic Day on the 26th, shows 4 holiday days (review-e2e-1.png); test 'leaves out weekends and listed holidays' in a passing run."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Request 2026-12-28 to 2027-01-05 shows 4 other days in 2026 and 2 in 2027, with 1 January left out (review-e2e-2.png, review-e2e-1.png)."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Morning sick request on 2027-02-01 shows 0.5 under sick and is in Asha's total of 4.5 (review-e2e-1.png)."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "GET /report returned 200 'Leave report 2026' on 2026-12-24; app.ts:278 takes the year from the UTC ISO date of now(); test 'shows the current year in UTC without year' sets another TZ and passed."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "GET with year empty, 27, 20270, 2027-01 and zzqq returned 400; abcd showed the error page (review-e2e-3.png) and is in test 'refuses year %j'; 0000 and 9999 show a report."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Report link to /report seen on /, /requests/new, /calendar, /people/1, /report and the 400 page (review-e2e-1, 3 to 7.png); html.ts:109 is in the shared page() function."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "POST and DELETE /report returned 405 with allow: GET; HEAD returned 404; OPTIONS 404 is covered by test/app.test.ts 'keeps the 404 for HEAD and OPTIONS' with the /report entry, in a passing run."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "README.md:46 has a row for GET /report?year= inside the table of pages, matching the behaviour seen."
+    },
+    {
+      "criterion": 12,
+      "verdict": "met",
+      "evidence": "Rows run from id 1 to 6, linked to /people/&lt;id>; listPeople orders by id (store.ts:73); views.ts:297 escapes the name; test 'escapes names' is in the passing report-page tests."
+    },
+    {
+      "criterion": 13,
+      "verdict": "met",
+      "evidence": "GET /report?year=zzqq returned 400 text/html with a link to /report and no 'zzqq' in the body."
+    }
+  ]
+}
