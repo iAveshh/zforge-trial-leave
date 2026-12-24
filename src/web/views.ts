@@ -1,7 +1,26 @@
 import type { LeaveRequest, Person } from '../db/store.js';
 import { escapeHtml, page } from './html.js';
 
-export function requestListPage(requests: LeaveRequest[], people: Person[], currentPersonId: number): string {
+function filterForm(people: Person[], filteredId?: number): string {
+  const options = people
+    .map((person) => {
+      const selected = person.id === filteredId ? ' selected' : '';
+      return `<option value="${person.id}"${selected}>${escapeHtml(person.name)}</option>`;
+    })
+    .join('');
+  return `<form class="picker" method="get" action="/">
+<label for="filter-person">Show requests of</label>
+<select id="filter-person" name="personId"><option value="">Everybody</option>${options}</select>
+<button type="submit">Show</button>
+</form>`;
+}
+
+export function requestListPage(
+  requests: LeaveRequest[],
+  people: Person[],
+  currentPersonId: number,
+  filtered?: Person,
+): string {
   const rows = requests
     .map(
       (request) => `<tr>
@@ -21,7 +40,7 @@ export function requestListPage(requests: LeaveRequest[], people: Person[], curr
 ${rows}
 </tbody>
 </table>`;
-  return page('Leave requests', body, people, currentPersonId);
+  return page('Leave requests', `${filterForm(people, filtered?.id)}\n${body}`, people, currentPersonId);
 }
 
 export function newRequestPage(

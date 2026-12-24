@@ -36,6 +36,8 @@ const postJson = (body: string) =>
 
 const week = { startDate: '2027-01-04', endDate: '2027-01-08' };
 
+const filterOptions = (html: string) => /<select id="filter-person" name="personId">(.*?)<\/select>/s.exec(html)?.[1];
+
 describe('pages', () => {
   it('lists requests with name, dates, days and status', async () => {
     store.addRequest({ personId: 2, ...week });
@@ -152,6 +154,25 @@ describe('the list filtered by person', () => {
     const html = await (await request('/?other=1&personId=2&personId=1')).text();
     expect(html).toContain('<td>Ben Okafor</td>');
     expect(html).not.toContain('<td>Asha Verma</td>');
+  });
+
+  it('has a form to choose one person or everybody', async () => {
+    const html = await (await request('/')).text();
+    expect(html).toContain('<form class="picker" method="get" action="/">');
+    expect(html).toContain('<label for="filter-person">Show requests of</label>');
+    expect(html).toContain('<button type="submit">Show</button>');
+    const options = filterOptions(html);
+    expect(options).toMatch(/^<option value="">Everybody<\/option>/);
+    for (const person of store.listPeople()) {
+      expect(options).toContain(`<option value="${person.id}">${person.name}</option>`);
+    }
+    expect(options).not.toContain('selected');
+  });
+
+  it('selects the person being filtered on', async () => {
+    const options = filterOptions(await (await request('/?personId=2')).text());
+    expect(options).toContain('<option value="2" selected>Ben Okafor</option>');
+    expect(options?.match(/selected/g)).toHaveLength(1);
   });
 });
 

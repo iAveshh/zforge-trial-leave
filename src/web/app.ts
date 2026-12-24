@@ -54,7 +54,7 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
       const wanted = new URLSearchParams(query.join('?')).get('personId');
       const person = wanted ? store.getPerson(toId(wanted)) : undefined;
       const requests = store.listRequests(person ? { personId: person.id } : {});
-      return sendHtml(res, 200, requestListPage(requests, store.listPeople(), currentPersonId(req, store)));
+      return sendHtml(res, 200, requestListPage(requests, store.listPeople(), currentPersonId(req, store), person));
     }
 
     case 'GET /requests/new':
