@@ -30,4 +30,4 @@ There is no change to the app's code or data. The 5,000-request test adds a litt
 
 ## Out of scope
 
-Making the page measurably faster, paging, reading the list of people once, database indexes, caching and hosting changes. The reported slowness will probably remain. Still open for the requester: whether to page the list, and what response time would be acceptable.
+Making the page measurably faster, paging, reading the list of people once, database indexes, caching and hosting changes. The reported slowness will probably remain. The requester has accepted the guard test as the whole of this ticket and said that no response time target is needed.
