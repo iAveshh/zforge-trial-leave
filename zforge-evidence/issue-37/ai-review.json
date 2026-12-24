@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "f5364b35b8fbc6d4b652117968198dcdf6028846621d03c06fa990fb9b33f026",
-  "at": "2026-12-24T01:56:14.723Z",
+  "at": "2026-12-24T02:08:52.590Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -38,6 +38,27 @@
       "outside": true,
       "evidence": "spec.md, Open questions, third item; test/start-page.test.ts:21 inserts '2027-01-04' to '2027-01-05' for every row.",
       "raisedRound": 1
+    },
+    {
+      "id": "d-4",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "The d-1 answer says the list has pages, but this branch has none: is that expected?",
+      "body": "The answer to d-1 says \"The list has pages now.\" The code on this branch has no paging: GET / renders every request. The new test requires 5,000 rows and 5,000 day counts from one GET / (test/start-page.test.ts:64-70, spec criterion 3). I could not check the default branch from this review.\n\nIf paging has been merged there, this test is likely to fail after the merge, and the spec's criterion 3 no longer describes the page.\n\nOptions: (a) paging is not on the default branch, or is elsewhere: merge as it is; (b) paging is on the default branch: bring this branch up to date and change the spec and test for a paged list before merging.",
+      "status": "open",
+      "evidence": "ai-review-decisions.json d-1: \"The list has pages now.\"; src/web/app.ts:57-58 passes all of store.listRequests() to requestListPage; src/db/store.ts:70 has no LIMIT; test/start-page.test.ts:69: expect(rows.match(/&lt;tr>/g)).toHaveLength(5000).",
+      "raisedRound": 2
+    },
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "PR description",
+      "title": "The description still lists answered questions as open",
+      "body": "The \"Out of scope\" section says the requester still has to decide whether to page the list and what response time would be acceptable. Both were answered on the pull request (d-1: accept the guard test; d-2: no target needed).",
+      "status": "open",
+      "suggestion": "Replace that sentence with the answers: the guard test is accepted as the whole of this ticket, and no response time target is needed.",
+      "evidence": "pr.md: \"Still open for the requester: whether to page the list, and what response time would be acceptable.\"; ai-review-decisions.json d-1 and d-2.",
+      "raisedRound": 2
     }
   ],
   "e2e": {
@@ -58,38 +79,53 @@
         "low": 0,
         "decision": 3
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "f5364b35b8fbc6d4b652117968198dcdf6028846621d03c06fa990fb9b33f026",
+      "at": "2026-12-24T02:08:52.590Z",
+      "open": [
+        "PR description\u0000The description still lists answered questions as open"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 4
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires equal statement counts at 0, 1, 5,000. test/start-page.test.ts:53-62 calls GET / at each size and compares counts; that file passed (2 tests) in zforge's test-output.txt."
+      "evidence": "Requires equal statement counts at 0, 1, 5,000. test/start-page.test.ts:53-62 calls GET / at each size and compares; 2 tests passed in test-output.txt. Live GET / answered 200 with 0 and 1 requests."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires one statement reading leave_requests per size. test/start-page.test.ts:58 asserts length 1 inside the same loop; store.ts:70 is the one joined query; test passed."
+      "evidence": "Requires one statement reading leave_requests per size. test/start-page.test.ts:58 asserts length 1 in that loop; store.ts:70 is the one joined query, app.ts:57 calls it once; test passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires 5,000 countLeaveDays calls and rows. test/start-page.test.ts:64-70 asserts both (mocked real function, rows inside tbody); passed. Live GET / with 1 request: 200, one body row."
+      "evidence": "Requires 5,000 countLeaveDays calls and rows. test/start-page.test.ts:64-70 asserts both, wrapping the real function; passed. Live GET / with 1 request: 200, one body row."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "count-statements.ts:13-29 wraps run/get/all/iterate and exec; count-statements.test.ts:13-27 runs each prepared method twice and exec once and asserts the exact list; passed."
+      "evidence": "count-statements.ts:13-29 wraps run/get/all/iterate and exec; count-statements.test.ts runs each prepared method twice and exec once and asserts the exact list; passed."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires days.ts unchanged. changed-files.txt and diff.patch hold only three new files under test/; live POST /api/requests for 2027-01-04 to 05 returned 201 with days 2."
+      "evidence": "Requires days.ts unchanged. changed-files.txt and diff.patch hold only three new files under test/. Live POST /api/requests for 2027-01-04 to 05: 201, days 2."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires existing tests unchanged, test and build succeed. Diff only adds files; zforge's test-result.json exit 0 for 'npm test && npm run build', 127 tests passed."
+      "evidence": "Requires existing tests unchanged, test and build succeed. Diff only adds files; test-result.json: exit 0 for 'npm test && npm run build'; test-output.txt: 9 test files passed."
     }
   ]
 }
