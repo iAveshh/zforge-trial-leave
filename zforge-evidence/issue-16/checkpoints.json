@@ -24,5 +24,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: all 7 criteria and the README point covered, expected orders and failing-test predictions checked by reading the code (tests not run). No changes to the plan.",
     "at": "2026-12-24T00:50:24.297Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:01:39.605Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all 7 criteria met and tested, sort value limited to the three keys and never reaches SQL or HTML. Stored test output predates the small refactor commit; tests and build passed after it and the workflow reruns them. Manual security review only; no browser or screen reader check.",
+    "at": "2026-12-24T01:01:57.887Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:02:00.607Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete, nothing irreversible (sandbox deploy with a temporary database, no migration, dependency or deploy script change; revert to roll back). The health check does not exercise the list page; the tests cover it.",
+    "at": "2026-12-24T01:02:19.299Z"
   }
 ]

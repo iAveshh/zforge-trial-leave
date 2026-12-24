@@ -6,11 +6,19 @@ The list of leave requests has one fixed order, so a reader cannot order it by p
 
 ## What changed
 
-Planned, not built yet: the list page accepts a sort parameter for name, start date or days, with start date as the default. Those column titles become links, the column in use is marked for screen readers, and an unknown value is refused with status 400.
+The list page accepts a sort parameter with the values name, start and days, all ascending, with start date as the default. The titles Name, Dates and Days are links to these orders, and the header of the column in use is marked for screen readers. Any other value, including an empty or repeated one, gets status 400. The README route table describes the parameter. The store, the schema and the JSON API are unchanged.
 
 ## How verified
 
-Not built yet. Plan: tests for each order and its ties, the default, the links, the screen reader mark and the refused values, then the existing test suite and the build.
+npm test (124 tests passed) and npm run build passed. Not verified: no check in a real browser or with a screen reader; the mark is tested in the HTML only. The security review was a manual reading of the diff.
+
+- AC1: test/sort.test.ts "orders by name without regard to letter case, equal names by start date"; test/app.test.ts "orders by name rather than by start date" - passed
+- AC2: test/app.test.ts "lists the requests in order on /?sort=start" - passed
+- AC3: test/sort.test.ts "orders by days as numbers, equal counts by start date"; test/app.test.ts "lists the requests in order on /?sort=days" - passed
+- AC4: test/app.test.ts "lists the requests in order on /" - passed
+- AC5: test/app.test.ts "links the column titles and marks the order in use on /" and the three sort paths - passed
+- AC6: test/app.test.ts "links the column titles and marks the order in use on /" and the three sort paths - passed
+- AC7: test/app.test.ts "refuses ..., with or without requests" for unknown, empty, differently cased and repeated values - passed
 
 ## Risk and rollback
 
