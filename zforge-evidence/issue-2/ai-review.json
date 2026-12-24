@@ -1,0 +1,103 @@
+{
+  "round": 3,
+  "codeSig": "b80c57a1bec8d45d7d47bbaa3ba1925ff8f654a454df7b28a40cc5af444f1d9c",
+  "at": "2026-12-24T01:38:43.659Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "f-holiday-heading-size",
+      "severity": "low",
+      "file": "src/web/views.ts",
+      "title": "The holidays heading renders larger than the page title",
+      "body": "F​ixed: STYLES now sets the h2 smaller than the h1.",
+      "status": "fixed",
+      "evidence": "src/web/html.ts:18 `h2 { font-size: 1.15rem; }` against line 17 `h1 { font-size: 1.4rem; }`; screenshot review-e2e-2.png shows the holidays heading smaller than 'New request'.",
+      "line": 33,
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "86a24c9be8ef77ba881869f5025edfd54ae3dc921ebb2e16515d9c1c33e6bdd1",
+      "at": "2026-12-24T00:55:59.456Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "b1ac6576de163be4b8f7b4880f3f16549a5c258718b7e9ba083bc94086dbcd5d",
+      "at": "2026-12-24T01:34:13.011Z",
+      "open": [
+        "src/web/views.ts\u0000The holidays heading renders larger than the page title"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 0
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "b80c57a1bec8d45d7d47bbaa3ba1925ff8f654a454df7b28a40cc5af444f1d9c",
+      "at": "2026-12-24T01:38:43.659Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "src/leave/holidays.ts:8-13 holds the four dates and names; a search finds no other list; GET /requests/new (200) shows all four; test/holidays.test.ts 'holds the f​ixed list, in date order', file passed 5/5."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "POST /api/requests 2027-01-25 to 2027-01-29 returned 201 with days:4; test/days.test.ts 'does not count a holiday on a weekday' is in the passing run (122/122)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "src/leave/days.ts:23 excludes weekends before the list matters, so a weekend holiday subtracts nothing; test 'is not changed by a holiday on a weekend' injects a Saturday and a Sunday and passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "2027-01-01 to 2027-01-03: POST /api/requests and urlencoded POST /requests returned 400 'The period has no working day'; GET /api/requests afterwards returned []."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "GET /requests/new and the 400 form list the four in date order (app date 2026-12-24). holidays.ts:17 filters date >= today; past-date and none-left cases by passing tests 'lists holidays from today on...' and 'says when none is left'."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "2027-01-25 to 2027-01-29: POST /api/requests days:4, GET /api/requests days:4, list page shows 4 (review-e2e-1.png). store.ts:41 and rules.ts:31 both use countLeaveDays."
+    }
+  ]
+}

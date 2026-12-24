@@ -31,4 +31,10 @@ describe('checkRequest', () => {
   ])('refuses %s', (_name, input) => {
     expect(() => checkRequest(input)).toThrow(ValidationError);
   });
+
+  it('refuses a period of only weekend days and holidays', () => {
+    expect(() => checkRequest({ ...good, startDate: '2027-01-01', endDate: '2027-01-03' })).toThrow(
+      'The period has no working day',
+    );
+  });
 });
