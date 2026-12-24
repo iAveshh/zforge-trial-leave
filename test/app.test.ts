@@ -113,6 +113,62 @@ describe('pages', () => {
     expect(response.status).toBe(400);
     expect(response.headers.get('set-cookie')).toBeNull();
   });
+
+  // Request 1: Ben, later, 2 days. Request 2: Asha, earlier, 10 days.
+  const addTwoToSort = () => {
+    store.addRequest({ personId: 2, startDate: '2027-02-01', endDate: '2027-02-02' });
+    store.addRequest({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-15' });
+  };
+  const namesListed = (html: string) => [...html.matchAll(/<tr>\n<td>([^<]*)<\/td>/g)].map((match) => match[1]);
+
+  it.each([
+    ['/', ['Asha Verma', 'Ben Okafor']],
+    ['/?other=1', ['Asha Verma', 'Ben Okafor']],
+    ['/?sort=start', ['Asha Verma', 'Ben Okafor']],
+    ['/?sort=name', ['Asha Verma', 'Ben Okafor']],
+    ['/?sort=days', ['Ben Okafor', 'Asha Verma']],
+  ])('lists the requests in order on %s', async (path, names) => {
+    addTwoToSort();
+    const response = await request(path);
+    expect(response.status).toBe(200);
+    expect(namesListed(await response.text())).toEqual(names);
+  });
+
+  it('orders by name rather than by start date', async () => {
+    store.addRequest({ personId: 2, startDate: '2027-01-04', endDate: '2027-01-04' });
+    store.addRequest({ personId: 1, startDate: '2027-02-01', endDate: '2027-02-01' });
+    expect(namesListed(await (await request('/?sort=name')).text())).toEqual(['Asha Verma', 'Ben Okafor']);
+    expect(namesListed(await (await request('/?sort=start')).text())).toEqual(['Ben Okafor', 'Asha Verma']);
+  });
+
+  it.each(['sort=status', 'sort=', 'sort', 'sort=Name', 'sort=name&sort=name', 'sort=days&sort=name'])(
+    'refuses %s, with or without requests',
+    async (query) => {
+      for (const add of [false, true]) {
+        if (add) addTwoToSort();
+        const response = await request(`/?${query}`);
+        expect(response.status).toBe(400);
+        expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+        expect(await response.text()).toBe('Unknown sort order');
+      }
+    },
+  );
+
+  it.each([
+    ['/', 'start'],
+    ['/?sort=name', 'name'],
+    ['/?sort=start', 'start'],
+    ['/?sort=days', 'days'],
+  ])('links the column titles and marks the order in use on %s', async (path, used) => {
+    addTwoToSort();
+    const html = await (await request(path)).text();
+    const cell = (key: string, title: string) =>
+      `<th${key === used ? ' aria-sort="ascending"' : ''}><a href="/?sort=${key}">${title}</a></th>`;
+    expect(html).toContain(
+      `<tr>${cell('name', 'Name')}${cell('start', 'Dates')}${cell('days', 'Days')}<th>Status</th></tr>`,
+    );
+    expect(html.match(/aria-sort/g)).toHaveLength(1);
+  });
 });
 
 describe('API', () => {
