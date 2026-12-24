@@ -1,71 +1,74 @@
-# Reduce repeated work when building pages and request lists (issue-37, #37)
+# Keep the start page's database work flat as requests grow (issue-37, #37)
 
 ## Problem
 
-The ticket says the app "feels slow sometimes" and asks for it to be faster. It names no page, action, data size or target time, and nothing was measured for this spec, so the cause of what the requester sees is not known.
+The requester reports that the start page (`GET /`) is slow with 5,000 leave requests, and asks that it build the list with one query, format each request once, and be covered by a test showing that the number of SQL statements does not grow with the number of requests.
 
-Reading the code shows two pieces of avoidable work:
+Reading the code shows that the first two already hold:
 
-- `countLeaveDays` (`src/leave/days.ts`) walks a period one day at a time and parses the end date again on every step. It runs once for every request returned by `GET /` and `GET /api/requests`, and a request can cover up to 366 days. The cost grows with the number of requests times their length.
-- `GET /`, `GET /requests/new` and a rejected `POST /requests` (`src/web/app.ts`) read the list of people from the database twice for one response.
+- `LeaveStore.listRequests` (`src/db/store.ts`) reads all requests and their names with one joined query.
+- Each row is turned into a request once (`toRequest`, which calls `countLeaveDays` once) and rendered into one table row once (`requestListPage` in `src/web/views.ts`).
+- `GET /` runs three statements whatever the number of requests: the list once and the list of people twice (`src/web/app.ts`).
+
+No test protects this. **Meeting the stated goal therefore adds a test and is not expected to make the page any faster.** Nothing was timed for this spec, so the cause of the slowness is not known.
 
 ## Goals
 
-- Counting the working days of a period takes the same number of steps whatever its length.
-- Each page response reads the list of people once.
-- Every page, API response and validation message stays the same.
+- `GET /` keeps building the request list with one query, however many requests there are.
+- `GET /` keeps formatting each request once.
+- A test fails if the number of SQL statements run for `GET /` starts to grow with the number of requests.
 
 ## Non-goals
 
-- Promising a target response time, or claiming the reported slowness is fixed.
-- Paging, filtering or limiting the request list.
-- Database indexes or any other migration.
-- Caching, compression, reuse of prepared statements, or changes to startup, hosting or deployment.
-- New dependencies.
+- Changing `countLeaveDays`; the requester asked to leave it as it is.
+- Making the start page measurably faster, or promising a response time.
+- Paging, filtering or limiting the list.
+- Reading the list of people once instead of twice, and any change to other pages or the API.
+- Database indexes or other migrations, caching, hosting changes and new dependencies.
 
 ## Design
 
-**Day count.** `countLeaveDays(start, end)` keeps its signature and meaning (Monday to Friday, both ends included, UTC). It parses each date once, takes the number of calendar days, counts five working days for each whole week, and checks only the remaining zero to six days one by one. It still returns 0 when the end is before the start or a date cannot be parsed.
+Add tests under `test/`. No file under `src/` changes unless a test shows that one of the goals does not hold.
 
-**People list.** In `src/web/app.ts` the handler reads the people once and passes that list both to the current-person lookup and to the page. The lookup keeps its rule: the person named by the `act_as` cookie, or else the first one.
+- **Counting statements.** The test counts every execution of a statement on the database the app uses, including repeated executions of one prepared statement. Counting only `prepare` calls would miss a statement prepared once and run for every row. Executions through `exec` count too. The counter is in place before the store or the app prepares anything.
+- **Data.** A temporary database with the real migrations. Requests are inserted directly, in one transaction, before counting starts. They have short periods and belong to more than one person.
+- **Sizes.** The same check runs with 0, 1 and 5,000 requests, through a real HTTP call to `GET /`.
+- **Formatting once.** The test counts calls to `countLeaveDays` and the table rows in the returned page. The function itself is not changed.
 
 No schema, API, page markup or configuration changes, so the README and `docs/api.md` stay as they are.
 
 ## Alternatives
 
-- **Ask for details and build nothing yet.** Gives a better target, but the two items above are worth fixing either way. The questions are listed below, and the requester can redirect this spec with `/zforge revise`.
-- **Measure first, then decide.** Preferable when the slow spot is unknown, but the ticket gives no scenario to reproduce.
-- **Page the request list.** Likely the larger gain once there are many requests, since the whole table is read and rendered each time. It changes what users see, so it needs its own decision.
-- **Add an index on `leave_requests`.** Needs a migration, and the unfiltered list reads every row anyway.
-- **Store the day count in the database.** Needs a migration and duplicates a value that is cheap to compute.
+- **Page the list.** Likely to help most with 5,000 requests, because every row is read, computed and sent on each visit. It changes what users see and was not asked for.
+- **Speed up the day count.** It walks each day of each request, so it may be a large share of the time when requests are long. The requester excluded it.
+- **Also read the people once.** Takes `GET /` from three statements to two. The saving is fixed and very small, and it is outside the stated goal.
+- **Add a timing test.** Timings differ between machines and would make the test unreliable.
 
 ## Acceptance criteria
 
-1. For every start weekday and every period length from 1 to 400 calendar days, including periods that cross a month end, a year end and 29 February, `countLeaveDays` returns the same number as a day-by-day count of Monday to Friday.
-2. `countLeaveDays` returns 0 when the end date is before the start date, and for a period made only of a Saturday and Sunday.
-3. For a 366-day period, `countLeaveDays` calls `Date.parse` no more than twice and `Date.prototype.getUTCDay` no more than 7 times. This stands in for "the same number of steps whatever the length".
-4. `GET /`, `GET /requests/new` and a rejected `POST /requests` each read the list of people exactly once.
-5. The current person is still the one named by the `act_as` cookie, and the first person when the cookie is missing or names nobody.
+1. A test shows that `GET /` runs the same number of SQL statements with 0, 1 and 5,000 requests.
+2. The same test shows that exactly one of those statements reads `leave_requests`, at each of the three sizes.
+3. With 5,000 requests, a test shows that `GET /` calls `countLeaveDays` exactly 5,000 times and returns a page with exactly 5,000 request rows.
+4. The statement count includes every execution: running one prepared statement twice counts as two, whether through `run`, `get`, `all` or `iterate`, and a call to `exec` is counted.
+5. `countLeaveDays` and `src/leave/days.ts` are unchanged.
 6. The existing tests pass without being changed, and `npm test` and `npm run build` succeed.
-
-None of these criteria shows that the app is faster to a user. The ticket's own criterion, "The app is faster", has no scenario or number to test against, and these criteria only show that less work is done.
 
 ## Risks and rollback
 
-- The main risk is a wrong day count at a week, month, year or leap-day boundary. Criterion 1 compares the new count with a day-by-day count to cover it.
-- This change may make no difference anyone can perceive. Reading six people once instead of twice saves next to nothing, and the new day count matters only with many long requests. The unpaged request list is a more likely source of growing cost and is not changed here. The complaint may also come from something outside the code.
+- **The reported slowness will probably remain.** This change guards against one way the page could get slower; it does not remove any current cost.
+- A statement counter that misses a way of running statements would pass while the count grows. Criterion 4 covers repeated execution.
+- A test with 5,000 rows adds some time to the test run.
 - No data or schema changes. Rollback is reverting the pull request.
 
 ## Assumptions
 
-- "Faster" means the server's response time for the pages and the request list.
-- A small, behaviour-preserving improvement is an acceptable answer to this ticket.
-- The tier stays medium: the change touches `src/` only.
+- "One query" means one statement for the request list. Reading the people is separate and may stay as it is.
+- "Formats each request once" means one day count and one table row per request.
+- A change that only adds tests is acceptable, since the behaviour asked for already exists.
+- The tier stays medium.
 
 ## Open questions
 
-- Which page or action feels slow, and how often?
-- Is the slowness on first load after a start, or during normal use?
-- Roughly how many leave requests are in the database when it happens?
-- Where is the app running, and over what kind of network?
-- What response time would count as fast enough?
+- The page already uses one query and formats each request once. Is a guard test enough, or should a further change tackle the slowness, such as paging the list?
+- How slow is the page with 5,000 requests, and what time would be acceptable?
+- How long are those requests usually? Long ones make the day count cost more.
