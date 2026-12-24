@@ -1,12 +1,10 @@
-# End to end, issue-27
+# End to end: issue-27, round 2
 
-Requests sent: GET /api/people (200), POST /api/requests for person 2 and person 4 (201, 201), GET / (200), screenshot of /.
+- AC1: pass. GET /api/people returned 200 with ids 1-3 in Maple and 4-6 in Cedar.
+- AC2: not exercisable over HTTP (needs a 001-only database). Checked by test/migrate.test.ts in the trusted test run.
+- AC3: not exercisable over HTTP (no route adds a person). Checked by test/store.test.ts in the trusted test run.
+- AC4: pass. GET /api/people returned id, name, role and team for all six people.
+- AC5: pass. Two POST /api/requests (201), then GET / showed the Team column after Name with the right team per row. review-e2e-1.png.
+- AC6: not exercisable over HTTP (no route sets a team). Checked by test/app.test.ts and the code.
 
-1. Pass: GET /api/people shows ids 1-3 in Maple and ids 4-6 in Cedar.
-2. Not exercised on the app (needs an old database). Judged from the migration and test/migrate.test.ts.
-3. Not exercised on the app (no route adds a person). Judged from the migration and test/store.test.ts.
-4. Pass: all six people have id, name, role and team.
-5. Pass: "Team" is directly after "Name" and both rows show the right team. review-e2e-1.png
-6. Not exercised on the app (no route sets a team). Judged from views.ts and test/app.test.ts.
-
-The 375 px width was not tried: the screenshot is desktop width. It is not an acceptance criterion.
+The list page was not viewed at 375 px width: the screenshot is at desktop width.
