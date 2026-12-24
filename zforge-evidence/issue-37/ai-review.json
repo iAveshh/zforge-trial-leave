@@ -1,7 +1,7 @@
 {
-  "round": 2,
+  "round": 3,
   "codeSig": "f5364b35b8fbc6d4b652117968198dcdf6028846621d03c06fa990fb9b33f026",
-  "at": "2026-12-24T02:08:52.590Z",
+  "at": "2026-12-24T02:11:43.177Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -13,8 +13,8 @@
       "title": "Is a guard test enough, or should a further change tackle the slowness?",
       "body": "On zforge-evidence/issue-37/spec.md (not a file this change touches):\n\nSpec open question: the page already uses one query and formats each request once. Is a guard test enough, or should a further change tackle the slowness, such as paging the list?\n\nThis pull request adds tests only and does not make the page faster. The issue snapshot's only acceptance criterion is \"The app is faster.\"\n\nOptions: (a) accept the guard test as the whole of this ticket; (b) accept it and open a follow-up ticket for the slowness (for example paging the list, which changes what users see); (c) ask for the speed work before this ticket is c​losed, which needs a changed spec.",
       "status": "open",
-      "evidence": "spec.md, Open questions, first item; pr.md: \"This pull request does not make the page faster, and the cause of the slowness is not known.\"; changed-files.txt lists only three files under test/.",
       "outside": true,
+      "evidence": "spec.md, Open questions, first item; pr.md: \"This pull request does not make the page faster, and the cause of the slowness is not known.\"; changed-files.txt lists only three files under test/.",
       "raisedRound": 1
     },
     {
@@ -24,8 +24,8 @@
       "title": "How slow is the page with 5,000 requests, and what time would be acceptable?",
       "body": "On zforge-evidence/issue-37/spec.md (not a file this change touches):\n\nSpec open question: how slow is the page with 5,000 requests, and what time would be acceptable?\n\nNothing was timed against a target, and the new tests make no claim about time.\n\nOptions: (a) give the measured time and a target, to be handled in a follow-up ticket; (b) state that no target is needed and the guard test is enough.",
       "status": "open",
-      "evidence": "spec.md, Open questions, second item; test/start-page.test.ts:62: \"the test makes no claim about time\".",
       "outside": true,
+      "evidence": "spec.md, Open questions, second item; test/start-page.test.ts:62: \"the test makes no claim about time\".",
       "raisedRound": 1
     },
     {
@@ -35,8 +35,8 @@
       "title": "How long are those requests usually?",
       "body": "On zforge-evidence/issue-37/spec.md (not a file this change touches):\n\nSpec open question: how long are those requests usually? Long ones make the day count cost more.\n\nThe tests seed two-day requests only. That is enough for counting statements and calls, but it says nothing about the cost of long requests. countLeaveDays was excluded from change by the requester, according to the spec.\n\nOptions: (a) give the usual length, to inform a follow-up on speed; (b) state that it does not matter for this ticket.",
       "status": "open",
-      "evidence": "spec.md, Open questions, third item; test/start-page.test.ts:21 inserts '2027-01-04' to '2027-01-05' for every row.",
       "outside": true,
+      "evidence": "spec.md, Open questions, third item; test/start-page.test.ts:21 inserts '2027-01-04' to '2027-01-05' for every row.",
       "raisedRound": 1
     },
     {
@@ -58,10 +58,10 @@
       "suggestion": "Replace that sentence with the answers: the guard test is accepted as the whole of this ticket, and no response time target is needed.",
       "status": "accepted",
       "evidence": "pr.md: \"Still open for the requester: whether to page the list, and what response time would be acceptable.\"; ai-review-decisions.json d-1 and d-2.",
+      "closedAt": "2026-12-24T02:10:29.399Z",
       "raisedRound": 2,
       "closedRound": 2,
-      "closedBy": "reply",
-      "closedAt": "2026-12-24T02:10:29.399Z"
+      "closedBy": "reply"
     }
   ],
   "e2e": {
@@ -97,28 +97,41 @@
         "low": 1,
         "decision": 4
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "f5364b35b8fbc6d4b652117968198dcdf6028846621d03c06fa990fb9b33f026",
+      "at": "2026-12-24T02:11:43.177Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 4
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires equal statement counts at 0, 1, 5,000. test/start-page.test.ts:53-62 calls GET / at each size and compares; 2 tests passed in test-output.txt. Live GET / answered 200 with 0 and 1 requests."
+      "evidence": "Requires equal statement counts at 0, 1, 5,000. test/start-page.test.ts:53-62 calls GET / at each size and compares; passed in test-output.txt. Live GET / answered 200 with 0 and 1 requests."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires one statement reading leave_requests per size. test/start-page.test.ts:58 asserts length 1 in that loop; store.ts:70 is the one joined query, app.ts:57 calls it once; test passed."
+      "evidence": "Requires one statement reading leave_requests at each size. test/start-page.test.ts:58 asserts length 1 in that loop; app.ts:57 calls the joined query (store.ts:70) once; test passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires 5,000 countLeaveDays calls and rows. test/start-page.test.ts:64-70 asserts both, wrapping the real function; passed. Live GET / with 1 request: 200, one body row."
+      "evidence": "Requires 5,000 countLeaveDays calls and rows. test/start-page.test.ts:64-70 asserts both, wrapping the real function; passed. Live GET / with 1 request shows one row (review-e2e-1.png)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "count-statements.ts:13-29 wraps run/get/all/iterate and exec; count-statements.test.ts runs each prepared method twice and exec once and asserts the exact list; passed."
+      "evidence": "count-statements.ts:15-29 wraps run, get, all, iterate and exec; count-statements.test.ts:18-27 runs prepared statements repeatedly and exec once and asserts the exact list; passed."
     },
     {
       "criterion": 5,
@@ -128,7 +141,7 @@
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires existing tests unchanged, test and build succeed. Diff only adds files; test-result.json: exit 0 for 'npm test && npm run build'; test-output.txt: 9 test files passed."
+      "evidence": "Requires existing tests unchanged and test and build to succeed. Diff only adds files; test-result.json exit 0 for 'npm test && npm run build'; 127 tests passed."
     }
   ]
 }
