@@ -45,6 +45,10 @@ const postJson = (body: string) =>
 const week = { startDate: '2027-01-04', endDate: '2027-01-08' };
 const tooLate = { startDate: '2029-01-04', endDate: '2029-01-05' };
 const tooLateMessage = 'Start date must be no later than 2029-01-03 (730 days after today)';
+const tooLong = { startDate: '2027-01-01', endDate: '2027-04-01' };
+const tooLongMessage = 'A request can cover at most 90 calendar days';
+const tooEarly = { startDate: '2026-12-27', endDate: '2027-01-08' };
+const tooEarlyMessage = 'Start date must be no earlier than 2026-12-28 (7 days before today)';
 
 // The header also links to the form, so look only inside <main>.
 const mainOf = (html: string) => /<main\b[^>]*>([\s\S]*)<\/main>/.exec(html)?.[1] ?? '';
@@ -100,7 +104,7 @@ describe('pages', () => {
   it('shows the table and no empty-state text when there is a request', async () => {
     store.addRequest({ personId: 2, ...week });
     const main = mainOf(await (await request('/')).text());
-    expect(main).toContain('<table>');
+    expect(main).toContain('<table class="requests">');
     expect(main).not.toContain('No leave requests yet.');
     expect(main).not.toContain('href="/requests/new"');
   });
@@ -153,6 +157,39 @@ describe('pages', () => {
   it('makes the table smaller on a narrow screen so five columns fit 375 px', async () => {
     const html = await (await request('/')).text();
     expect(html).toContain('@media (max-width: 30rem)');
+  });
+
+  it('shows each request as a labelled block on a phone', async () => {
+    store.addRequest({ personId: 2, ...week, note: 'Moving house' });
+    store.addRequest({ personId: 3, startDate: '2027-01-04', endDate: '2027-01-04', dayPart: 'morning' });
+    store.addRequest({ personId: 4, ...week });
+    const html = await (await request('/', { headers: { cookie: 'act_as=6' } })).text();
+    expect(html.match(/name="decision" value="approved"/g)).toHaveLength(3);
+
+    const styles = /<style>([\s\S]*)<\/style>/.exec(html)![1]!;
+    const narrow = /@media \(max-width: 30rem\) \{[\s\S]*?\n  \}/.exec(styles)![0];
+    expect(styles.replace(narrow, '')).not.toContain('.requests');
+    for (const rule of [
+      '.requests { display: block; font-size: 1rem; }',
+      '.requests thead, .requests tbody, .requests tr, .requests td { display: block; }',
+      '.requests tr { padding: 0.4rem 0.25rem; border-bottom: 1px solid #d9e0e6; }',
+      '.requests th, .requests td { padding: 0.1rem 0; border-bottom: 0; }',
+      '.requests td { overflow-wrap: anywhere; }',
+      '.requests td::before { font-weight: 600; }',
+      '.requests thead tr { display: flex; flex-wrap: wrap; column-gap: 1rem; }',
+      ".requests thead tr::before { content: 'Sort by'; }",
+      '.requests th:nth-child(2), .requests th:nth-child(3), .requests th:nth-child(6), .requests th:nth-child(7) { display: none; }',
+      '.requests th:first-child::after { content: none; }',
+    ]) {
+      expect(narrow).toContain(rule);
+    }
+
+    // Each value is labelled with the heading of its column; only the headings that sort stay.
+    const head = /<thead><tr>(.*)<\/tr><\/thead>/.exec(html)![1]!;
+    const headings = [...head.matchAll(/<th[^>]*>(<a [^>]*>)?([^<]+)/g)];
+    const labels = [...narrow.matchAll(/\.requests td:nth-child\((\d)\)::before \{ content: '([^']*): '; \}/g)];
+    expect(labels.map((label) => [Number(label[1]), label[2]])).toEqual(headings.map((heading, i) => [i + 1, heading[2]]));
+    expect(headings.flatMap((heading, i) => (heading[1] ? [] : [i + 1]))).toEqual([2, 3, 6, 7]);
   });
 
   /** The content of the dates cell (the second one) of every row of the list. */
@@ -264,6 +301,22 @@ describe('pages', () => {
     expect(html).toContain(tooLateMessage);
     expect(html).toContain('value="2029-01-04"');
     expect(html).toContain('value="2029-01-05"');
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('refuses 91 days in the form and stores nothing', async () => {
+    const response = await postForm('/requests', tooLong);
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain(tooLongMessage);
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('refuses a start too far back in the form and keeps the typed values', async () => {
+    const response = await postForm('/requests', { ...tooEarly, note: 'Flu' });
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).toContain(tooEarlyMessage);
+    for (const value of [tooEarly.startDate, tooEarly.endDate, 'Flu']) expect(html).toContain(`value="${value}"`);
     expect(store.listRequests()).toEqual([]);
   });
 
@@ -667,7 +720,7 @@ describe('the list filtered by person', () => {
     expect(html).toContain(`<p class="error" role="alert">${message}</p>`);
     expect(filterOptions(html)).toContain('<option value="">Everybody</option>');
     expect(filterOptions(html)).not.toContain('selected');
-    expect(html).not.toContain('<table>');
+    expect(html).not.toContain('<table');
     expect(html).not.toContain('leave requests');
   };
 
@@ -772,7 +825,14 @@ describe('person page', () => {
     const html = await response.text();
     expect(html).toContain('<p>Role: manager</p>');
     expect(html).toContain('No leave requests yet.');
-    expect(html).not.toContain('<table>');
+    expect(html).not.toContain('<table');
+  });
+
+  it('keeps the plain table', async () => {
+    add(2, '2027-01-04');
+    const html = await (await request('/people/2')).text();
+    expect(html).toContain('<table>');
+    expect(html).not.toContain('class="requests"');
   });
 
   it('keeps showing who is acted as in the picker', async () => {
@@ -1100,6 +1160,39 @@ describe('API', () => {
     expect(await response.json()).toEqual({ error: tooLateMessage });
     expect(store.listRequests()).toEqual([]);
   });
+
+  it('refuses 91 days and stores nothing', async () => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...tooLong }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: tooLongMessage });
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('refuses a start too far back', async () => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...tooEarly }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: tooEarlyMessage });
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  // Criterion 7: the limit is for new requests only.
+  it('still lists, exports, shows and answers a stored request older than the limit', async () => {
+    db.prepare('INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (2, ?, ?)').run(
+      '2026-11-02',
+      '2026-11-06',
+    );
+    const [stored] = store.listRequests();
+    expect(await (await request('/api/requests')).json()).toEqual([stored]);
+    expect(await (await request('/')).text()).toContain('datetime="2026-11-02"');
+    expect(await (await request('/export.csv')).text()).toContain('"Ben Okafor",2026-11-02,2026-11-06');
+    expect(await (await request('/calendar?month=2026-11')).text()).toContain('<li>Ben Okafor</li>');
+    const answered = await request(`/api/requests/${stored!.id}/decision`, {
+      method: 'POST',
+      body: JSON.stringify({ decision: 'approved', actorId: 6 }),
+      headers: { 'content-type': 'application/json' },
+    });
+    expect(answered.status).toBe(200);
+  });
 });
 
 describe('public holidays', () => {
@@ -1318,7 +1411,7 @@ describe('the rest', () => {
     expect(await response.text()).toBe('Not found');
   });
 
-  it.each(['/requests', '/act-as', '/api/requests', '/api/requests/1/decision', '/requests/1/decision'])('answers 413 to a body over 16 KB on %s', async (path) => {
+  it.each(['/requests', '/act-as', '/api/requests', '/api/requests/1/decision', '/requests/1/decision', '/api/requests/1/cancel', '/requests/1/cancel'])('answers 413 to a body over 16 KB on %s', async (path) => {
     const response = await request(path, { method: 'POST', body: 'x'.repeat(16 * 1024 + 1) });
     expect(response.status).toBe(413);
     expect(store.listRequests()).toEqual([]);
@@ -1347,6 +1440,8 @@ describe('wrong method', () => {
     ['/people/abc', 'GET'],
     ['/requests/1/decision', 'POST'],
     ['/requests//decision', 'POST'],
+    ['/requests/1/cancel', 'POST'],
+    ['/api/requests/1/cancel', 'POST'],
     ['/api/people', 'GET'],
     ['/api/requests', 'GET, POST'],
     ['/api/requests?personId=1', 'GET, POST'],
@@ -1797,7 +1892,155 @@ describe('skip link', () => {
     // No other .skip rule exists, so with the focus the link shows as an ordinary link.
     expect(html.match(/\.skip\b/g)).toHaveLength(1);
     // Either of these would take the link out of the tab order.
-    expect(html).not.toMatch(/display: *none|visibility: *hidden/);
+    expect(html).not.toMatch(/\.skip[^{]*\{[^}]*(display: *none|visibility: *hidden)/);
+  });
+});
+
+describe('API cancellation', () => {
+  const cancel = (id: number | string, body: string, type = 'application/json') =>
+    request(`/api/requests/${id}/cancel`, { method: 'POST', body, headers: { 'content-type': type } });
+  const owner = JSON.stringify({ actorId: 2 });
+  const add = () => store.addRequest({ personId: 2, ...week }).id;
+
+  it('cancels and returns the request', async () => {
+    const id = add();
+    const response = await cancel(id, owner);
+    expect(response.status).toBe(200);
+    const updated = await response.json();
+    expect(updated).toMatchObject({ id, status: 'cancelled' });
+    expect(await (await request(`/api/requests/${id}`)).json()).toEqual(updated);
+  });
+
+  it.each([1, 6, 99])('answers 403 to actor %d', async (actorId) => {
+    const response = await cancel(add(), JSON.stringify({ actorId }));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: 'You can only cancel your own request' });
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it.each(['approved', 'declined', 'cancelled'])('answers 409 to a request that is %s', async (status) => {
+    const id = add();
+    if (status === 'cancelled') store.cancelRequest(id, 2);
+    else store.answerRequest(id, status, 6);
+    const response = await cancel(id, owner);
+    expect(response.status).toBe(409);
+    expect(store.listRequests()).toMatchObject([{ status }]);
+  });
+
+  it.each(['999', '0', '-1', '1.5', 'abc', ''])('answers 404 to the id %j', async (id) => {
+    const response = await cancel(id, owner);
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: 'No such request' });
+  });
+
+  it.each(['', '{"actorId":', '7', 'null', '[]', '{}', '{"actorId":"2"}', '{"actorId":0}'])(
+    'answers 400 to the body %j',
+    async (body) => {
+      const response = await cancel(add(), body);
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: expect.any(String) });
+      expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+    },
+  );
+
+  it.each(['text/plain', 'application/x-www-form-urlencoded'])('answers 415 to the content type %s', async (type) => {
+    expect((await cancel(add(), owner, type)).status).toBe(415);
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it('answers 415 without a content type', async () => {
+    const id = add();
+    const body = new TextEncoder().encode(owner);
+    expect((await request(`/api/requests/${id}/cancel`, { method: 'POST', body })).status).toBe(415);
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it('refuses to have a cancelled request answered', async () => {
+    const id = add();
+    await cancel(id, owner);
+    const response = await request(`/api/requests/${id}/decision`, {
+      method: 'POST',
+      body: JSON.stringify({ decision: 'approved', actorId: 6 }),
+      headers: { 'content-type': 'application/json' },
+    });
+    expect(response.status).toBe(409);
+    expect(store.listRequests()).toMatchObject([{ status: 'cancelled' }]);
+  });
+});
+
+describe('page cancellation', () => {
+  const add = () => store.addRequest({ personId: 2, ...week }).id;
+  const cancel = (id: number | string, cookie = 'act_as=2', fields: Record<string, string> = {}) =>
+    postForm(`/requests/${id}/cancel`, fields, cookie);
+
+  it('cancels and goes to the list, which still shows the request', async () => {
+    const response = await cancel(add());
+    expect(response.status).toBe(303);
+    expect(response.headers.get('location')).toBe('/');
+    expect(await (await request('/')).text()).toContain('>cancelled</span>');
+  });
+
+  it.each(['act_as=6', ''])('takes the actor from the cookie %j, not the form', async (cookie) => {
+    const response = await cancel(add(), cookie, { actorId: '2', personId: '2' });
+    expect(response.status).toBe(403);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it.each(['approved', 'declined', 'cancelled'])('answers 409 to a request that is %s', async (status) => {
+    const id = add();
+    if (status === 'cancelled') store.cancelRequest(id, 2);
+    else store.answerRequest(id, status, 6);
+    const response = await cancel(id);
+    expect(response.status).toBe(409);
+    expect(await response.text()).toBe('Only a pending request can be cancelled');
+    expect(store.listRequests()).toMatchObject([{ status }]);
+  });
+
+  it.each(['999', 'abc', '0'])('answers 404 to the id %j', async (id) => {
+    const response = await cancel(id);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(await response.text()).toBe('No such request');
+  });
+
+  it('refuses to have a cancelled request answered', async () => {
+    const id = add();
+    await cancel(id);
+    const response = await postForm(`/requests/${id}/decision`, { decision: 'approved' }, 'act_as=6');
+    expect(response.status).toBe(409);
+    expect(store.listRequests()).toMatchObject([{ status: 'cancelled' }]);
+  });
+});
+
+describe('cancel button', () => {
+  const list = async (cookie: string) => (await request('/', { headers: { cookie } })).text();
+  const actions = (html: string) => [...html.matchAll(/action="\/requests\/(\d+)\/cancel"/g)].map((m) => Number(m[1]));
+
+  it('is shown on each own pending request only', async () => {
+    const add = (personId: number, weeks: number) =>
+      store.addRequest({ personId, startDate: monday(weeks), endDate: monday(weeks) }).id;
+    const own = [add(2, 0), add(2, 1)];
+    store.answerRequest(add(2, 2), 'approved', 6);
+    store.answerRequest(add(2, 3), 'declined', 6);
+    store.cancelRequest(add(2, 4), 2);
+    add(3, 0);
+    const html = await list('act_as=2');
+    expect(actions(html)).toEqual(own);
+    expect(html).toContain(
+      `<button type="submit" aria-label="Cancel Ben Okafor, ${monday(0)} to ${monday(0)}">Cancel</button>`,
+    );
+  });
+
+  it('is shown to a manager on their own request only', async () => {
+    const own = store.addRequest({ personId: 6, ...week }).id;
+    store.addRequest({ personId: 2, ...week });
+    expect(actions(await list('act_as=6'))).toEqual([own]);
+  });
+
+  it('is shown to the first person before anyone has been picked', async () => {
+    const own = store.addRequest({ personId: 1, ...week }).id;
+    expect(actions(await list(''))).toEqual([own]);
   });
 });
 
@@ -1869,7 +2112,7 @@ describe('paging', () => {
     const html = await listPage(`/?page=${value}`);
     expect(html).toContain('There are no requests on this page.');
     expect(html).not.toContain('No leave requests yet.');
-    expect(html).not.toContain('<table>');
+    expect(html).not.toContain('<table');
     expect(pageLinks(html)).toEqual([`Back to the last page ${lastPage}`]);
   });
 });
@@ -1922,5 +2165,27 @@ describe('favicon', () => {
       const head = /<head>([\s\S]*?)<\/head>/.exec(await response.text())?.[1];
       expect(head).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml">');
     }
+  });
+});
+
+describe('a stored request longer than the limit', () => {
+  it('still shows everywhere', async () => {
+    const dates = { startDate: '2027-01-01', endDate: '2027-06-30' };
+    const { lastInsertRowid } = db
+      .prepare('INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (2, ?, ?)')
+      .run(dates.startDate, dates.endDate);
+    const id = Number(lastInsertRowid);
+
+    for (const path of ['/', '/people/2']) {
+      const html = mainOf(await listPage(path));
+      expect(html).toContain('datetime="2027-01-01"');
+      expect(html).toContain('datetime="2027-06-30"');
+    }
+    expect(await listPage('/calendar?month=2027-05')).toContain('<li>Ben Okafor</li>');
+    expect(await listPage('/export.csv')).toContain('"Ben Okafor",2027-01-01,2027-06-30,');
+    expect(await (await request('/api/requests')).json()).toMatchObject([{ id, ...dates }]);
+    const one = await request(`/api/requests/${id}`);
+    expect(one.status).toBe(200);
+    expect(await one.json()).toMatchObject({ id, ...dates });
   });
 });

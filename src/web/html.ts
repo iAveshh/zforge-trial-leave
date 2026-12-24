@@ -66,6 +66,23 @@ const STYLES = `
     table { font-size: 0.75rem; }
     th, td { padding: 0.4rem 0.25rem; }
     th:first-child::after { content: ''; display: block; width: 4.5em; }
+    .requests { display: block; font-size: 1rem; }
+    .requests thead, .requests tbody, .requests tr, .requests td { display: block; }
+    .requests tr { padding: 0.4rem 0.25rem; border-bottom: 1px solid #d9e0e6; }
+    .requests th, .requests td { padding: 0.1rem 0; border-bottom: 0; }
+    .requests td { overflow-wrap: anywhere; }
+    .requests td::before { font-weight: 600; }
+    .requests td:nth-child(1)::before { content: 'Name: '; }
+    .requests td:nth-child(2)::before { content: 'Team: '; }
+    .requests td:nth-child(3)::before { content: 'Type: '; }
+    .requests td:nth-child(4)::before { content: 'Dates: '; }
+    .requests td:nth-child(5)::before { content: 'Days: '; }
+    .requests td:nth-child(6)::before { content: 'Status: '; }
+    .requests td:nth-child(7)::before { content: 'Asked on: '; }
+    .requests thead tr { display: flex; flex-wrap: wrap; column-gap: 1rem; }
+    .requests thead tr::before { content: 'Sort by'; }
+    .requests th:nth-child(2), .requests th:nth-child(3), .requests th:nth-child(6), .requests th:nth-child(7) { display: none; }
+    .requests th:first-child::after { content: none; }
   }
 `;
 
