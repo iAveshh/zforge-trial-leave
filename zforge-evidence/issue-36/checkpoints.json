@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:04:55.665Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: spec matches the ticket and the code, no database change needed. Applied its note: tests must cover all three types, not only the holiday fixture.",
+    "at": "2026-12-24T04:05:17.461Z"
+  }
+]
