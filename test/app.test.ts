@@ -1428,6 +1428,7 @@ describe('wrong method', () => {
     ['/', 'GET'],
     ['/?sort=name', 'GET'],
     ['/calendar', 'GET'],
+    ['/report', 'GET'],
     ['/requests/new', 'GET'],
     ['/requests', 'POST'],
     ['/act-as', 'POST'],
