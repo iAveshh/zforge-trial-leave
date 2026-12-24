@@ -24,5 +24,24 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer APPROVE: all 7 criteria covered, red/green steps sound, the close event fires before the catch handler so an aborted post logs '-'. Two minor non-blocking notes (Node may write a bare 400 to a half-closed socket; JSON posts in the marker test carry no cookie, which other requests cover). Plan unchanged.",
     "at": "2026-12-24T00:48:02.386Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:59:14.882Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: matches the spec design; 110 tests and build pass; open items (path logged as sent, some Node-handled requests get no line) are disclosed and do not block human review. The last two-line commit's test rerun is repeated by the workflow.",
+    "at": "2026-12-24T00:59:37.375Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete; the deploy is a throwaway sandbox with a temporary database and /health check, nothing irreversible; no schema or dependency change, rollback is a revert.",
+    "at": "2026-12-24T00:59:43.716Z"
   }
 ]
