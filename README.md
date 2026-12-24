@@ -46,7 +46,7 @@ Set them as environment variables.
 | `GET /api/people` | the people |
 | `GET /api/requests?personId=` | requests, all or one person's |
 | `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08"}` |
-| `GET /health` | `{"ok": true}` |
+| `GET /health` | `{"ok": true, "version": "0.1.0"}`, with the version from `package.json` |
 
 A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC.
 

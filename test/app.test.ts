@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +8,8 @@ import { createApp } from '../src/web/app.js';
 import { escapeHtml } from '../src/web/html.js';
 import { requestListPage } from '../src/web/views.js';
 import { migrations } from './helpers.js';
+
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
 
 let db: DatabaseSync;
 let store: LeaveStore;
@@ -147,6 +150,16 @@ describe('pages', () => {
     expect(response.headers.get('set-cookie')).toBe('act_as=6; Path=/; HttpOnly; SameSite=Lax');
     const html = await (await request('/', { headers: { cookie: 'act_as=6' } })).text();
     expect(html).toContain('<option value="6" selected>');
+  });
+
+  it.each([
+    ['the request list', () => request('/'), 200],
+    ['the new request form', () => request('/requests/new'), 200],
+    ['the form with an error', () => postForm('/requests', { startDate: '2027-01-08', endDate: '2027-01-04' }), 400],
+  ] as const)('ends %s with the version footer', async (_name, load, status) => {
+    const response = await load();
+    expect(response.status).toBe(status);
+    expect(await response.text()).toContain(`</main>\n<footer>Version ${version}</footer>\n</body>`);
   });
 
   it.each(['99', 'abc', '', '1.5'])('refuses to act as %j', async (personId) => {
@@ -406,7 +419,7 @@ describe('the rest', () => {
   it('answers the health check', async () => {
     const response = await request('/health');
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ok: true });
+    expect(await response.json()).toEqual({ ok: true, version });
   });
 
   it.each([
