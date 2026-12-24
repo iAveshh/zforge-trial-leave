@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "8237866ab162d01afd4ae25e5ce14074603e6c0846e04d5ad57ab364f96e05d9",
-  "at": "2026-12-24T01:17:29.699Z",
+  "round": 2,
+  "codeSig": "e2453fe854c28f4ce9494a4492672a72f4fbffddaeb5931cf83052cef163fc17",
+  "at": "2026-12-24T01:36:37.315Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -21,12 +21,25 @@
     "passed": 7,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "8237866ab162d01afd4ae25e5ce14074603e6c0846e04d5ad57ab364f96e05d9",
       "at": "2026-12-24T01:17:29.699Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "e2453fe854c28f4ce9494a4492672a72f4fbffddaeb5931cf83052cef163fc17",
+      "at": "2026-12-24T01:36:37.315Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -41,37 +54,37 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Needs first 50 by start date, then id. GET / with 51 rows showed 50 (48 Feb, 2 Mar); the April row, added first (id 1), was on page 2. Test 'shows 50 requests on one page' passed."
+      "evidence": "Needs first 50 by start date, then id. GET / with 51 rows showed only Feb rows with a Next link; the April row (id 1, added first) was on page 2. Tests 'shows 50 requests on one page' and 'keeps id order' are in the passing run."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Needs each request on one page, at most 50. With 101: page 1 is 50 Asha, page 2 is 1 Asha + 49 Ben, page 3 is 1 Carla (review-e2e-3, 2, 4). store.ts:82 bound LIMIT/OFFSET; boundary-order tests passed."
+      "evidence": "Needs each request on exactly one page. With 101 rows: page 1 Asha Feb, page 2 Ben Mar, page 3 the single April row (review-e2e-2/3/4.png). store.ts:82 orders by date, id with bound LIMIT/OFFSET; app.test.ts:262 and :269 cover it."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Needs a next link except on the last page. Page 1 has 'Next page' (href /?page=2 in the HTML), page 2 of 3 has it, page 3 has none (review-e2e-2/3/4); views.ts:42; test 'links both ways from a middle page' passed."
+      "evidence": "Needs a next link to N+1 except on the last page. GET / linked /?page=2; page 2 of 3 has 'Next page' and page 3 has none (review-e2e-3/4.png). views.ts:42; test 'links both ways from a middle page' checks the hrefs."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Needs a previous link from page 2, none on page 1. Page 1 has none, pages 2 and 3 have 'Previous page' (review-e2e-2/3/4; HTML href /?page=1 at 51 rows); views.ts:41."
+      "evidence": "Needs a previous link to N-1 from page 2, none on page 1. GET /?page=2 at 51 rows linked /?page=1; page 1 has none, pages 2 and 3 have it (review-e2e-2/3/4.png). views.ts:41."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Needs 400 for bad page. GET /?page=0, -1, abc, 1.5 and empty each returned 400 text/plain 'page must be a positive whole number'; app.ts:54-56."
+      "evidence": "Needs 400 for a bad page. GET /?page=0, -1, abc, 1.5 and empty each returned 400 text/plain 'page must be a positive whole number'. app.ts:54-56; test 'answers 400 to page %j' covers more forms."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Needs 200, no rows, link back. Empty DB ?page=2 gave 200 linking /?page=1; 51 rows with a 32-digit page gave 200 linking /?page=2. Test with 400 digits passed."
+      "evidence": "Needs 200, no rows, link to the last page. Empty DB /?page=2 gave 200 linking /?page=1; 51 rows with a 32-digit page gave 200 linking /?page=2. app.ts:60 skips the query; the 400-digit test is in the passing run."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Needs all matching requests. GET /api/requests returned all 51 rows at 51; GET /api/requests?personId=1 returned all 51 of that person's rows at 101 total. Test 'lists more than 50 requests' passed."
+      "evidence": "Needs all matching requests. With 101 rows, GET /api/requests returned ids 1-101 and ?personId=1 returned all 51 of that person's rows. app.ts:93-98 still calls listRequests."
     }
   ]
 }
