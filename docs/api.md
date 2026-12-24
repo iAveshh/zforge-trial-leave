@@ -210,7 +210,7 @@ The size of the body is checked first, then the causes of 400 in the order below
 | 400 | `Note must be a single line without control characters` | the trimmed `note` holds a control character, such as a line break, a tab or NUL |
 | 400 | `Note can be at most 200 characters` | the trimmed `note` is longer |
 | 400 | `No person has the id <personId>` | no person has that id; `<personId>` is the number sent |
-| 400 | `This person already has a request from <startDate> to <endDate> that shares a day with this one` | the period shares a calendar day, weekends included, with a request of the same person that is not declined; the dates are those of that request, the one that starts first if there are several |
+| 400 | `This person already has a request from <startDate> to <endDate> that shares a day with this one` | the period shares a calendar day, weekends included, with a request of the same person that is not declined, except that a morning and an afternoon of the same day do not overlap; the dates are those of the conflicting request, the one that starts first if there are several |
 | 500 | `Something went wrong` | unexpected failure |
 
 **Example**
