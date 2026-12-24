@@ -106,13 +106,13 @@ The script reads the file named by `DATABASE_FILE` (default `data/leave.db`), so
 
 A backup counts only if the script exited with 0. A backup that was killed can leave an incomplete file behind. After a server crash the script can fail until the server has opened the database again.
 
-A backup holds all the data, so keep it as carefully as the database. The script creates it with mode 0600: only the user who made the backup can read it (and an administrator). Windows ignores this mode, so there the folder's permissions apply. Inside the repository, only `data/` is ignored by git.
+A backup holds all the data, so keep it as carefully as the database. The script creates it with mode 0600: only the user who made the backup can read it (and an administrator). Windows ignores this mode, and so can a file system without Unix permissions (a FAT or exFAT drive, some network shares): there the folder's or the mount's permissions apply. Inside the repository, only `data/` is ignored by git.
 
 To restore:
 
 1. Stop the server.
 2. Move the current database file into a separate folder, together with any `-journal`, `-wal` or `-shm` file of the same name, and keep all their names. A leftover journal must not be applied to the restored file, and the old database may need its journal to be readable.
-3. Copy the backup to the database file's path.
+3. Copy the backup to the database file's path. Make sure the user the server runs as can read and write the new file: a copy usually keeps mode 0600.
 4. Start the server. It applies any newer migrations. It does not start if the backup holds migrations that this version of the code lacks.
 
 ## Sandbox deploy
