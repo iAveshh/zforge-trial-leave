@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "c0b169b6410e77dec55a32cb80b9661b57c33ce81102d5d00179de03b08ccf73",
-  "at": "2026-12-24T01:04:40.329Z",
+  "round": 3,
+  "codeSig": "bd3a295851d94c7d45c0800403ab6f02319000e0d8252d18ffa5474a2e311b3d",
+  "at": "2026-12-24T01:39:21.552Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -66,28 +66,41 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "bd3a295851d94c7d45c0800403ab6f02319000e0d8252d18ffa5474a2e311b3d",
+      "at": "2026-12-24T01:39:21.552Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "GET /requests/new 200: labelled text input name=note without required. POST /requests without a note: 303, listed with note null (id 1)."
+      "evidence": "GET /requests/new 200: labelled input type=text name=note without required (views.ts:46-47). Form POST without a note: 303, listed with note null."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "200 emoji sent by form (303) and by POST /api/requests (201); both listed, 200 each in review-e2e-1.png. rules.ts:21 counts code points."
+      "evidence": "200 emoji: POST /api/requests 201 and form POST /requests 303; both listed in full. rules.ts:21 counts code points."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Over-limit form POST: 400, 'Note can be at most 200 characters', dates and note refilled, nothing saved. Exactly 201: test 'refuses the note %j and keeps what was typed' passed."
+      "evidence": "Form POST with 201 characters: 400, 'Note can be at most 200 characters', dates 2027-02-01/05 and note refilled; absent from the later GET /api/requests."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Over-limit POST /api/requests: 400 {\"error\":\"Note can be at most 200 characters\"}, nothing saved. Exactly 201: test 'refuses the note %j and saves nothing' passed."
+      "evidence": "POST /api/requests with 201 characters: 400 {\"error\":\"Note can be at most 200 characters\"}; absent from the later GET /api/requests."
     },
     {
       "criterion": 5,
@@ -97,17 +110,17 @@
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Form without note stored null; API blank note returned null; padded script note came back trimmed. Absent, null and empty: test 'adds and lists %s' passed."
+      "evidence": "API note absent, null, empty and white space only: all returned null. A padded script note came back trimmed. Form without note stored null."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "POST /api/requests with note 7: 400 {\"error\":\"Note must be text\"}; not in the later GET /api/requests."
+      "evidence": "POST /api/requests with note 7: 400 {\"error\":\"Note must be text\"}; nothing saved per the later GET /api/requests."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "GET / shows each note in div.note under the dates, style has overflow-wrap: anywhere; review-e2e-1.png shows the long word wrapping at desktop width."
+      "evidence": "GET / shows notes in div.note under the dates; .note has overflow-wrap: anywhere (html.ts:27). review-e2e-3.png: a long unbroken word wraps at desktop width."
     },
     {
       "criterion": 9,
@@ -122,7 +135,7 @@
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "API note 'a\\nb' and form note a%00b: 400 'Note must be a single line without control characters'; nothing saved."
+      "evidence": "API notes 'a\\nb' and 'a\\u0000b' and form note a%00b: 400 'Note must be a single line without control characters'; nothing saved."
     }
   ]
 }
