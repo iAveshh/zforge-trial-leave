@@ -55,4 +55,14 @@ describe('LeaveStore', () => {
       ValidationError,
     );
   });
+
+  it('keeps and lists a saved request that now has no leave day', () => {
+    const { db } = openDatabase(':memory:', migrations);
+    db.prepare('INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (?, ?, ?)').run(
+      1,
+      '2027-01-01',
+      '2027-01-03',
+    );
+    expect(new LeaveStore(db).listRequests()).toMatchObject([{ startDate: '2027-01-01', days: 0 }]);
+  });
 });

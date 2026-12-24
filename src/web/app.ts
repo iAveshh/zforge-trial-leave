@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import type { LeaveStore } from '../db/store.js';
+import type { LeaveStore, Person } from '../db/store.js';
 import { ValidationError } from '../leave/rules.js';
+import { isSortKey, sortRequests } from '../leave/sort.js';
 import { VERSION } from '../version.js';
 import { newRequestPage, requestListPage } from './views.js';
 
@@ -40,26 +41,46 @@ function redirect(res: ServerResponse, location: string, headers: Record<string,
 /** A positive whole number written in digits, or NaN. */
 const toId = (text: string) => (/^[1-9]\d*$/.test(text) ? Number(text) : NaN);
 
-/** The person named by the act_as cookie, or else the first one. This is a demo sign-in, not security. */
-function currentPersonId(req: IncomingMessage, store: LeaveStore): number {
+/** Today's ISO date in UTC. */
+const todayUtc = () => new Date().toISOString().slice(0, 10);
+
+/** The person named by the act_as cookie, if that person exists. This is a demo sign-in, not security. */
+function chosenPersonId(req: IncomingMessage, people: Person[]): number | undefined {
   const cookie = /(?:^|;\s*)act_as=(\d+)(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
-  const people = store.listPeople();
-  return (people.find((person) => person.id === Number(cookie)) ?? people[0]!).id;
+  return people.find((person) => person.id === Number(cookie))?.id;
+}
+
+/** The chosen person, or else the first one. */
+function currentPersonId(req: IncomingMessage, people: Person[]): number {
+  return chosenPersonId(req, people) ?? people[0]!.id;
 }
 
 async function handle(store: LeaveStore, req: IncomingMessage, res: ServerResponse): Promise<void> {
   const [path = '', ...query] = (req.url ?? '').split('?');
 
   switch (`${req.method} ${path}`) {
-    case 'GET /':
-      return sendHtml(res, 200, requestListPage(store.listRequests(), store.listPeople(), currentPersonId(req, store)));
+    case 'GET /': {
+      const [sort = 'start', ...repeated] = new URLSearchParams(query.join('?')).getAll('sort');
+      if (repeated.length > 0 || !isSortKey(sort)) return sendText(res, 400, 'Unknown sort order');
+      const people = store.listPeople();
+      const page = requestListPage(
+        sortRequests(store.listRequests(), sort),
+        people,
+        currentPersonId(req, people),
+        sort,
+        chosenPersonId(req, people),
+      );
+      return sendHtml(res, 200, page);
+    }
 
-    case 'GET /requests/new':
-      return sendHtml(res, 200, newRequestPage(store.listPeople(), currentPersonId(req, store)));
+    case 'GET /requests/new': {
+      const people = store.listPeople();
+      return sendHtml(res, 200, newRequestPage(people, currentPersonId(req, people), todayUtc()));
+    }
 
     case 'POST /requests': {
       const form = await readForm(req);
-      const personId = currentPersonId(req, store);
+      const personId = currentPersonId(req, store.listPeople());
       const startDate = form.get('startDate') ?? '';
       const endDate = form.get('endDate') ?? '';
       try {
@@ -67,7 +88,7 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
       } catch (error) {
         if (!(error instanceof ValidationError)) throw error;
         const filled = { startDate, endDate, error: error.message };
-        return sendHtml(res, 400, newRequestPage(store.listPeople(), personId, filled));
+        return sendHtml(res, 400, newRequestPage(store.listPeople(), personId, todayUtc(), filled));
       }
       return redirect(res, '/');
     }

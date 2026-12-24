@@ -32,7 +32,7 @@ These are the errors the application sends for these routes; the HTML pages and 
 | `endDate` | string | last day, `YYYY-MM-DD` |
 | `status` | string | `pending` for a new request |
 | `createdAt` | string | time of creation in UTC, `YYYY-MM-DDTHH:MM:SSZ` |
-| `days` | number | days from Monday to Friday from start to end, both included; holidays are not considered |
+| `days` | number | days from Monday to Friday from start to end, both included, without the public holidays listed in [`holidays.ts`](../src/leave/holidays.ts) |
 
 ## GET /api/people
 
@@ -147,7 +147,7 @@ The size of the body is checked first, then the causes of 400 in the order below
 | 400 | `End date must be a real date as YYYY-MM-DD` | `endDate` is missing, is not a string, or is not a real date in that form |
 | 400 | `End date must not be before the start date` | `endDate` is earlier than `startDate` |
 | 400 | `A request can cover at most 366 calendar days` | the period is longer, counting both ends |
-| 400 | `The period has no working day` | the period holds no day from Monday to Friday |
+| 400 | `The period has no working day` | the period holds no day from Monday to Friday that is not a listed public holiday |
 | 400 | `No person has the id <personId>` | no person has that id; `<personId>` is the number sent |
 | 500 | `Something went wrong` | unexpected failure |
 
