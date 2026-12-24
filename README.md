@@ -1,6 +1,6 @@
 # Leave planner
 
-A small team leave planner: people ask for leave, everyone sees the list of requests. It serves HTML pages and a JSON API from one Node process and keeps its data in SQLite.
+A small team leave planner: people ask for leave, everyone sees the list of requests, and managers answer them. It serves HTML pages and a JSON API from one Node process and keeps its data in SQLite.
 
 **The sign-in is a demo, not security.** The picker in the header sets who you act as, and anyone who can reach the server can act as anyone. The people in it are made up.
 
@@ -40,17 +40,38 @@ Set them as environment variables.
 
 | Route | What it does |
 |---|---|
-| `GET /` | list of requests |
+| `GET /?sort=&personId=&page=` | list of requests, 50 per page, all or one person's, ordered by `start` (the default), `name` or `days`, ascending; any other order gets 400 |
+| `GET /calendar?month=` | who is away, one month as `YYYY-MM`; without `month`, the current month in UTC |
 | `GET /requests/new`, `POST /requests` | form for a new request |
 | `POST /act-as` | choose who you act as (form field `personId`) |
+| `POST /requests/<id>/decision` | a manager approves or declines (form field `decision`; the actor is the person acted as) |
 | `GET /api/people` | the people |
 | `GET /api/requests?personId=` | requests, all or one person's |
+| `GET /api/requests/<id>` | one request; 404 if there is none, 400 if the id is not a positive whole number |
+| `GET /export.csv?from=&to=` | download requests as `leave.csv`; see below |
 | `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08", "note": "Moving house"}`; `note` is optional, one line of at most 200 characters |
-| `GET /health` | `{"ok": true}` |
+| `POST /api/requests/<id>/decision` | the same as JSON: `{"decision": "approved", "actorId": 6}`, sent as `application/json` |
+| `GET /health` | `{"ok": true, "version": "0.1.0"}`, with the version from `package.json` |
 
-A request counts Monday to Friday, both ends included. It needs at least one such day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC.
+A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 366 calendar days. It can start at most 730 days after today (UTC). It is refused if it shares a calendar day, weekends included, with another request of the same person that is not declined. Dates are `YYYY-MM-DD`, handled in UTC.
+
+An unmatched request under `/api/` (an unknown path or an unsupported method) gets status 404 with `{"error":"Not found"}`; any other unmatched request gets a plain-text `Not found`.
+
+Managers answer requests: a pending request becomes approved or declined. Nobody can answer their own request, and an answer cannot be changed.
 
 The JSON routes, with their fields, examples and errors, are described in [docs/api.md](docs/api.md).
+
+The export holds all requests, or those with at least one day in the period. `from` and `to` are optional `YYYY-MM-DD` dates: leave a parameter out rather than empty. A date that is not real, or a `to` before `from`, is answered with 400. Two things may be unexpected: a name that starts with `=`, `+`, `-`, `@`, a tab or a line break gets a `'` in front, so that a spreadsheet does not run it as a formula; and Days counts the whole request, also when the period cuts it.
+
+## Request log
+
+The server writes one line to standard output for each request: the time it arrived (UTC), method, path, status and duration.
+
+    2027-01-04T09:00:00.000Z GET /api/requests 200 3ms
+
+The status is `-` if the connection closed before a response was started. `GET /health` is not logged.
+
+The query, headers, cookies and body are not logged. The path is logged as sent, so text typed into a URL appears in the log.
 
 ## Folders
 

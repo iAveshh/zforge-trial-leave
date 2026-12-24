@@ -1,0 +1,89 @@
+{
+  "round": 2,
+  "codeSig": "59b0670ebc810c9d1b5e55d7fa0e94e7deb29ac0a3f1ebae287604053b81d0ed",
+  "at": "2026-12-24T01:35:14.357Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 9,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "1db4c56b7c5ecf4b62cd17051f46cd915e4c005c010e5e17fed20c2c083298d7",
+      "at": "2026-12-24T01:11:43.849Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "59b0670ebc810c9d1b5e55d7fa0e94e7deb29ac0a3f1ebae287604053b81d0ed",
+      "at": "2026-12-24T01:35:14.357Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "With 01-11..15 stored, identical, start, end, inside, around, first-day and last-day overlaps each got 400 from POST /api/requests; GET /api/requests shows none of them stored (src/db/store.ts:61-72)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "400 messages named 2027-01-11 to 2027-01-15; with 01-18..22 stored before 01-04..08, asking 01-07..19 named 2027-01-04 to 2027-01-08 (ORDER BY start_date, id, store.ts:65)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "With person 1 holding 01-11..15, POST for person 2 with the same dates answered 201 (store.ts:64 filters person_id)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Person 3 stored 01-08..10 (201); asking 01-09..12 answered 400 naming 2027-01-08 to 2027-01-10."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "With 01-11..15 stored, 01-07..10 (ends the day before) and 01-16..19 (starts the day after) both answered 201."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Repeating an identical POST /api/requests answered 400 {\"error\":\"This person already has a request from 2027-01-11 to 2027-01-15 that shares a day with this one\"}."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Form-encoded POST /requests for 01-12..13 answered 400 with the form page, the message and value=\"2027-01-12\" and value=\"2027-01-13\"."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "No route sets declined, so not tried live: query has status &lt;> 'declined' (store.ts:64); test 'accepts days of declined requests' is in test/store.test.ts, whose 22 tests passed in test-output.txt."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Pending blocked live; tests 'refuses days of a request with the status %s' (pending, approved) and 'names the request that is not declined when a declined one overlaps too' are among the 22 passed in test/store.test.ts."
+    }
+  ]
+}

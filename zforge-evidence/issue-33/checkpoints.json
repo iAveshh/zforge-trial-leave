@@ -1,0 +1,60 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:54:11.625Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. Ticket criteria covered, fits the code, testable. Minor notes: no numbered links while a typed page number works; test page 2 with no requests. Added that case to the Tests paragraph.",
+    "at": "2026-12-24T00:54:26.220Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:01:59.178Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: traced each task against the code, fail-first claims hold, criteria 1-7 covered, huge page numbers never reach SQLite. Review was by reading only. No plan changes.",
+    "at": "2026-12-24T01:02:23.664Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:14:33.088Z",
+    "advisorError": "No advisor tool is available on this harness in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all seven acceptance criteria are met and tested, security claims hold. For the human: a new request may not show on page 1 (spec open question), no manual browser check, test-output.txt predates the view reorder commit (tests and build passed after it).",
+    "at": "2026-12-24T01:14:57.772Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:33:30.933Z",
+    "advisorError": "No advisor tool is available on this harness in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all seven acceptance criteria are met and tested, security claims hold, source unchanged since the last review. The new-request visibility behaviour was accepted in the decision (option a). The security review was manual, with no scanner.",
+    "at": "2026-12-24T01:33:59.472Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete. Sandbox-only deploy with a temporary database and a /health check; no migration, dependency or config change, and a revert rolls it back.",
+    "at": "2026-12-24T01:34:02.970Z"
+  }
+]
