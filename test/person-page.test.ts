@@ -136,4 +136,26 @@ describe('days left on the person page', () => {
     await get('/people/2');
     expect(readings).toBe(1);
   });
+
+  const allow = (days: number) => db.prepare('UPDATE people SET allowance_days = ? WHERE id = 2').run(days);
+
+  it('marks days left below zero in words and in style', async () => {
+    allow(1);
+    add('2027-02-01', '2027-02-03');
+    const html = await get('/people/2');
+    expect(figuresIn(html)[2]).toBe('Days left: <span class="over">-2 (over the allowance)</span>');
+    expect(html).toContain('.over { color: #8a1c13; font-weight: 600; }');
+  });
+
+  it('marks half a day over', async () => {
+    allow(0);
+    add('2027-02-01', '2027-02-01', { dayPart: 'afternoon' });
+    expect((await figures())[2]).toBe('Days left: <span class="over">-0.5 (over the allowance)</span>');
+  });
+
+  it('does not mark exactly zero', async () => {
+    allow(2);
+    add('2027-02-01', '2027-02-02');
+    expect((await figures())[2]).toBe('Days left: 0');
+  });
 });

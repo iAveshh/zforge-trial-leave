@@ -154,10 +154,12 @@ export interface Balance {
 /** The allowance against the holiday asked for. */
 function balanceHtml({ allowanceDays }: Person, { year, asked }: Balance): string {
   const left = allowanceDays - asked;
+  // The words carry the mark, so that it does not depend on the colour.
+  const shown = left < 0 ? `<span class="over">${left} (over the allowance)</span>` : `${left}`;
   return `<ul class="balance">
 <li>Allowance: ${allowanceDays}</li>
 <li>Holiday asked for in ${year}: ${asked}</li>
-<li>Days left: ${left}</li>
+<li>Days left: ${shown}</li>
 </ul>
 <p>Only holiday counts against the allowance. Sick and other leave do not. Pending and approved requests count, only with their days in ${year}.</p>`;
 }
