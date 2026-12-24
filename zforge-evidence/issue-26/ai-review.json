@@ -1,0 +1,96 @@
+{
+  "round": 1,
+  "codeSig": "b520f38433625ec73f611a826300db541ca0cfad9b02b9f8496f24c620d4e2fc",
+  "at": "2026-12-24T05:29:08.546Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 12,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "b520f38433625ec73f611a826300db541ca0cfad9b02b9f8496f24c620d4e2fc",
+      "at": "2026-12-24T05:29:08.546Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /people/2 (200) shows 'Allowance: 25', 'Holiday asked for in 2026: 4.5', 'Days left: 20.5'; 25 - 4.5 = 20.5 (views.ts:155-163)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "GET /people/2 shows 'Only holiday counts against the allowance. Sick and other leave do not. Pending and approved requests count, only with their days in 2026.' (views.ts:164)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "On the running app, approved half day 22 Dec (0.5) plus pending 28 Dec 2026 to 5 Jan 2027 (4 days in 2026) give asked 4.5; test 'counts pending and approved holiday' passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Pending sick (18 Dec) and other (21 Dec) requests of 1 day each left asked at 4.5 and left at 20.5 on GET /people/2; report.ts keeps types apart and app.ts:387 takes only holiday."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Declined holiday 23 Dec and cancelled holiday 24 Dec are listed but not counted on GET /people/2 (asked 4.5); report.ts:23,46 counts only pending and approved."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "28 Dec 2026 to 5 Jan 2027 (6 days in all) counts 4 in 2026 on the running app; tests for a request starting in the previous year and one ending in the next passed."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Added holiday 1-3 Mar 2027; screenshot of /people/2 still shows asked 4.5 and left 20.5 for 2026; report.ts:46 skips requests outside the year."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Approved morning half day on 22 Dec 2026 contributes 0.5 (asked 4.5 = 4 + 0.5) on GET /people/2; test 'counts half a day as 0.5' passed."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "GET /people/2 before any request and screenshot of /people/3 show asked 0 and days left 25 with allowance 25."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "views.ts:158 marks only left &lt; 0 with 'N (over the allowance)'; tests for -2, -0.5 and exactly 0 passed (person-page.test.ts, 15 tests passed). App showed no mark for 20.5 and 25; a negative value could not be produced there."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "app.ts:81,386 takes the UTC year of now() once; test 'takes the year of the app's clock in UTC' checks 2026-12-31T23:59:59Z and 2027-01-01T00:00:00Z and passed; app at 2026-12-24 shows 2026."
+    },
+    {
+      "criterion": 12,
+      "verdict": "met",
+      "evidence": "app.ts:387 calls leaveReport; src/leave/report.ts is not in the changed files; GET /report?year=2026 shows Ben Okafor holiday 4.5, matching the person page; report tests passed."
+    },
+    {
+      "criterion": 13,
+      "verdict": "met",
+      "evidence": "README.md:46 names the three figures (allowance, holiday days asked for, days left) and says only holiday counts; test 'describes the figures of the person page in the README' passed."
+    }
+  ]
+}
