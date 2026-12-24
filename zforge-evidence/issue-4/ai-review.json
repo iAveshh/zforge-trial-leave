@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "2c2527f081db0feda96885bf3dd5eda92977cb63ec0c5dba13bdb4d6f0f7b8f8",
-  "at": "2026-12-24T00:48:32.419Z",
+  "at": "2026-12-24T00:54:47.859Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -33,12 +33,25 @@
     "passed": 10,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "2c2527f081db0feda96885bf3dd5eda92977cb63ec0c5dba13bdb4d6f0f7b8f8",
       "at": "2026-12-24T00:48:32.419Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 2
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "2c2527f081db0feda96885bf3dd5eda92977cb63ec0c5dba13bdb4d6f0f7b8f8",
+      "at": "2026-12-24T00:54:47.859Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -53,22 +66,22 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires 200, text/csv; charset=utf-8, attachment leave.csv. GET /export.csv answered 200 with exactly those two headers (src/web/app.ts:120-123)."
+      "evidence": "Requires 200, text/csv; charset=utf-8, attachment leave.csv. GET /export.csv answered 200 with exactly those headers (src/web/app.ts:120-123)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "GET /export.csv showed BOM, the header and 3 rows ordered by first day then id with all five columns; CRLF incl. last line at src/web/csv.ts:18; app test 'downloads all requests as leave.csv' asserts exact text."
+      "evidence": "GET /export.csv showed BOM, the header and 3 rows ordered by first day then id (Asha id 1, Carla id 3, Ben id 2). CRLF incl. last line: src/web/csv.ts:18; app test asserts exact text, passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "On the empty app, and with ?to=2027-01-03, GET /export.csv answered 200 with the header row only."
+      "evidence": "On the empty app, and with ?to=2027-01-03 on three requests, GET /export.csv answered 200 with the header row only."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "SQL end_date >= from AND start_date &lt;= to (src/db/store.ts:76-77). store test 'lists the requests that have a day in the period' covers touching, spanning and outside rows; passed. Two parameters cannot be sent here."
+      "evidence": "SQL end_date >= from AND start_date &lt;= to (src/db/store.ts:76-77); store test 'lists the requests that have a day in the period' covers touching, spanning and outside rows; store.test.ts passed."
     },
     {
       "criterion": 5,
@@ -78,27 +91,27 @@
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "?from= and ?from=2027-02-30 answered 400 'from must be a real date as YYYY-MM-DD'; ?to=tomorrow answered 400 naming to; checkPeriod at src/leave/rules.ts:39-42; rules tests cover wrong forms."
+      "evidence": "?from= and ?from=2027-02-30 answered 400 'from must be a real date as YYYY-MM-DD'; ?to=tomorrow answered 400 naming to; rules tests cover other wrong forms (src/leave/rules.ts:39-43)."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "src/leave/rules.ts:44 refuses only to &lt; from. rules tests 'accepts from to' (equal dates) and 'refuses from to', app test 'refuses from=2027-02-02&to=2027-02-01' (400, message) are in the passing run. Two parameters cannot be sent here."
+      "evidence": "src/leave/rules.ts:44 refuses only to &lt; from. Rules tests (equal dates accepted, earlier to refused) and app test 'refuses %s' with from=2027-02-02&to=2027-02-01 are in the passing run."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "src/web/csv.ts:5,9 always quotes the name and doubles quotes. test/csv.test.ts 'keeps %j in one field' parses comma, quote, LF, CRLF names; csv file passed (16 tests). The app cannot add such a name."
+      "evidence": "src/web/csv.ts always quotes the name and doubles quotes. test/csv.test.ts 'keeps %j in one field' parses comma, quote, LF and CRLF names; 16 csv tests passed."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "src/web/csv.ts:9 /^[=+\\-@​\\t\\r\\n]/ prefixes ' for all seven characters; test 'puts a quote in front of %j' covers each and passed. The app cannot add such a name."
+      "evidence": "src/web/csv.ts nameField prefixes ' for a leading =, +, -, @​, tab, CR or LF; test 'puts a quote in front of %j' covers all seven and passed."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "GET / held &lt;a href=\"/export.csv\">Download CSV&lt;/a> both with no requests (also in review-e2e-1.png) and with three requests (src/web/views.ts:24)."
+      "evidence": "GET / held &lt;a href=\"/export.csv\">Download CSV&lt;/a> with no requests (review-e2e-1.png) and with three requests (src/web/views.ts:24)."
     }
   ]
 }
