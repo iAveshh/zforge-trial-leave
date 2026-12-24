@@ -1,10 +1,11 @@
 {
-  "round": 4,
-  "codeSig": "a622af5112385be1998ce85648ea138ef4eb4bd9140b5121da08d2133f062dea",
-  "at": "2026-12-24T05:50:26.916Z",
+  "round": 5,
+  "codeSig": "d3b55d4ada8175875cece51363631ded5fe145f32bdad826a1937dfe06c382a5",
+  "at": "2026-12-24T06:06:23.113Z",
   "depth": "balanced",
   "restarts": 0,
-  "findings": [
+  "findings": [],
+  "bodyOnly": [
     {
       "id": "f-2",
       "severity": "high",
@@ -13,13 +14,10 @@
       "body": "F​ixed. A half day stays an all-day event and the part is added to the title, as on the calendar page. The spec, docs/api.md, the pull request description and tests for both parts say the same.",
       "status": "fixed",
       "evidence": "src/leave/feed.ts:37 builds `${request.personName}, ${request.dayPart}`. Live GET /leave.ics (200): SUMMARY:Carla Mendes\\, morning and SUMMARY:Elin Haugen\\, afternoon.",
-      "line": 37,
       "raisedRound": 3,
       "closedRound": 4,
       "closedBy": "fix"
-    }
-  ],
-  "bodyOnly": [
+    },
     {
       "id": "d-2",
       "severity": "decision",
@@ -122,23 +120,36 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 5,
+      "codeSig": "d3b55d4ada8175875cece51363631ded5fe145f32bdad826a1937dfe06c382a5",
+      "at": "2026-12-24T06:06:23.113Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Live GET /leave.ics: 200, text/calendar; charset=utf-8, BEGIN to END:VCALENDAR with VERSION:2.0 and PRODID. CRLF: feed.ts:75; app.test.ts 'serves the requests of everyone as a calendar', file passed."
+      "evidence": "Live GET /leave.ics: 200, text/calendar; charset=utf-8, BEGIN to END:VCALENDAR with VERSION:2.0 and PRODID. CRLF on every line: src/leave/feed.ts:75; test/app.test.ts 'serves the requests of everyone as a calendar', in a passing file."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Live: pending 1,3,4,5 and approved 2 gave one VEVENT each; declined 6 and cancelled 7 none; UIDs unique and equal over two reads; DTSTAMP equals createdAt; no STATUS."
+      "evidence": "Live: pending 1, 3 and approved 2 each gave one VEVENT; declined 4 and cancelled 5 gave none; UIDs unique and the same on a later read; DTSTAMP equals createdAt; no STATUS. Filter: src/web/app.ts:354."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Live: DTSTART;VALUE=DATE matches each startDate; SUMMARY is the name, plus '\\, morning' (Carla Mendes) or '\\, afternoon' (Elin Haugen) for half days; all events are date-only."
+      "evidence": "Live: every DTSTART;VALUE=DATE equals the request's startDate; SUMMARY is the name, with '\\, morning' (Carla Mendes) and '\\, afternoon' (Ben Okafor) for half days; all events are date-only."
     },
     {
       "criterion": 4,
@@ -148,27 +159,27 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "feed.ts:28-33 escapes \\ ; , then line breaks, then removes other controls except tab; the three escaping tests in feed.test.ts passed. Live: the title's comma is written '\\,'."
+      "evidence": "src/leave/feed.ts:29-32 escapes backslash, semicolon and comma, then line breaks, then removes other controls except tab; the three escaping tests in test/feed.test.ts are in a passing file (18 tests). Live: the title comma is written '\\,'."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "feed.ts:52-65 folds by code point at 75 octets, leading space counted; feed.test.ts tests for 75 octets, longer lines and é, €, 🌴 passed (file: 18 tests)."
+      "evidence": "src/leave/feed.ts:52-65 folds by code point at 75 octets, the leading space counted; test/feed.test.ts tests for a 75 octet line, a longer line and é, €, 🌴 are in a passing file."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Live GET /leave.ics with no requests (GET /api/requests was []): 200, VCALENDAR with VERSION and PRODID, no VEVENT."
+      "evidence": "Live with no requests (GET /api/requests was []): GET /leave.ics 200, VCALENDAR with VERSION and PRODID, no VEVENT."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "feed.ts:23 gives DURATION:P&lt;n>D and no DTEND for end 9999-12-31; feed.test.ts 'gives a duration to an event ending on the last date there is' (P5D) is in the passing file."
+      "evidence": "src/leave/feed.ts:23 gives DURATION:P&lt;n>D and no DTEND for end 9999-12-31; test/feed.test.ts 'gives a duration to an event ending on the last date there is' (P5D) passed. The app's date limits refuse such a request now, so it was not tried live."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "README.md:59 has the route table row; docs/api.md:367 '## GET /leave.ics' describes filtering, order, properties and half-day titles, matching the live responses."
+      "evidence": "README.md:59 has the route table row; docs/api.md:367 '## GET /leave.ics' describes the filtering, order, properties and half-day titles, matching the live responses."
     }
   ]
 }

@@ -1,17 +1,15 @@
-# End to end, issue-45
+# End to end checks (issue-45)
 
-Data: requests 1-7 created through `POST /api/requests`; 2 approved, 6 declined, 7 cancelled.
+Requests were sent to the running app with `review http`.
 
-1. Status, type, frame: pass. `GET /leave.ics` 200, `text/calendar; charset=utf-8`; CRLF judged from the code and the app test.
-2. One event per pending or approved request: pass. Events for 1-5 only, unique UIDs, same over two reads, DTSTAMP = createdAt, no STATUS.
-3. All-day, start date, title: pass. Half days are `Carla Mendes\, morning` and `Elin Haugen\, afternoon`; `review-e2e-1.png` shows the calendar page wording.
-4. Exclusive DTEND: pass. Month end, year end and 29 February.
-5. Escaping: pass. Unit tests and code; no route adds a name, only the title comma was seen live.
-6. Folding: pass. Unit tests and code.
-7. Empty calendar: pass. Read before any request was created.
-8. 9999-12-31: pass. Unit test and code.
-9. Documentation: pass. `README.md` and `docs/api.md`.
+1. Pass. `GET /leave.ics`: 200, `text/calendar; charset=utf-8`, VCALENDAR frame with VERSION and PRODID. CRLF bytes are checked by the tests.
+2. Pass. Pending and approved requests each gave one event; the declined and cancelled ones dropped out; UIDs stayed the same; no STATUS.
+3. Pass. Start dates and titles match, including morning and afternoon.
+4. Pass. Month end, year end and 29 February gave the next day as DTEND.
+5. Pass. The comma in a half-day title is escaped. Names cannot be set through the app, so the other characters were checked by the tests.
+6. Pass. No long name can be set through the app; checked by the tests and `src/leave/feed.ts`.
+7. Pass. With no requests: 200 and no VEVENT.
+8. Pass. The app refuses such a request now (date limits), so checked by the test and `src/leave/feed.ts`.
+9. Pass. Read `README.md` and `docs/api.md`.
 
-Also: `?personId=2` returned the same feed; `POST /leave.ics` answered 405 with `Allow: GET`.
-
-The spec's "Open questions" entry reads "None" and records the answers to d-1 and d-2, so no new decision is raised.
+Also: `POST /leave.ics` answered 405 with `Allow: GET`. A query string (`?personId=2`) was ignored.
