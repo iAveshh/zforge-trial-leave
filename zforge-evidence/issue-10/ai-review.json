@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "484b075423de58e2a8ee2a369bf88c0db6dd9cfc1b67f1328ef497350f11e289",
-  "at": "2026-12-24T01:02:18.426Z",
+  "round": 2,
+  "codeSig": "f60c351e6264bf48a521a314b46002c152ababd9bd55636084d1f98285b84aa6",
+  "at": "2026-12-24T01:11:35.560Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -10,12 +10,13 @@
       "severity": "low",
       "file": "src/web/app.ts",
       "title": "API decision route answers 413 as plain text, not as a JSON error",
-      "body": "The spec's API section says errors are `{\"error\": \"...\"}` with the status, and lists 413 among the route's checks. `readBody` throws `BodyTooLarge`, which the shared handler in `createApp` answers with `text/plain` for every route. The status (413) is correct, so criterion 14 is met. `POST /api/requests` already behaved this way.",
-      "status": "open",
-      "suggestion": "In the shared handler, send `{\"error\": \"The request body is too large\"}` with sendJson when the path starts with /api/, or note in the spec that 413 is plain text.",
-      "evidence": "POST /api/requests/3/decision with a body over 16 KB returned 413, content-type text/plain, \"The request body is too large\". src/web/app.ts:164: `return sendText(res, 413, 'The request body is too large');`",
+      "body": "F​ixed: answerByApi now catches BodyTooLarge and answers 413 with a JSON error.",
+      "status": "fixed",
+      "evidence": "src/web/app.ts:52-56 `return sendJson(res, 413, { error: 'The request body is too large' });`; test 'answers 413 with a JSON error to a body over 16 KB' is in test/app.test.ts and the trusted run passed all 80 app tests.",
       "line": 51,
-      "raisedRound": 1
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
     }
   ],
   "bodyOnly": [
@@ -34,7 +35,7 @@
     "passed": 18,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -50,83 +51,96 @@
         "low": 1,
         "decision": 1
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "f60c351e6264bf48a521a314b46002c152ababd9bd55636084d1f98285b84aa6",
+      "at": "2026-12-24T01:11:35.560Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "GET / with act_as=6 showed Approve and Decline on Ben Okafor's pending requests 1-3; views.ts:14-15."
+      "evidence": "GET / with act_as=6 showed Approve and Decline on each pending request of Ben Okafor (ids 1-3); views.ts:13-15, 22."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "GET / with act_as=1 had no decision form or button with four pending requests; screenshot review-e2e-1.png shows the employee view without buttons."
+      "evidence": "Screenshot review-e2e-1.png (acting as employee Asha Verma): four pending requests, no buttons."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "After answering requests 1 and 2, GET / with act_as=6 showed 'approved' and 'declined' with no buttons."
+      "evidence": "GET / with act_as=6 after answering requests 1 and 2 showed 'approved' with no form."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "GET / with act_as=6: request 4 (Farid Haddad, the manager) showed 'pending' with no buttons."
+      "evidence": "GET / with act_as=6: the manager's own request 4 showed 'pending' with no form."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "The buttons' form post (POST /requests/1 approved, /requests/3 declined) returned 303; GET /api/requests showed those statuses and GET / showed 'approved' for request 1."
+      "evidence": "Form posts to /requests/2 (approved) and /requests/5 (declined) returned 303; GET /api/requests showed those statuses; list page shows the status (views.ts:22)."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "POST /api/requests/2/decision declined with actorId 6 returned 200 with the updated request; 'approved' covered by passing test 'sets %s and returns the request'."
+      "evidence": "POST /api/requests/1/decision approved and /3/decision declined with actorId 6 returned 200 with the updated request."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "POST /api/requests/2/decision with actorId 1 and with actorId 99 returned 403; request 2 stayed pending in the next GET /api/requests."
+      "evidence": "actorId 1 and 99 on request 1 returned 403; GET /api/requests then showed it pending."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "POST /api/requests/999/decision with actorId 6 returned 404 'No such request'."
+      "evidence": "POST /api/requests/999/decision with actorId 6 returned 404."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "After request 2 was declined, an approve returned 409 and GET /api/requests still showed 'declined'."
+      "evidence": "Second answer to request 1 returned 409 (API and page); GET /api/requests still showed 'approved'."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "Request 4: POST /requests/4/decision with act_as=6 and the API call with actorId 6 both returned 403; status stayed pending."
+      "evidence": "Request 4: API with actorId 6 and page route with act_as=6 both returned 403; status stayed pending."
     },
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "Array body, decision 'maybe' and actorId \"6\" each returned 400 and request 2 stayed pending; missing actorId and non-JSON covered by passing test 'answers 400 to a body that is %s'."
+      "evidence": "Array, non-JSON, decision 'maybe', actorId \"6\" and missing actorId each returned 400; request 1 stayed pending."
     },
     {
       "criterion": 12,
       "verdict": "met",
-      "evidence": "POST /requests/3/decision as act_as=1 with form actorId=6 and personId=6 returned 403; app.ts:81 takes the actor from currentPersonId."
+      "evidence": "POST /requests/1/decision as act_as=1 with form actorId=6 and personId=6 returned 403; app.ts:87 uses currentPersonId."
     },
     {
       "criterion": 13,
       "verdict": "met",
-      "evidence": "POST /api/requests/2/decision with Content-Type text/plain returned 415; request 2 stayed pending."
+      "evidence": "POST /api/requests/1/decision with text/plain returned 415; request 1 stayed pending."
     },
     {
       "criterion": 14,
       "verdict": "met",
-      "evidence": "Path id 'abc' returned 404; bodies over 16 KB returned 413 on both the API and page decision routes, and request 3 stayed pending."
+      "evidence": "Path id 'abc' returned 404. 413 not resent this round: tests 'answers 413 to a body over 16 KB on %s' (both decision routes) and 'answers 413 with a JSON error...' passed in the trusted run; app.ts:52-56, 170."
     },
     {
       "criterion": 15,
       "verdict": "met",
-      "evidence": "Page route returned text/plain 400 (decision maybe), 403 (employee, own request), 404 (id 999) and 409 (second answer), each with a message."
+      "evidence": "Page route returned text/plain 400, 403, 404 and 409, each with a message."
     },
     {
       "criterion": 16,
@@ -136,12 +150,12 @@
     {
       "criterion": 17,
       "verdict": "met",
-      "evidence": "Judged from CSS and test, as the review rule directs (no 375 px view): form.decide has flex-wrap: wrap (html.ts:21), sits in the Status cell of a width:100% table; test 'lets the buttons wrap inside the table' passed."
+      "evidence": "Judged from CSS and test, as the review rule directs: form.decide has flex-wrap: wrap (html.ts:21) in the Status cell of a width:100% table; test 'lets the buttons wrap inside the table' is in the passing run."
     },
     {
       "criterion": 18,
       "verdict": "met",
-      "evidence": "README.md:46 and :50 list both decision routes; lines 3 and 53 say that managers answer requests."
+      "evidence": "README.md:46 and :50 list both decision routes; lines 3 and 53 say managers answer requests."
     }
   ]
 }
