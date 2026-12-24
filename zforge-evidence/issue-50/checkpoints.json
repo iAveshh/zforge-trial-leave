@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:06:28.089Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: claims about current behaviour confirmed by reading the code, no sort link or filter form missed, criteria testable. Added to Design: extend the test so the Dates and Days links are checked for personId too.",
+    "at": "2026-12-24T02:06:48.857Z"
+  }
+]
