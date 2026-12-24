@@ -35,7 +35,6 @@ These are the errors the application sends for these routes; the HTML pages and 
 | `startDate` | string | first day, `YYYY-MM-DD` |
 | `endDate` | string | last day, `YYYY-MM-DD` |
 | `type` | string | `holiday`, `sick` or `other` |
-| `status` | string | `pending` for a new request, then `approved` or `declined` once a manager has answered it |
 | `status` | string | `pending` for a new request, then `approved` or `declined` once a manager has answered it, or `cancelled` once the person has cancelled it |
 | `dayPart` | string or `null` | `morning` or `afternoon` for half a day, `null` for whole days |
 | `note` | string or `null` | the note given with the request, `null` when there is none |
@@ -224,8 +223,7 @@ The size of the body is checked first, then the causes of 400 in the order below
 | 400 | `Note must be a single line without control characters` | the trimmed `note` holds a control character, such as a line break, a tab or NUL |
 | 400 | `Note can be at most 200 characters` | the trimmed `note` is longer |
 | 400 | `No person has the id <personId>` | no person has that id; `<personId>` is the number sent |
-| 400 | `This person already has a request from <startDate> to <endDate> that shares a day with this one` | the period shares a calendar day, weekends included, with a request of the same person that is not declined, except that a morning and an afternoon of the same day do not overlap; the dates are those of the conflicting request, the one that starts first if there are several |
-| 400 | `This person already has a request from <startDate> to <endDate> that shares a day with this one` | the period shares a calendar day, weekends included, with a request of the same person that is neither declined nor cancelled; the dates are those of that request, the one that starts first if there are several |
+| 400 | `This person already has a request from <startDate> to <endDate> that shares a day with this one` | the period shares a calendar day, weekends included, with a request of the same person that is neither declined nor cancelled, except that a morning and an afternoon of the same day do not overlap; the dates are those of the conflicting request, the one that starts first if there are several |
 | 500 | `Something went wrong` | unexpected failure |
 
 **Example**
@@ -355,6 +353,7 @@ Status `200` (after the request in the `POST /api/requests` example was added to
   "personName": "Asha Verma",
   "startDate": "2027-01-04",
   "endDate": "2027-01-08",
+  "type": "holiday",
   "dayPart": null,
   "note": "Moving house",
   "status": "cancelled",

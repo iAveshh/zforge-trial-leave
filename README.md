@@ -41,8 +41,7 @@ Set them as environment variables.
 | Route | What it does |
 |---|---|
 | `GET /?sort=&personId=&page=` | list of requests, 50 per page, all or one person's, ordered by `start` (the default), `name` or `days`, ascending; any other order gets 400 |
-| `GET /calendar?month=` | who is away, one month as `YYYY-MM`; without `month`, the current month in UTC. Half a day shows as the name with `morning` or `afternoon`; declined requests are left out |
-| `GET /calendar?month=` | who is away, one month as `YYYY-MM`; cancelled requests are left out; without `month`, the current month in UTC |
+| `GET /calendar?month=` | who is away, one month as `YYYY-MM`; without `month`, the current month in UTC. Half a day shows as the name with `morning` or `afternoon`; declined and cancelled requests are left out |
 | `GET /people/<id>` | one person's name, role and requests, newest start date first |
 | `GET /requests/new`, `POST /requests` | form for a new request |
 | `POST /act-as` | choose who you act as (form field `personId`) |
@@ -54,15 +53,12 @@ Set them as environment variables.
 | `GET /export.csv?from=&to=` | download requests as `leave.csv`; see below |
 | `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08", "note": "Moving house"}`; an optional `type` is `holiday` (the default), `sick` or `other`; `note` is optional, one line of at most 200 characters, and so is `dayPart` |
 | `POST /api/requests/<id>/decision` | the same as JSON: `{"decision": "approved", "actorId": 6}`, sent as `application/json` |
+| `POST /api/requests/<id>/cancel` | the same as JSON: `{"actorId": 1}`, sent as `application/json` |
 | `GET /health` | `{"ok": true, "version": "0.1.0", "schema": 4}`, with the version from `package.json` and the number of the newest migration that ran on the database |
 | `GET /favicon.svg` | the icon of the browser tab, as SVG |
 | `GET /favicon.ico` | redirects (303) to `/favicon.svg` |
 
-A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 90 calendar days. It can start at most 7 days before today and at most 730 days after today (UTC); an earlier start is refused with `Start date must be no earlier than <date> (7 days before today)`. It is refused if it shares a calendar day, weekends included, with another request of the same person that is not declined; a morning and an afternoon of the same day do not overlap. Dates are `YYYY-MM-DD`, handled in UTC.
-| `POST /api/requests/<id>/cancel` | the same as JSON: `{"actorId": 1}`, sent as `application/json` |
-| `GET /health` | `{"ok": true, "version": "0.1.0"}`, with the version from `package.json` |
-
-A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 366 calendar days. It can start at most 730 days after today (UTC). It is refused if it shares a calendar day, weekends included, with another request of the same person that is neither declined nor cancelled. Dates are `YYYY-MM-DD`, handled in UTC.
+A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 90 calendar days. It can start at most 7 days before today and at most 730 days after today (UTC); an earlier start is refused with `Start date must be no earlier than <date> (7 days before today)`. It is refused if it shares a calendar day, weekends included, with another request of the same person that is neither declined nor cancelled; a morning and an afternoon of the same day do not overlap. Dates are `YYYY-MM-DD`, handled in UTC.
 
 A known path asked with a method it does not serve gets status 405 with an `Allow` header naming the methods it does serve, and `{"error":"Method not allowed"}` under `/api/` or a plain-text `Method not allowed` elsewhere. `HEAD` and `OPTIONS` are the exception: they still get 404. An unknown path gets status 404, with `{"error":"Not found"}` under `/api/` and a plain-text `Not found` elsewhere.
 
