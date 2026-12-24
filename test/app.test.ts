@@ -105,8 +105,8 @@ describe('pages', () => {
     expect(response.status).toBe(400);
     const html = await response.text();
     expect(html).toContain('End date must not be before the start date');
-    expect(html).toContain('value="2027-01-08"');
-    expect(html).toContain('value="2027-01-04"');
+    expect(html).toContain('<input type="date" id="startDate" name="startDate" value="2027-01-08" required>');
+    expect(html).toContain('<input type="date" id="endDate" name="endDate" value="2027-01-04" required>');
     expect(store.listRequests()).toEqual([]);
   });
 
@@ -218,6 +218,15 @@ describe('API', () => {
     const response = await request(`/api/requests?personId=${personId}`);
     expect(response.status).toBe(400);
     expect(await response.json()).toHaveProperty('error');
+  });
+
+  it.each([
+    ['several days', week],
+    ['a single day', { startDate: '2027-01-04', endDate: '2027-01-04' }],
+  ])('keeps ISO dates for %s', async (_name, dates) => {
+    const added = await postJson(JSON.stringify({ personId: 4, ...dates }));
+    expect(await added.json()).toMatchObject(dates);
+    expect(await (await request('/api/requests')).json()).toMatchObject([dates]);
   });
 
   it('adds a request', async () => {
