@@ -52,9 +52,8 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
 
   switch (`${req.method} ${path}`) {
     case 'GET /': {
-      const given = new URLSearchParams(query.join('?')).getAll('sort');
-      const sort = given.length === 0 ? 'start' : given[0]!;
-      if (given.length > 1 || !isSortKey(sort)) return sendText(res, 400, 'Unknown sort order');
+      const [sort = 'start', ...repeated] = new URLSearchParams(query.join('?')).getAll('sort');
+      if (repeated.length > 0 || !isSortKey(sort)) return sendText(res, 400, 'Unknown sort order');
       const requests = sortRequests(store.listRequests(), sort);
       return sendHtml(res, 200, requestListPage(requests, store.listPeople(), currentPersonId(req, store), sort));
     }
