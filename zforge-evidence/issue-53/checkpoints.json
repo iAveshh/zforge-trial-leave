@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:06:48.343Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS: design correct; test plan missed the 88-day request in test/store.test.ts and did not cover form, API and every display of a stored longer request. Spec now names all of these and says the old plan document keeps 366.",
+    "at": "2026-12-24T02:07:14.538Z"
+  }
+]
