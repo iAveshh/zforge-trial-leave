@@ -39,16 +39,29 @@
     "at": "2026-12-24T01:43:30.162Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:55:48.634Z",
+    "advisorError": "no advisor tool on this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS: no code or security blocker, can go on to AI review and ai-fix, but not complete for final approval: owner decision d-1 (leave declined and cancelled requests out of the feed) is not yet applied. Half days show as whole days and need an owner choice. The stale pr.md is being rewritten.",
+    "at": "2026-12-24T04:56:09.832Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T01:43:37.731Z",
+    "at": "2026-12-24T04:56:18.207Z",
     "advisorError": "no advisor tool on this harness"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: the evidence is complete and nothing is irreversible; the route only reads, with no schema, data or dependency change. If really hosted, calendar programs may keep copies of names and dates that are already readable through the API. The feed was not tried in a calendar program.",
-    "at": "2026-12-24T01:43:55.891Z"
+    "summary": "CONCERNS: do not merge or deploy this code as it is. Owner decision d-1 is not applied, so declined and cancelled requests appear as real leave; applying it changes the code, which then needs verification and this check again. No schema or data change and a revert removes the route, but copies already fetched by calendar programs would remain.",
+    "at": "2026-12-24T04:56:38.212Z"
   }
 ]
