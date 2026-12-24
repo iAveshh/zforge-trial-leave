@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:03:16.266Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Spec matches the ticket and code; criteria testable. Notes: a declined half plus the other half shows as whole day (kept, listed as open question); narrowed the order-independence wording to the words shown; test helper will need dayPart at build.",
+    "at": "2026-12-24T02:03:35.498Z"
+  }
+]
