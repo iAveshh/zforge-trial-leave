@@ -39,7 +39,7 @@ export function checkRequest(input: unknown): {
   if (dayPart !== null && startDate !== endDate) {
     throw new ValidationError('Half a day needs the same first and last day');
   }
-  const calendarDays =(Date.parse(endDate) - Date.parse(startDate)) / (24 * 60 * 60 * 1000) + 1;
+  const calendarDays = (Date.parse(endDate) - Date.parse(startDate)) / (24 * 60 * 60 * 1000) + 1;
   if (calendarDays > MAX_CALENDAR_DAYS) {
     throw new ValidationError(`A request can cover at most ${MAX_CALENDAR_DAYS} calendar days`);
   }
