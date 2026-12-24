@@ -45,7 +45,7 @@ Set them as environment variables.
 | `POST /act-as` | choose who you act as (form field `personId`) |
 | `GET /api/people` | the people |
 | `GET /api/requests?personId=` | requests, all or one person's |
-| `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08"}` |
+| `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08"}`, with an optional `type`: `holiday` (the default), `sick` or `other` |
 | `GET /health` | `{"ok": true}` |
 
 A request counts Monday to Friday, both ends included. It needs at least one such day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC.
@@ -67,7 +67,7 @@ The JSON routes, with their fields, examples and errors, are described in [docs/
 
 ## Add a migration
 
-1. Add a file to `db/migrations/` named `NNN_name.sql`, with the next free three-digit number, for example `002_add_reason.sql`. Name it with letters, digits, `_` and `-`.
+1. Add a file to `db/migrations/` named `NNN_name.sql`, with the next free three-digit number, for example `003_add_reason.sql`. Name it with letters, digits, `_` and `-`.
 2. Restart the server. It applies new files in number order and records them in the `schema_migrations` table.
 
 Each file runs in one transaction, so do not write `BEGIN` or `COMMIT` in it. Never rename or delete a file that has been applied, and do not edit one: the edit would not run again. The server does not start if two files share a number, a name does not fit the pattern, or an applied file is missing.
