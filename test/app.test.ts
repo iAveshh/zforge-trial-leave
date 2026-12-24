@@ -154,6 +154,55 @@ describe('API', () => {
   });
 });
 
+describe('CSV export', () => {
+  const header = '\uFEFFName,First day,Last day,Days,Status\r\n';
+  // response.text() would drop the byte order mark, so read the bytes.
+  const text = async (response: Response) =>
+    new TextDecoder('utf-8', { ignoreBOM: true }).decode(await response.arrayBuffer());
+
+  it('downloads all requests as leave.csv', async () => {
+    store.addRequest({ personId: 2, startDate: '2027-02-01', endDate: '2027-02-02' });
+    store.addRequest({ personId: 1, ...week });
+    const response = await request('/export.csv');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('text/csv; charset=utf-8');
+    expect(response.headers.get('content-disposition')).toBe('attachment; filename="leave.csv"');
+    expect(await text(response)).toBe(
+      `${header}"Asha Verma",2027-01-04,2027-01-08,5,pending\r\n"Ben Okafor",2027-02-01,2027-02-02,2,pending\r\n`,
+    );
+  });
+
+  it('holds only the header row when nothing matches', async () => {
+    store.addRequest({ personId: 1, ...week });
+    expect(await text(await request('/export.csv?from=2027-03-01'))).toBe(header);
+  });
+
+  it.each([
+    ['from=2027-01-08&to=2027-01-08', true],
+    ['from=2027-01-09', false],
+    ['to=2027-01-04', true],
+    ['to=2027-01-03', false],
+  ])('applies the period %s', async (query, included) => {
+    store.addRequest({ personId: 1, ...week });
+    const response = await request(`/export.csv?${query}`);
+    expect(response.status).toBe(200);
+    expect((await text(response)).includes('Asha Verma')).toBe(included);
+  });
+
+  it.each([
+    ['from=', 'from must be a real date as YYYY-MM-DD'],
+    ['from=2027-02-30', 'from must be a real date as YYYY-MM-DD'],
+    ['to=tomorrow', 'to must be a real date as YYYY-MM-DD'],
+    ['from=2027-02-02&to=2027-02-01', 'to must not be before from'],
+  ])('refuses %s', async (query, message) => {
+    const response = await request(`/export.csv?${query}`);
+    expect(response.status).toBe(400);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(response.headers.get('content-disposition')).toBeNull();
+    expect(await response.text()).toBe(message);
+  });
+});
+
 describe('the rest', () => {
   it('answers the health check', async () => {
     const response = await request('/health');
