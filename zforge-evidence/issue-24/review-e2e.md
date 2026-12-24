@@ -1,15 +1,15 @@
-# End to end checks (issue-24)
+# End to end checks, issue-24
 
-Run against the app at http://127.0.0.1:3000, after adding three requests for person 2 and one for person 3 through `POST /api/requests`.
+Data added through the API: four requests for person 2 (one half day, one declined, two with start date 2027-02-01) and one for person 3.
 
-1. pass: `GET /people/2` and `/people/6` answer 200 with name and role (review-e2e-1.png).
-2. pass: `GET /people/2` lists only person 2's three requests with dates, days and status.
-3. pass: newest start date first; of the two starting 2027-02-01, the one added last is first (review-e2e-1.png).
-4. pass: `GET /people/6` says `No leave requests yet.`
-5. pass: each name on `GET /` links to `/people/<id>`.
-6. pass: `/people/99`, `abc`, `0`, `01`, `1.5` answer the HTML 404 with a link to `/` (review-e2e-2.png).
-7. pass: judged from the escaping code and the passing tests; a person with HTML in the name cannot be added through the app.
-8. pass: `GET /` and `GET /api/requests` are still oldest first.
-9. pass: `GET /people`, `/people/`, `/people/1/`, `/people/1/x` and `POST /people/1` answer the plain-text 404.
+1. PASS. `GET /people/2` and `GET /people/6` answered 200 with name and role.
+2. PASS. Person 2's page listed only that person's four requests with dates, days and status (review-e2e-1.png).
+3. PASS. Newest start date first; the one added last came first for 2027-02-01 (review-e2e-1.png).
+4. PASS. A person with no requests answered 200 with `No leave requests yet.`
+5. PASS. Names in the table on `GET /` are links to `/people/<id>` (review-e2e-2.png).
+6. PASS. `/people/99`, `abc`, `0`, `01`, `1.5` answered an HTML 404 with a link to `/`.
+7. PASS. Not tried live (no route adds a person). Checked in the code and by the passing tests.
+8. PASS. `GET /` and `GET /api/requests` listed oldest first.
+9. PASS. The five other paths and methods answered the plain-text 404.
 
-Not exercised: the 375 pixel width, which the review tools cannot set; the CSS rule and its test were read.
+The layout at 375 pixels was not tried (the tools cannot); judged from the CSS and its test.

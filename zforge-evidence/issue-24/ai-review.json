@@ -1,16 +1,28 @@
 {
-  "round": 2,
-  "codeSig": "5b5d88dfec57096335c47bd4afd649fd704609950ede5c33f2f517ed928689ae",
-  "at": "2026-12-24T01:36:01.290Z",
+  "round": 3,
+  "codeSig": "907c23b952fb2595a01b3767592a018b612a60d104505b6935bec3fb8de806c9",
+  "at": "2026-12-24T02:08:35.775Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
-  "bodyOnly": [],
+  "bodyOnly": [
+    {
+      "id": "f-pr-scope",
+      "severity": "low",
+      "file": "PR description",
+      "title": "\"What changed\" lists the whole feature, but the diff against main only adds one test",
+      "body": "A reader would expect this diff to add the person page, the list links, the 404 page, the wrapping style and the README row. The only file changed against main is test/app.test.ts, with one new test; the feature code is already in the files read from this branch. The note under \"Risk and rollback\" says the pull request appears merged and that the test is not on the default branch, but \"What changed\" does not say that the other items are not part of this diff.",
+      "status": "open",
+      "suggestion": "Start \"What changed\" with: \"This diff only adds a test for two requests with the same start date. The items below were delivered earlier and are not part of it.\"",
+      "evidence": "zforge-work/changed-files.txt holds only test/app.test.ts; diff.patch adds 9 lines there. pr.md \"What changed\" begins: \"A new page at `GET /people/&lt;id>` shows...\". The route is already in src/web/app.ts:270-279.",
+      "raisedRound": 3
+    }
+  ],
   "e2e": {
     "passed": 9,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -37,48 +49,63 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "907c23b952fb2595a01b3767592a018b612a60d104505b6935bec3fb8de806c9",
+      "at": "2026-12-24T02:08:35.775Z",
+      "open": [
+        "PR description\u0000\"What changed\" lists the whole feature, but the diff against main only adds one test"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "GET /people/2 gave 200 text/html with h1 'Ben Okafor' and 'Role: employee'; GET /people/6 gave 200 with 'Farid Haddad' and 'Role: manager' (src/web/app.ts:111-119)."
+      "evidence": "GET /people/2 gave 200 text/html with h1 'Ben Okafor' and 'Role: employee'; GET /people/6 gave 200 with 'Farid Haddad' and 'Role: manager' (src/web/app.ts:270-279)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "After adding three requests for person 2 and one for person 3, GET /people/2 listed exactly person 2's three with dates, days and status, and not 2027-04-05."
+      "evidence": "GET /people/2 listed exactly person 2's four requests (one half day, one declined) with dates, days and status, and not person 3's 2027-04-05."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "GET /people/2 order: 2027-02-01..02-03 (added last), 2027-02-01..02-01 (added first), then 2027-01-04..01-08 (src/web/views.ts:34-35)."
+      "evidence": "GET /people/2 order: 2027-05-03, 2027-02-01..02-03 (added last), 2027-02-01..02-01 (added first, declined), 2027-01-04; new test at test/app.test.ts:650 is in the passing run."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "GET /people/6, a person with no requests, gave 200 with 'No leave requests yet.' and no table."
+      "evidence": "GET /people/6, and GET /people/2 before any request was added, gave 200 with 'No leave requests yet.' and no table."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "GET / showed every table name as a link: href /people/2 'Ben Okafor' and href /people/3 'Carla Mendes' (src/web/views.ts:8)."
+      "evidence": "GET / showed every name in the table as a link: /people/2 'Ben Okafor' and /people/3 'Carla Mendes' (src/web/views.ts:84)."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "GET /people/99, /people/abc, /people/0, /people/01 and /people/1.5 each gave 404 text/html with 'Person not found' and a link to '/'."
+      "evidence": "GET /people/99, /abc, /0, /01 and /1.5 each gave 404 text/html with 'Person not found' and a link to '/'."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Name is escaped in title and h1 (src/web/html.ts:43,56) and in the list link (views.ts:8); tests at test/app.test.ts:163 and :218 are in the passing run (123/123). No route adds a person, so not tried live."
+      "evidence": "Name escaped in title and h1 (src/web/html.ts:75,88) and list link (views.ts:84); tests at test/app.test.ts:673 and :728, npm test passed 506/506. No route adds a person, so not tried live."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "GET / and GET /api/requests listed oldest first: 01-04, 02-01..02-01, 02-01..02-03, 04-05; the diff changes no SQL or API code."
+      "evidence": "GET / and GET /api/requests both listed oldest first: 01-04, 02-01..02-01, 02-01..02-03, 04-05, 05-03; the diff changes only a test file."
     },
     {
       "criterion": 9,
