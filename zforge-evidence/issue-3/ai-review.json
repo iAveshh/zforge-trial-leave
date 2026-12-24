@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "58f737bba4b4ac72a43f7bf30bb83971daff20689c63140a87fce65997ea4b6a",
-  "at": "2026-12-24T00:55:36.026Z",
+  "round": 3,
+  "codeSig": "27c05f2a40e793bb3fded2345f96a31f7fbc89a04d0b6a13054b4eb2ac48b716",
+  "at": "2026-12-24T01:36:38.423Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -70,13 +70,26 @@
         "low": 0,
         "decision": 3
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "27c05f2a40e793bb3fded2345f96a31f7fbc89a04d0b6a13054b4eb2ac48b716",
+      "at": "2026-12-24T01:36:38.423Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 3
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires 200 with the current UTC month. GET /calendar answered 200 headed 'December 2026' on 24 Dec 2026 UTC; calendar.ts:31-33 uses getUTC*. Test 'shows the current month in UTC'."
+      "evidence": "Requires 200 with the current UTC month. GET /calendar answered 200 headed 'December 2026' on 24 Dec 2026 UTC; calendar.ts:31-33 uses getUTC*. Test 'shows the current month in UTC' is in calendar-page.test.ts; the file passed."
     },
     {
       "criterion": 2,
@@ -86,12 +99,12 @@
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "After POSTing requests, names showed on exactly the covered weekdays, ends included (Carla Fri 8, Mon 11, Tue 12 for 8-12 Jan), and on no other day for her."
+      "evidence": "After POSTing five requests, names showed on exactly the covered weekdays, ends included (Carla on Fri 8, Mon 11, Tue 12 for 8-12 Jan), and on no other day."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Request 2026-12-31..2027-01-04 showed on 31 Dec, 1 and 4 Jan; request 2027-01-29..02-02 showed on 29 Jan in GET /calendar?month=2027-01."
+      "evidence": "Request 2026-12-31..2027-01-04 showed on 31 Dec (month=2026-12) and 1 and 4 Jan (month=2027-01); 2027-01-29..02-02 showed on 29 Jan."
     },
     {
       "criterion": 5,
@@ -106,12 +119,12 @@
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "GET ?month=2027-01 links Previous to 2026-12 and Next to 2027-02; GET ?month=2026-12 links Next to 2027-01."
+      "evidence": "month=2027-01 links Previous to 2026-12 and Next to 2027-02; month=2026-12 links Next to 2027-01."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "GET with 2027-13, 2027-00, 2027-1, january, 2027-01-01 and empty each answered 400 with 'Month must be a real month as YYYY-MM, for example 2027-01'."
+      "evidence": "GET with 2027-13, 2027-00, 2027-1, january, 2027-01-01 and an empty value each answered 400 with 'Month must be a real month as YYYY-MM, for example 2027-01'."
     },
     {
       "criterion": 9,
@@ -126,12 +139,12 @@
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "views.ts:66 escapes every name; test 'shows a name holding HTML as text' inserts '&lt;img src=x>'; zforge's run passed all 16 calendar-page tests. People cannot be added through the app."
+      "evidence": "views.ts:66 escapes every name; test 'shows a name holding HTML as text' inserts '&lt;img src=x>' and its file passed (16 of 16). People cannot be added through the app."
     },
     {
       "criterion": 12,
       "verdict": "met",
-      "evidence": "GET ?month=0000-01 had only 'Next month'; GET ?month=9999-12 had only 'Previous month'."
+      "evidence": "GET month=0000-01 had only 'Next month'; GET month=9999-12 had only 'Previous month'."
     },
     {
       "criterion": 13,
@@ -141,7 +154,7 @@
     {
       "criterion": 14,
       "verdict": "met",
-      "evidence": "The 400 pages link to /calendar?month=2026-12 and hold only the f​ixed message and that link, not the rejected value. Test 'does not repeat the refused value' passed."
+      "evidence": "GET month=zzqq answered 400 with a link to /calendar?month=2026-12 and no 'zzqq' in the body."
     }
   ]
 }
