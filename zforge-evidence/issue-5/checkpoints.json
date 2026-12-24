@@ -24,5 +24,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: all acceptance criteria covered, rule order matches the spec, fail-then-pass and green-tree claims hold against the current code, no type errors found by reading (tests and tsc not run). No changes to the plan.",
     "at": "2026-12-24T00:37:20.163Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:45:54.708Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: code, migration and README match the spec including rule order, acceptance criteria have tests, recorded test and build exit 0, security notes agree with the code read. Note for the human reviewer: the security scan was manual and no dependency audit ran; rollback and migration-number risks apply at merge.",
+    "at": "2026-12-24T00:46:15.838Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:46:19.932Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete; the sandbox deploy runs locally with an empty temporary database, so nothing irreversible; the migration only adds a nullable column. Note for the approver: after merge, a plain revert on a database that ran 002 stops the server, so keep the migration file; the security review was manual, with no dependency audit or browser check.",
+    "at": "2026-12-24T00:46:41.474Z"
   }
 ]
