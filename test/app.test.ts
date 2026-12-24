@@ -1470,6 +1470,7 @@ describe('wrong method', () => {
     ['/requests', 'POST'],
     ['/act-as', 'POST'],
     ['/export.csv', 'GET'],
+    ['/leave.ics', 'GET'],
     ['/health', 'GET'],
     ['/favicon.svg', 'GET'],
     ['/favicon.ico', 'GET'],
