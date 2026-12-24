@@ -24,5 +24,31 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer verdict APPROVE: tests fail then pass as stated, each task leaves the tree green, all criteria covered; browser visibility and focus move stay a manual check. One non-blocking wording fix to a test comment was applied.",
     "at": "2026-12-24T03:30:36.254Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:41:33.491Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-3 are tested, the CSS keeps the link in the tab order, security review is clean. The browser keyboard check for criteria 4 and 5 and the focus move is not done and is reported as not verified.",
+    "at": "2026-12-24T03:41:49.313Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:41:55.290Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete and consistent, the sandbox deploy has no hosting or persistent data and rollback is a revert. The browser keyboard check for criteria 4 and 5 and the focus move is still not done.",
+    "at": "2026-12-24T03:42:12.641Z"
   }
 ]
