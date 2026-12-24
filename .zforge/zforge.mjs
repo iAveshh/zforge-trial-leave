@@ -8998,7 +8998,7 @@ var require_picomatch = __commonJS({
     var parse9 = require_parse();
     var utils = require_utils();
     var constants4 = require_constants();
-    var isObject4 = (val) => val && typeof val === "object" && !Array.isArray(val);
+    var isObject5 = (val) => val && typeof val === "object" && !Array.isArray(val);
     var picomatch3 = (glob, options, returnState = false) => {
       if (Array.isArray(glob)) {
         const fns = glob.map((input2) => picomatch3(input2, options, returnState));
@@ -9011,7 +9011,7 @@ var require_picomatch = __commonJS({
         };
         return arrayMatcher;
       }
-      const isState = isObject4(glob) && glob.tokens && glob.input;
+      const isState = isObject5(glob) && glob.tokens && glob.input;
       if (glob === "" || typeof glob !== "string" && !isState) {
         throw new TypeError("Expected pattern to be a non-empty string");
       }
@@ -12709,7 +12709,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     }
     return propValues;
   });
-  const isObject4 = isObject;
+  const isObject5 = isObject;
   const catchall = def.catchall;
   let value;
   const memo2 = globalConfig.memoizer;
@@ -12717,7 +12717,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input2 = payload.value;
-    if (!isObject4(input2)) {
+    if (!isObject5(input2)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -12853,7 +12853,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     return doc.compile();
   };
   let fastpass;
-  const isObject4 = isObject;
+  const isObject5 = isObject;
   const jit = !globalConfig.jitless;
   const allowsEval2 = allowsEval;
   const fastEnabled = jit && allowsEval2.value;
@@ -12862,7 +12862,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input2 = payload.value;
-    if (!isObject4(input2)) {
+    if (!isObject5(input2)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -29749,20 +29749,41 @@ async function checkpointDrop(argv) {
 }
 
 // src/cli/facts.ts
-import { existsSync as existsSync12, readFileSync as readFileSync20, statSync as statSync6 } from "node:fs";
+import { existsSync as existsSync12, lstatSync as lstatSync8, readFileSync as readFileSync20, statSync as statSync6 } from "node:fs";
 import { join as join20 } from "node:path";
 
 // src/evidence/cost.ts
+var zeroedCrash = (r) => r["subtype"] === "error_during_execution" && r["total_cost_usd"] === 0;
 function extractCost(runJson) {
   if (typeof runJson !== "object" || runJson === null) return null;
+  if (zeroedCrash(runJson)) return null;
   const v = runJson["total_cost_usd"];
   return typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null;
 }
+var isCount = (v) => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+var isObject2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+var USAGE_FIELDS = [["input", "inputTokens"], ["cacheWrite", "cacheCreationInputTokens"], ["cacheRead", "cacheReadInputTokens"], ["output", "outputTokens"]];
+function extractTokens(runJson) {
+  if (!isObject2(runJson) || zeroedCrash(runJson)) return null;
+  const usage = runJson["modelUsage"];
+  if (!isObject2(usage) || Object.keys(usage).length === 0) return null;
+  const sum = { input: 0, cacheWrite: 0, cacheRead: 0, output: 0 };
+  for (const model of Object.values(usage)) {
+    if (!isObject2(model)) return null;
+    for (const [key, name] of USAGE_FIELDS) {
+      const n = model[name];
+      if (!isCount(n) || !isCount(sum[key] + n)) return null;
+      sum[key] += n;
+    }
+  }
+  return sum;
+}
 var isCost = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0;
+var isTokens = (v) => isObject2(v) && USAGE_FIELDS.every(([key]) => isCount(v[key]));
 function isRun(r) {
   if (typeof r !== "object" || r === null) return false;
-  const { stage, model, costUsd } = r;
-  return typeof stage === "string" && stage !== "" && (model === null || typeof model === "string") && (costUsd === null || isCost(costUsd));
+  const { stage, model, costUsd, tokens, billing, failed } = r;
+  return typeof stage === "string" && stage !== "" && (model === null || typeof model === "string") && (costUsd === null || isCost(costUsd)) && (tokens === void 0 || isTokens(tokens)) && (billing === void 0 || billing === "api" || billing === "licence") && (failed === void 0 || typeof failed === "boolean");
 }
 function parseCost(text2) {
   let c;
@@ -29785,6 +29806,134 @@ function addRuns(prior, runs, reports) {
   const reported = reports || prior !== null && prior.reported !== false;
   const list6 = [...prior?.runs ?? [], ...runs];
   return { costUsd, ...reported ? {} : { reported: false }, ...list6.length === 0 ? {} : { runs: list6 } };
+}
+
+// src/evidence/spend.ts
+var AGENTS = [
+  ["draft-spec", "Spec"],
+  ["draft-plan", "Plan"],
+  ["build", "Build"],
+  ["verify", "Verify"],
+  ["ai-review", "AI review"],
+  ["second-look", "Second look"],
+  ["ai-fix", "AI review fixes"],
+  ["human-fix", "Requested fixes"],
+  ["ci-fix", "CI fixes"],
+  ["deploy", "Deploy check"]
+];
+var OTHER = "Other";
+var EARLIER = "Earlier runs";
+var ROUNDING = 1e-3;
+var TOO_MUCH = 1e9;
+function totalOf(record2) {
+  const listed2 = (record2.runs ?? []).reduce((s2, r) => s2 + (r.costUsd ?? 0), 0);
+  if (record2.costUsd > TOO_MUCH || listed2 > TOO_MUCH) throw new Error("cost.json is damaged");
+  return listed2 - record2.costUsd > ROUNDING ? listed2 : record2.costUsd;
+}
+function figure(parts) {
+  let sum = 0;
+  let unknown2 = false;
+  let none = true;
+  for (const p of parts) {
+    if (p === null || !(sum + p <= Number.MAX_SAFE_INTEGER)) {
+      unknown2 = true;
+      continue;
+    }
+    sum += p;
+    none = false;
+  }
+  return { sum, unknown: unknown2, none };
+}
+function row(agent, runs) {
+  const token = (f) => figure(runs.map((r) => r.tokens === void 0 ? null : f(r.tokens)));
+  return {
+    agent,
+    runs: runs.length,
+    failed: runs.filter((r) => r.failed === true).length,
+    newInput: token((t) => t.input + t.cacheWrite),
+    cached: token((t) => t.cacheRead),
+    output: token((t) => t.output),
+    costUsd: figure(runs.map((r) => r.costUsd))
+  };
+}
+function summarize(record2) {
+  const runs = record2.runs ?? [];
+  const agentOf = (stage) => AGENTS.find(([s2]) => s2 === stage)?.[1] ?? OTHER;
+  const names2 = [...AGENTS.map(([, n]) => n), OTHER];
+  const recorded = totalOf(record2);
+  const rows = names2.map((n) => row(n, runs.filter((r) => agentOf(r.stage) === n))).filter((r) => r.runs !== 0);
+  const listed2 = figure(runs.map((r) => r.costUsd)).sum;
+  const earlier = recorded - listed2 > ROUNDING ? recorded - listed2 : 0;
+  const unknown2 = { sum: 0, unknown: true, none: true };
+  if (earlier > 0) rows.push({ agent: EARLIER, runs: null, failed: 0, newInput: unknown2, cached: unknown2, output: unknown2, costUsd: figure([earlier]) });
+  const total = row("Total", runs);
+  if (earlier > 0) {
+    for (const k of ["newInput", "cached", "output"]) total[k] = { ...total[k], unknown: true };
+    total.costUsd = { ...figure([total.costUsd.sum, earlier]), unknown: total.costUsd.unknown, none: false };
+  }
+  const of = (b) => figure(runs.filter((r) => r.billing === b).map((r) => r.costUsd)).sum;
+  return { rows, total, by: { api: of("api"), licence: of("licence"), unrecorded: of(void 0) + earlier }, noFigure: runs.filter((r) => r.costUsd === null).length, reported: record2.reported !== false };
+}
+function shortCount(n) {
+  if (n < 1e3) return String(n);
+  if (n < 999950) return `${(n / 1e3).toFixed(1)}k`;
+  return n < 99995e4 ? `${(n / 1e6).toFixed(1)}M` : `${(n / 1e9).toFixed(1)}B`;
+}
+var dollars = (n) => `$${n.toFixed(2)}`;
+var runsText = (n) => `${n} run${n === 1 ? "" : "s"}`;
+function nothingReported(s2) {
+  const t = s2.total;
+  return t.costUsd.sum === 0 && t.costUsd.none && t.newInput.none && t.cached.none && t.output.none;
+}
+function moneyText(s2) {
+  const about = s2.noFigure > 0 ? "at least" : "about";
+  const parts = [];
+  const has = (b) => s2.by[b] > 0;
+  if (has("api")) parts.push(`${about} ${dollars(s2.by.api)} by API key`);
+  if (has("licence")) {
+    parts.push(parts.length === 0 && !has("unrecorded") ? `worth ${about} ${dollars(s2.by.licence)} at API prices, on a Claude licence (an estimate, not a bill)` : `use of a Claude licence worth ${about} ${dollars(s2.by.licence)} at API prices`);
+  }
+  if (has("unrecorded")) parts.push(`${about} ${dollars(s2.by.unrecorded)} at API prices (billing not recorded)`);
+  return parts.length === 0 ? `${about} ${dollars(0)} at API prices` : parts.join(", plus ");
+}
+var SPEND_UNREADABLE = "Spend: unknown (cost.json could not be read)";
+function spendText(text2) {
+  try {
+    const s2 = summarize(parseCost(text2));
+    return { line: spendLine(s2), table: spendTable(s2) };
+  } catch {
+    return { line: SPEND_UNREADABLE, table: "" };
+  }
+}
+var noFigureText = (s2) => `${runsText(s2.noFigure)} gave no figure`;
+var unknownText = (s2) => s2.noFigure === 0 ? "unknown" : `unknown; ${noFigureText(s2)}`;
+function costText(s2) {
+  if (!s2.total.costUsd.none) return moneyText(s2);
+  return s2.reported && nothingReported(s2) ? unknownText(s2) : "no dollar figure";
+}
+function allTokens(r) {
+  const columns = [r.newInput, r.cached, r.output];
+  const all2 = figure(columns.map((f) => f.none ? null : f.sum));
+  return { ...all2, unknown: all2.unknown || columns.some((f) => f.unknown) };
+}
+function spendLine(s2) {
+  const runs = s2.total.runs ?? 0;
+  if (nothingReported(s2)) return s2.reported ? `Spend: ${unknownText(s2)}` : `Spend: not reported by the agent${runs === 0 ? "" : ` (${runsText(runs)})`}`;
+  const t = s2.total;
+  const tokens = allTokens(t);
+  const agentRuns = `${runs} agent run${runs === 1 ? "" : "s"}`;
+  const used = tokens.none ? [...t.costUsd.none ? [] : ["tokens not recorded"], ...runs === 0 ? [] : [agentRuns]] : [`${tokens.unknown ? "at least " : ""}${shortCount(tokens.sum)} tokens${runs === 0 ? "" : ` in ${agentRuns}`}`];
+  return `Spend: ${[costText(s2), ...used, ...s2.noFigure === 0 ? [] : [noFigureText(s2)]].join("; ")}`;
+}
+var cell = (f, format) => f.none ? "\u2014" : `${format(f.sum)}${f.unknown ? "+" : ""}`;
+var runsCell = (r, total) => r.runs === null || total && r.runs === 0 ? "\u2014" : `${r.runs}${r.failed > 0 && !total ? ` (${r.failed} failed)` : ""}`;
+function spendTable(s2) {
+  if (nothingReported(s2) || s2.rows.length === 0) return "";
+  const line = (r, total) => {
+    const bold = (x) => total ? `**${x}**` : x;
+    return `| ${[bold(r.agent), runsCell(r, total), cell(r.newInput, shortCount), cell(r.cached, shortCount), cell(r.output, shortCount), bold(cell(r.costUsd, dollars))].join(" | ")} |`;
+  };
+  return ["| Agent | Runs | New input | Cached input | Output | At API prices |", "|---|---:|---:|---:|---:|---:|", ...s2.rows.map((r) => line(r, false)), line(s2.total, true)].join("\n");
 }
 
 // src/review/level.ts
@@ -30039,16 +30188,17 @@ var claudeCodeAdapter = {
     });
     return texts.length > 0 ? texts.join("\n") : null;
   },
-  parseRun(stdout) {
+  parseRun(stdout, env = {}) {
+    const billing = billingOf(stdout, env);
     let json3;
     try {
       json3 = JSON.parse(stdout);
     } catch {
       json3 = lastResultLine(stdout);
-      if (json3 === void 0) return { costUsd: null, raw: stdout, isError: true };
+      if (json3 === void 0) return { costUsd: null, tokens: null, billing, raw: stdout, isError: true };
     }
     const isError = typeof json3 === "object" && json3 !== null && json3["is_error"] === true;
-    return { costUsd: extractCost(json3), raw: stdout, isError };
+    return { costUsd: extractCost(json3), tokens: extractTokens(json3), billing, raw: stdout, isError };
   },
   runFailure(stdout) {
     let json3;
@@ -30085,6 +30235,38 @@ var claudeCodeAdapter = {
     ];
   }
 };
+var API_WITHOUT_KEY = /* @__PURE__ */ new Set([
+  "CLAUDE_CODE_USE_BEDROCK",
+  "CLAUDE_CODE_USE_VERTEX",
+  "CLAUDE_CODE_USE_FOUNDRY",
+  "CLAUDE_CODE_USE_MANTLE",
+  "CLAUDE_CODE_USE_GATEWAY",
+  "CLAUDE_CODE_USE_ANTHROPIC_AWS",
+  "CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD",
+  "ANTHROPIC_AUTH_TOKEN",
+  "ANTHROPIC_BASE_URL"
+]);
+var NOT_A_PROVIDER = /^CLAUDE_CODE_USE_(?:POWERSHELL_TOOL|NATIVE_FILE_SEARCH|COWORK_PLUGINS|CCR_V\d+)$/;
+function billingOf(stdout, env) {
+  for (const line of stdout.split("\n")) {
+    let v;
+    try {
+      v = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (typeof v !== "object" || v === null) continue;
+    const o = v;
+    if (o["type"] !== "system" || o["subtype"] !== "init") continue;
+    const source = o["apiKeySource"];
+    if (typeof source !== "string" || source === "") return null;
+    if (source !== "none") return "api";
+    const on = Object.keys(env).filter((n) => !["", "0", "false"].includes(env[n] ?? ""));
+    if (on.some((n) => API_WITHOUT_KEY.has(n))) return "api";
+    return on.some((n) => n.startsWith("CLAUDE_CODE_USE_") && !NOT_A_PROVIDER.test(n)) ? null : "licence";
+  }
+  return null;
+}
 function lastResultLine(stdout) {
   const lines = stdout.split("\n");
   for (let i = lines.length - 1; i >= 0; i--) {
@@ -30265,7 +30447,7 @@ var copilotAdapter = {
    */
   parseRun(stdout) {
     const { objects, hasError } = parseJsonLines(stdout);
-    return { costUsd: null, raw: stdout, isError: objects.length === 0 || hasError };
+    return { costUsd: null, tokens: null, billing: null, raw: stdout, isError: objects.length === 0 || hasError };
   },
   // The event schema is not verified: until one line gives text, the member sees the raw output.
   echoUntilRecognised: true,
@@ -32582,7 +32764,7 @@ ${blocks(c, depth + 1)}`.trim();
     case "rule":
       return "---";
     case "table":
-      return c.map((row) => `| ${kids(row).map((cell3) => blocks(kids(cell3), depth + 3).replace(/\s*\n+\s*/g, " ").replace(/\|/g, "\\|")).join(" | ")} |`).join("\n");
+      return c.map((row2) => `| ${kids(row2).map((cell4) => blocks(kids(cell4), depth + 3).replace(/\s*\n+\s*/g, " ").replace(/\|/g, "\\|")).join(" | ")} |`).join("\n");
     case "blockCard":
     case "embedCard":
       return str(n.attrs?.["url"]) || unsupported(n);
@@ -34552,7 +34734,7 @@ async function nextStageCmd(argv) {
 }
 
 // src/version.ts
-var ZFORGE_VERSION = "2.0.0";
+var ZFORGE_VERSION = "2.1.0";
 
 // src/install/remembered.ts
 var BEGIN_HASH = "# BEGIN zforge";
@@ -36077,7 +36259,7 @@ function closer(text2) {
   return open2 === null ? "" : `
 ${open2}`;
 }
-var PR_SOURCES = ["pr.md", "spec.md", "meta.json", "test-result.json", "baseline.json"];
+var PR_SOURCES = ["pr.md", "spec.md", "meta.json", "test-result.json", "baseline.json", "cost.json"];
 function buildPrText(o) {
   const read2 = (n) => o.files ? (o.files[n] ?? null)?.slice(0, READ_MAX) ?? null : readText(join10(o.evidenceDir, n));
   const clean4 = (s2) => unmention(scrubSecrets(s2, o.secrets));
@@ -36106,13 +36288,17 @@ function buildPrText(o) {
     ...o.baseLine === void 0 ? [] : [o.baseLine],
     `Tests: ${tests}`
   ];
+  const costJson = read2("cost.json");
+  const spend = costJson === null ? null : spendText(costJson);
   const after = [
     ...o.network ?? [],
     ...baseRed ? [`Base: the tests failed on the branch before this change (exit ${String(base["exitCode"])}), so not every failure is the change's`] : [],
+    ...spend === null ? [] : [spend.line],
     `Tier: ${tier2}`,
     `Evidence: ${evidence}`
   ];
-  const block2 = [clean4(before.join("\n")), ...integrity, clean4(after.join("\n"))].join("\n");
+  const block2 = [clean4(before.join("\n")), ...integrity, clean4(after.join("\n")), ...spend === null || spend.table === "" ? [] : [`
+${spend.table}`]].join("\n");
   const conventional = o.config.pullRequest?.titleStyle === "conventional";
   if (!ready) {
     const line = `Zforge change ${o.id}${issue2 === null ? "" : ` for #${issue2}`}. Tier: ${tier2}. Evidence: ${evidence}.`;
@@ -36798,14 +36984,14 @@ var SNAPSHOT_SCRIPT = [
 function parseSnapshot2(json3) {
   const v = JSON.parse(json3.replace(/^\uFEFF/, ""));
   return (Array.isArray(v) ? v : [v]).map((r) => {
-    const row = r;
+    const row2 = r;
     return {
-      pid: Number(row["ProcessId"]),
-      ppid: Number(row["ParentProcessId"]),
-      name: String(row["Name"] ?? ""),
-      created: Number(row["CreationDate"] ?? 0),
-      commandLine: String(row["CommandLine"] ?? ""),
-      executablePath: String(row["ExecutablePath"] ?? "")
+      pid: Number(row2["ProcessId"]),
+      ppid: Number(row2["ParentProcessId"]),
+      name: String(row2["Name"] ?? ""),
+      created: Number(row2["CreationDate"] ?? 0),
+      commandLine: String(row2["CommandLine"] ?? ""),
+      executablePath: String(row2["ExecutablePath"] ?? "")
     };
   });
 }
@@ -37535,15 +37721,15 @@ function stopApp(pid, graceMs = 5e3, ctx = {}) {
   } catch {
   }
   const end = Date.now() + graceMs;
-  const cell3 = new Int32Array(new SharedArrayBuffer(4));
-  while ((groupAlive(pid) || sessionAlive(pid)) && Date.now() < end) Atomics.wait(cell3, 0, 0, 50);
+  const cell4 = new Int32Array(new SharedArrayBuffer(4));
+  while ((groupAlive(pid) || sessionAlive(pid)) && Date.now() < end) Atomics.wait(cell4, 0, 0, 50);
   for (let i = 0; i < 3 && (groupAlive(pid) || sessionAlive(pid)); i++) {
     try {
       process.kill(-pid, "SIGKILL");
     } catch {
     }
     spawnSync3("pkill", ["-KILL", "-s", String(pid)], { stdio: "ignore" });
-    Atomics.wait(cell3, 0, 0, 100);
+    Atomics.wait(cell4, 0, 0, 100);
   }
   return null;
 }
@@ -37657,7 +37843,7 @@ var START_TITLES = {
   [INSTALL_FAILED_ID]: "The dependency install failed"
 };
 var NO_DETAILS = "The app did not start this round. The details could not be read.";
-var isObject2 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isObject3 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 function changedFilesFinding() {
   return {
     id: CHANGED_FILES_ID,
@@ -37669,9 +37855,9 @@ function changedFilesFinding() {
   };
 }
 function startFindingFrom(raw, secrets) {
-  const list6 = Array.isArray(raw) ? raw : isObject2(raw) && Array.isArray(raw["findings"]) ? raw["findings"] : isObject2(raw) ? [raw] : [];
-  const entry = list6.find((e) => isObject2(e) && typeof e["id"] === "string" && START_IDS.includes(e["id"])) ?? (isObject2(raw) && !Array.isArray(raw["findings"]) ? raw : void 0);
-  const o = isObject2(entry) ? entry : {};
+  const list6 = Array.isArray(raw) ? raw : isObject3(raw) && Array.isArray(raw["findings"]) ? raw["findings"] : isObject3(raw) ? [raw] : [];
+  const entry = list6.find((e) => isObject3(e) && typeof e["id"] === "string" && START_IDS.includes(e["id"])) ?? (isObject3(raw) && !Array.isArray(raw["findings"]) ? raw : void 0);
+  const o = isObject3(entry) ? entry : {};
   const id = typeof o["id"] === "string" && START_IDS.includes(o["id"]) ? o["id"] : APP_START_ID;
   const body = typeof o["body"] === "string" && o["body"].trim() !== "" ? clean2(o["body"], 2e3, secrets) : NO_DETAILS;
   return { id, severity: "high", file: PR_DESCRIPTION, title: START_TITLES[id], body, status: "open" };
@@ -37686,11 +37872,11 @@ function applyZforgeFindings(v, o) {
   return out;
 }
 function localFacts(raw, secrets) {
-  if (!isObject2(raw) || !isObject2(raw["zforge"])) return null;
+  if (!isObject3(raw) || !isObject3(raw["zforge"])) return null;
   const f = raw["zforge"];
   if (typeof f["reviewerChangedFiles"] !== "boolean") return null;
   const s2 = f["startFinding"];
-  if (s2 !== null && !isObject2(s2)) return null;
+  if (s2 !== null && !isObject3(s2)) return null;
   return { reviewerChangedFiles: f["reviewerChangedFiles"], startFinding: s2 === null ? null : startFindingFrom(s2, secrets) };
 }
 
@@ -41073,7 +41259,10 @@ ${net3 ? '  net_agent_report "$stage"\n' : ""}${rv === null ? "" : '  if [ "$sta
     echo "::error::the $stage agent run failed (exit status $rc); what it reported follows"
     node -e '${reportSay(600)}${REPORT_ERROR}' "$result" 2> /dev/null || echo "agent: no readable output"
   fi
-  if [ -n "$TDIR" ] && ! tcli cost record --change "$ID" --from "$result" --config "$ZFORGE_CONFIG" --stage "$stage"${costTier}; then
+  # A CI fix round and a person's /zforge fix both run as ai-fix: cost.json lists them under their own names.
+  local agent=""
+  if [ "$stage" = ai-fix ] && [ -n "\${CI_FIX_RUN:-}" ]; then agent=ci-fix; elif [ "$stage" = ai-fix ] && [ -n "\${HUMAN_FIX:-}" ]; then agent=human-fix; fi
+  if [ -n "$TDIR" ] && ! tcli cost record --change "$ID" --from "$result" --config "$ZFORGE_CONFIG" --stage "$stage"${costTier} \${agent:+--agent "$agent"}; then
     if [ "$bad" -eq 0 ] && [ "$viol" -eq 0 ]; then
       echo "::error::cost record failed after a successful run"
       bad=1
@@ -42529,7 +42718,11 @@ if ! persist_evidence deploy ""; then
   comment "Zforge: the deploy ran (exit $DRC) but deploy.json could not be persisted. See the workflow logs."
   exit 1
 fi
-if [ "$DRC" -eq 0 ]; then comment "Zforge: deployed (see zforge-evidence/$ID/deploy.json)."; else comment "Zforge: the deploy failed (exit $DRC); see zforge-evidence/$ID/deploy.json."; fi
+# The pull request's description was built before the deploy: the spend with the deploy agent goes here. Only text for the
+# comment: a failure here changes nothing about the deploy.
+SPEND="$(tcli cost show --change "$ID" --config "$ZFORGE_CONFIG" 2> /dev/null || true)"
+[ -z "$SPEND" ] || SPEND=$'\\n\\n'"$SPEND"
+if [ "$DRC" -eq 0 ]; then comment "Zforge: deployed (see zforge-evidence/$ID/deploy.json).$SPEND"; else comment "Zforge: the deploy failed (exit $DRC); see zforge-evidence/$ID/deploy.json.$SPEND"; fi
 exit "$DRC"
 `;
 }
@@ -43625,22 +43818,31 @@ function describeRun(text2) {
 `).join("");
 }
 async function costRecord(argv) {
-  const v = parse4(argv, { ...COMMON_OPTS, from: { type: "string" }, stage: { type: "string" }, tier: { type: "string" } });
+  const v = parse4(argv, { ...COMMON_OPTS, from: { type: "string" }, stage: { type: "string" }, agent: { type: "string" }, tier: { type: "string" } });
   const folder = folderFor(v);
   const from = required2(v, "from");
   const stage = typeof v["stage"] === "string" ? v["stage"] : void 0;
   if (stage !== void 0 && !/^[a-z][a-z-]{0,39}$/.test(stage)) throw new UsageError(`--stage must be a stage name, not ${JSON.stringify(stage)}`);
+  const agent = typeof v["agent"] === "string" ? v["agent"] : void 0;
+  if (agent !== void 0 && (stage === void 0 || !/^[a-z][a-z-]{0,39}$/.test(agent))) throw new UsageError(`--agent needs --stage and must be a name like a stage name, not ${JSON.stringify(agent)}`);
   const tier2 = tierFlag(v["tier"]);
   requireInitialised(folder);
   const cfg = config2(v);
   const adapter = getAdapter(cfg.harness);
   const runnerTemp = process.env["RUNNER_TEMP"];
-  const text2 = readFromFile(from, join20(folder.root, ".."), runnerTemp ? [runnerTemp] : []);
+  let text2 = "";
+  let unreadable;
+  try {
+    text2 = readFromFile(from, join20(folder.root, ".."), runnerTemp ? [runnerTemp] : []);
+  } catch (e) {
+    if (stage === void 0) throw e;
+    unreadable = e;
+  }
   process.stderr.write(describeRun(text2));
   const run = adapter.parseRun(text2);
   const reports = adapter.costReporting;
-  if (run.isError && !(reports && run.costUsd !== null)) throw new Blocked("run result is an error; cost not recorded");
-  if (reports && run.costUsd === null) throw new Blocked("run result has no cost; cost not recorded");
+  const refused2 = run.isError && !(reports && run.costUsd !== null) ? "run result is an error; cost not recorded" : reports && run.costUsd === null ? "run result has no cost; cost not recorded" : null;
+  if (refused2 !== null && stage === void 0) throw new Blocked(refused2);
   let prior = null;
   const costPath = join20(folder.root, "cost.json");
   if (existsSync12(costPath)) {
@@ -43652,15 +43854,44 @@ async function costRecord(argv) {
     }
   }
   const model = stage === void 0 ? null : runModel(cfg, cfg.harness, stage, tier2) ?? null;
-  const next = addRuns(prior, [{ stage: stage ?? "", model, costUsd: reports ? run.costUsd : null }], reports);
+  const auth = cfg.agents.find((a) => a.harness === cfg.harness)?.auth;
+  const billing = !reports || auth === void 0 ? void 0 : auth === "claude-licence" ? "licence" : "api";
+  const entry = {
+    stage: agent ?? stage ?? "",
+    model,
+    costUsd: reports ? run.costUsd : null,
+    ...run.tokens === null ? {} : { tokens: run.tokens },
+    ...billing === void 0 ? {} : { billing },
+    ...run.isError ? { failed: true } : {}
+  };
+  const next = addRuns(prior, [entry], reports);
   if (stage === void 0) {
     delete next.runs;
     if (prior?.runs !== void 0) next.runs = prior.runs;
   }
   const total = next.costUsd;
   writeEvidence(folder, "cost.json", JSON.stringify(next), secretValuesFrom());
+  if (unreadable !== void 0) throw unreadable;
+  if (refused2 !== null) throw new Blocked(refused2);
   if (run.isError) throw new Blocked(`run result is an error; its cost was recorded (total ${total} USD)`);
   process.stdout.write(`${total}
+`);
+  return 0;
+}
+async function costShow(argv) {
+  const v = parse4(argv, { ...COMMON_OPTS });
+  const path2 = join20(folderFor(v).root, "cost.json");
+  let st;
+  try {
+    st = lstatSync8(path2);
+  } catch {
+    return 0;
+  }
+  const { line, table } = st.isFile() && st.size <= MAX_INPUT ? spendText(readFileSync20(path2, "utf8")) : { line: SPEND_UNREADABLE, table: "" };
+  process.stdout.write(table === "" ? `${line}
+` : `${line}
+
+${table}
 `);
   return 0;
 }
@@ -44302,7 +44533,7 @@ ${howToDismiss(f.id)}`;
 ${findingMarker(f.id)}`;
 }
 var VERDICT_TEXT = { met: "met", "not-met": "not met", unverified: "unverified" };
-function cell(evidence) {
+function cell2(evidence) {
   const one = oneLine6(clean2(evidence, CRITERION_EVIDENCE_CAP, []));
   if (one === "") return "(none)";
   const short = [...one].length > CELL_CAP ? `${[...one].slice(0, CELL_CAP).join("")}\u2026` : one;
@@ -44313,7 +44544,7 @@ function criteriaTable(criteria) {
   const first = `Acceptance criteria: ${met} of ${criteria.length} met`;
   const rank2 = (c) => c.verdict === "met" ? 1 : 0;
   const taken = criteria.map((c, i) => ({ c, i })).sort((a, b) => rank2(a.c) - rank2(b.c) || a.i - b.i).slice(0, MAX_ROWS).sort((a, b) => a.i - b.i).map((x) => x.c);
-  const rows = taken.map((c) => `| ${c.criterion} | ${VERDICT_TEXT[c.verdict]} | ${cell(c.evidence)} |`);
+  const rows = taken.map((c) => `| ${c.criterion} | ${VERDICT_TEXT[c.verdict]} | ${cell2(c.evidence)} |`);
   const more = criteria.length - taken.length;
   const lines = [first, "", "| # | Verdict | Evidence |", "|---|---|---|", ...rows, ...more > 0 ? ["", `(${more} more in the review record ai-review.json)`] : []];
   return { full: lines.join("\n"), cut: first };
@@ -44321,21 +44552,21 @@ function criteriaTable(criteria) {
 var lf4 = (body) => body.replace(/\r\n/g, "\n");
 var bodyHash = (body) => createHash7("sha256").update(lf4(body)).digest("hex");
 function capped(head, entries, tail2, sep5) {
-  const join33 = (es, note2) => [...head, ...es, ...note2, ...tail2].join(sep5);
+  const join34 = (es, note2) => [...head, ...es, ...note2, ...tail2].join(sep5);
   const texts = entries.map((e) => e.full);
   let cut5 = 0;
   let left = 0;
   const note = () => cut5 + left === 0 ? [] : [`(${cut5} text${cut5 === 1 ? "" : "s"} cut${left > 0 ? `, ${left} entr${left === 1 ? "y" : "ies"} left out` : ""} to keep this under GitHub's size limit; the full text is in the review records under zforge-evidence/)`];
-  for (let i = texts.length - 1; i >= 0 && join33(texts, note()).length > BODY_CAP4; i--) {
+  for (let i = texts.length - 1; i >= 0 && join34(texts, note()).length > BODY_CAP4; i--) {
     if (texts[i] === entries[i].cut) continue;
     texts[i] = entries[i].cut;
     cut5++;
   }
-  while (texts.length > 0 && join33(texts, note()).length > BODY_CAP4) {
+  while (texts.length > 0 && join34(texts, note()).length > BODY_CAP4) {
     texts.pop();
     left++;
   }
-  const out = join33(texts, note());
+  const out = join34(texts, note());
   return out.length > BODY_CAP4 ? sliceSafe(out, BODY_CAP4) : out;
 }
 var MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/;
@@ -45131,7 +45362,7 @@ function parseJson2(text2, what) {
     throw new Blocked(`${what} is not valid JSON`, [`${what} is not valid JSON`]);
   }
 }
-function isObject3(v) {
+function isObject4(v) {
   return v !== null && typeof v === "object" && !Array.isArray(v);
 }
 function latestRecord(folder) {
@@ -45179,7 +45410,7 @@ function recordedModel(cfg, level, root) {
 }
 function readFindingsFile(path2, folder) {
   const raw = parseJson2(readInput(path2, folder), "the findings file");
-  if (!Array.isArray(raw) && !(isObject3(raw) && Array.isArray(raw["findings"]))) {
+  if (!Array.isArray(raw) && !(isObject4(raw) && Array.isArray(raw["findings"]))) {
     throw new Blocked("the findings file holds no findings list", ["the findings file holds no findings list"]);
   }
   return raw;
@@ -45257,7 +45488,7 @@ async function reviewRecord(argv) {
   const rawFile = readFindingsFile(findingsPath, folder);
   const e2eRaw = parseJson2(readInput(e2ePath, folder), "the e2e file");
   const count = (k) => {
-    const n = isObject3(e2eRaw) ? e2eRaw[k] : void 0;
+    const n = isObject4(e2eRaw) ? e2eRaw[k] : void 0;
     return typeof n === "number" && Number.isInteger(n) && n >= 0 ? n : void 0;
   };
   const passed = count("passed");
@@ -45381,7 +45612,7 @@ async function reviewReplies(argv) {
   const rec = latestRecord(folder);
   if (rec === null) throw new Blocked(`no ${REVIEW_RECORD}: nothing to reply to`, [`no ${REVIEW_RECORD}: nothing to reply to`]);
   const input2 = parseJson2(readInput(from, folder), "the replies file");
-  if (!isObject3(input2)) throw new Blocked("the replies file must map finding ids to reply text", ["the replies file must map finding ids to reply text"]);
+  if (!isObject4(input2)) throw new Blocked("the replies file must map finding ids to reply text", ["the replies file must map finding ids to reply text"]);
   const lows = new Map([...byId(rec, "low")].filter(([, f]) => f.status === "open"));
   const secrets = secretValuesFrom();
   const at = (/* @__PURE__ */ new Date()).toISOString();
@@ -45389,7 +45620,7 @@ async function reviewReplies(argv) {
   let kept = 0;
   let ignored = 0;
   for (const [id, value] of Object.entries(input2)) {
-    const text2 = typeof value === "string" ? value : isObject3(value) && typeof value["text"] === "string" ? value["text"] : void 0;
+    const text2 = typeof value === "string" ? value : isObject4(value) && typeof value["text"] === "string" ? value["text"] : void 0;
     if (!FINDING_ID.test(id) || !lows.has(id) || TRUSTED_FINDING_IDS.includes(id) || text2 === void 0 || text2.trim() === "") {
       ignored++;
       continue;
@@ -45434,7 +45665,7 @@ async function reviewDecisions(argv) {
   const rec = latestRecord(folder);
   if (rec === null) throw new Blocked(`no ${REVIEW_RECORD}: no decisions to answer`, [`no ${REVIEW_RECORD}: no decisions to answer`]);
   const input2 = parseJson2(readInput(from, folder), "the decisions file");
-  if (!isObject3(input2)) throw new Blocked("the decisions file must map finding ids to answers", ["the decisions file must map finding ids to answers"]);
+  if (!isObject4(input2)) throw new Blocked("the decisions file must map finding ids to answers", ["the decisions file must map finding ids to answers"]);
   const { kept, ignored } = recordDecisions(folder, rec, input2);
   process.stdout.write(`decisions: ${kept} recorded, ${ignored} ignored
 `);
@@ -45871,9 +46102,9 @@ import { fileURLToPath as fileURLToPath2 } from "node:url";
 var import_yaml8 = __toESM(require_dist(), 1);
 import { execFile, spawn as spawn5 } from "node:child_process";
 import { randomBytes as randomBytes2 } from "node:crypto";
-import { mkdirSync as mkdirSync9, mkdtempSync as mkdtempSync6, readFileSync as readFileSync30, realpathSync as realpathSync5, rmSync as rmSync8, writeFileSync as writeFileSync12 } from "node:fs";
+import { mkdirSync as mkdirSync10, mkdtempSync as mkdtempSync6, readFileSync as readFileSync31, realpathSync as realpathSync5, rmSync as rmSync9, writeFileSync as writeFileSync13 } from "node:fs";
 import { tmpdir as osTmpdir } from "node:os";
-import { join as join29, resolve as resolve9, sep as sep4 } from "node:path";
+import { join as join30, resolve as resolve9, sep as sep4 } from "node:path";
 
 // src/local/progress.ts
 import { mkdirSync as mkdirSync7, readdirSync as readdirSync8, readFileSync as readFileSync26, renameSync as renameSync2, unlinkSync as unlinkSync2, writeFileSync as writeFileSync9 } from "node:fs";
@@ -45895,14 +46126,15 @@ var WRITE_INTERVAL_MS = 1e3;
 var KEEPALIVE_MS = 3e4;
 var RUNNING_STALE_MS = 12e4;
 var ENDED_KEEP_MS = 24 * 36e5;
-function progressDir(repo, env = process.env, home = homedir()) {
+function stateDir(kind, repo, env = process.env, home = homedir()) {
   const parts = repo.split("/");
   if (parts.length !== 2 || parts.some((p) => p === "" || p.includes("..") || p.includes("\\") || p.includes("\0"))) {
     throw new Error(`invalid repository slug: ${JSON.stringify(repo)}`);
   }
   const state2 = env.XDG_STATE_HOME || join25(home, ".local", "state");
-  return join25(state2, "zforge", "runs", parts.join("__").toLowerCase());
+  return join25(state2, "zforge", kind, parts.join("__").toLowerCase());
 }
+var progressDir = (repo, env = process.env, home = homedir()) => stateDir("runs", repo, env, home);
 var ANSI = /\u001b\[[0-?]*[ -/]*[@-~]|\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)/g;
 var CONTROL2 = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g;
 function cleanLine(text2) {
@@ -46009,12 +46241,99 @@ function pruneProgress(repo, o = {}) {
   }
 }
 
+// src/local/spend.ts
+import { appendFileSync as appendFileSync2, lstatSync as lstatSync9, mkdirSync as mkdirSync8, readFileSync as readFileSync27, renameSync as renameSync3, rmSync as rmSync6, writeFileSync as writeFileSync10 } from "node:fs";
+import { join as join26 } from "node:path";
+var MAX_FILE = 1024 * 1024;
+function parseLine(line) {
+  try {
+    const r = parseCost(`{"costUsd":0,"runs":[${line}]}`).runs[0];
+    if (!/^[a-z][a-z-]{0,39}$/.test(r.stage)) return null;
+    const { stage, model, costUsd, tokens, billing, failed } = r;
+    return {
+      stage,
+      model,
+      costUsd,
+      ...tokens === void 0 ? {} : { tokens: { input: tokens.input, cacheWrite: tokens.cacheWrite, cacheRead: tokens.cacheRead, output: tokens.output } },
+      ...billing === void 0 ? {} : { billing },
+      ...failed === void 0 ? {} : { failed }
+    };
+  } catch {
+    return null;
+  }
+}
+function pendingSpend(o) {
+  const unwritten = [];
+  let taken = [];
+  const file2 = () => join26(stateDir("spend", o.repo, o.env), `${o.change.replace(/[^A-Za-z0-9._-]/g, "_")}.jsonl`);
+  const read2 = () => {
+    let st;
+    try {
+      st = lstatSync9(file2());
+    } catch (e) {
+      if (e.code === "ENOENT") return "";
+      throw e;
+    }
+    if (!st.isFile() || st.size > MAX_FILE) throw new Error(`${file2()} is not a plain file of at most 1 MiB`);
+    return readFileSync27(file2(), "utf8");
+  };
+  const failed = (what, e) => o.warn(`warning: the spend of this change's unpushed runs could not be ${what}: ${e.message.split("\n")[0]}`);
+  return {
+    add(run) {
+      try {
+        mkdirSync8(join26(file2(), ".."), { recursive: true });
+        const text2 = read2();
+        appendFileSync2(file2(), `${text2 === "" || text2.endsWith("\n") ? "" : "\n"}${JSON.stringify(run)}
+`);
+      } catch (e) {
+        unwritten.push(run);
+        failed("written", e);
+      }
+    },
+    take() {
+      const runs = [];
+      taken = [];
+      try {
+        for (const line of read2().split("\n")) {
+          const run = line === "" ? null : parseLine(line);
+          if (run === null) continue;
+          runs.push(run);
+          taken.push(line);
+        }
+      } catch (e) {
+        failed("read", e);
+      }
+      return [...runs, ...unwritten];
+    },
+    settle() {
+      if (taken.length === 0) return;
+      try {
+        const rest = read2().split("\n").filter((l) => l !== "");
+        for (const line of taken) {
+          const at = rest.indexOf(line);
+          if (at !== -1) rest.splice(at, 1);
+        }
+        if (rest.length === 0) rmSync6(file2(), { force: true });
+        else {
+          const tmp = `${file2()}.${process.pid}.tmp`;
+          writeFileSync10(tmp, `${rest.join("\n")}
+`);
+          renameSync3(tmp, file2());
+        }
+        taken = [];
+      } catch (e) {
+        failed("cleared (they may be counted twice)", e);
+      }
+    }
+  };
+}
+
 // src/local/hardened-git.ts
 import { execFileSync as execFileSync2 } from "node:child_process";
 import { createHash as createHash8 } from "node:crypto";
-import { existsSync as existsSync16, lstatSync as lstatSync8, mkdtempSync as mkdtempSync4, readdirSync as readdirSync9, readFileSync as readFileSync27, readlinkSync as readlinkSync2, rmSync as rmSync6, writeFileSync as writeFileSync10 } from "node:fs";
+import { existsSync as existsSync16, lstatSync as lstatSync10, mkdtempSync as mkdtempSync4, readdirSync as readdirSync9, readFileSync as readFileSync28, readlinkSync as readlinkSync2, rmSync as rmSync7, writeFileSync as writeFileSync11 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
-import { join as join26 } from "node:path";
+import { join as join27 } from "node:path";
 var HARDENED_ARGS = [
   "-c",
   "core.hooksPath=/dev/null",
@@ -46029,7 +46348,7 @@ var HARDENED_ARGS = [
 ];
 var read = (f) => {
   try {
-    return readFileSync27(f, "utf8");
+    return readFileSync28(f, "utf8");
   } catch {
     return "\0missing";
   }
@@ -46043,14 +46362,14 @@ function list4(scope, env, cwd) {
 }
 function snapshotGitConfig(env, tmp, repoFiles, pins) {
   const home = env["HOME"] || homedir2();
-  const xdgBase = env["XDG_CONFIG_HOME"] || join26(home, ".config");
+  const xdgBase = env["XDG_CONFIG_HOME"] || join27(home, ".config");
   const explicit = env["GIT_CONFIG_GLOBAL"];
-  const globals = explicit !== void 0 ? explicit === "" || explicit === "/dev/null" ? [] : [explicit] : [join26(xdgBase, "git", "config"), join26(home, ".gitconfig")];
-  const dir = mkdtempSync4(join26(tmp, "zforge-gitcfg-"));
+  const globals = explicit !== void 0 ? explicit === "" || explicit === "/dev/null" ? [] : [explicit] : [join27(xdgBase, "git", "config"), join27(home, ".gitconfig")];
+  const dir = mkdtempSync4(join27(tmp, "zforge-gitcfg-"));
   const pinned2 = { GIT_DIR: pins.gitDir, GIT_COMMON_DIR: pins.commonDir, GIT_WORK_TREE: pins.workTree };
   const globalList = list4("--global", { ...env, ...pinned2 }, pins.workTree);
-  const global = join26(dir, "gitconfig");
-  writeFileSync10(global, "", { mode: 384 });
+  const global = join27(dir, "gitconfig");
+  writeFileSync11(global, "", { mode: 384 });
   let excludes = null;
   for (const entry of globalList.split("\0")) {
     if (entry === "") continue;
@@ -46061,11 +46380,11 @@ function snapshotGitConfig(env, tmp, repoFiles, pins) {
     if (key.toLowerCase() === "core.excludesfile") excludes = value;
     execFileSync2(toolPath("git", env), ["config", "-f", global, "--add", key, value], { env, stdio: "ignore" });
   }
-  const ignoreSrc = excludes !== null ? excludes.replace(/^~\//, `${home}/`) : join26(xdgBase, "git", "ignore");
+  const ignoreSrc = excludes !== null ? excludes.replace(/^~\//, `${home}/`) : join27(xdgBase, "git", "ignore");
   let excludesFile = "/dev/null";
   if (existsSync16(ignoreSrc)) {
-    excludesFile = join26(dir, "ignore");
-    writeFileSync10(excludesFile, readFileSync27(ignoreSrc));
+    excludesFile = join27(dir, "ignore");
+    writeFileSync11(excludesFile, readFileSync28(ignoreSrc));
   }
   const baseEnv = { ...env, GIT_NO_REPLACE_OBJECTS: "1", GIT_CONFIG_GLOBAL: explicit === "/dev/null" ? "/dev/null" : global };
   const files = [...repoFiles, ...globals];
@@ -46096,7 +46415,7 @@ function changedConfig(s2) {
   return out;
 }
 function disposeSnapshot(s2) {
-  rmSync6(s2.dir, { recursive: true, force: true });
+  rmSync7(s2.dir, { recursive: true, force: true });
 }
 function replaceRefs(commonDir) {
   const out = [];
@@ -46108,14 +46427,14 @@ function replaceRefs(commonDir) {
       out.push(rel);
       return;
     }
-    for (const n of names2) walk2(join26(abs, n), `${rel}/${n}`);
+    for (const n of names2) walk2(join27(abs, n), `${rel}/${n}`);
   };
-  if (existsSync16(join26(commonDir, "refs", "replace"))) walk2(join26(commonDir, "refs", "replace"), "refs/replace");
-  for (const l of read(join26(commonDir, "packed-refs")).split("\n")) {
+  if (existsSync16(join27(commonDir, "refs", "replace"))) walk2(join27(commonDir, "refs", "replace"), "refs/replace");
+  for (const l of read(join27(commonDir, "packed-refs")).split("\n")) {
     const ref = l.split(" ")[1];
     if (ref?.startsWith("refs/replace/")) out.push(ref);
   }
-  if (existsSync16(join26(commonDir, "info", "grafts"))) out.push("info/grafts");
+  if (existsSync16(join27(commonDir, "info", "grafts"))) out.push("info/grafts");
   return out.sort();
 }
 function snapshotHooks(commonDir) {
@@ -46123,16 +46442,16 @@ function snapshotHooks(commonDir) {
   const visit2 = (rel) => {
     let st;
     try {
-      st = lstatSync8(join26(commonDir, rel));
+      st = lstatSync10(join27(commonDir, rel));
     } catch {
       return;
     }
     const mode = (st.mode & 4095).toString(8);
-    if (st.isSymbolicLink()) out.set(rel, `link:${readlinkSync2(join26(commonDir, rel))}`);
+    if (st.isSymbolicLink()) out.set(rel, `link:${readlinkSync2(join27(commonDir, rel))}`);
     else if (st.isDirectory()) {
       out.set(rel, `dir:${mode}`);
-      for (const n of readdirSync9(join26(commonDir, rel))) visit2(`${rel}/${n}`);
-    } else if (st.isFile()) out.set(rel, `file:${mode}:${createHash8("sha256").update(readFileSync27(join26(commonDir, rel))).digest("hex")}`);
+      for (const n of readdirSync9(join27(commonDir, rel))) visit2(`${rel}/${n}`);
+    } else if (st.isFile()) out.set(rel, `file:${mode}:${createHash8("sha256").update(readFileSync28(join27(commonDir, rel))).digest("hex")}`);
     else out.set(rel, `special:${mode}`);
   };
   visit2("hooks");
@@ -46149,8 +46468,8 @@ function changedHooks(commonDir, before) {
 
 // src/local/trusted-facts.ts
 import { createHash as createHash9 } from "node:crypto";
-import { readFileSync as readFileSync28 } from "node:fs";
-import { join as join27 } from "node:path";
+import { readFileSync as readFileSync29 } from "node:fs";
+import { join as join28 } from "node:path";
 var RECORD_NAMES = [
   "meta.json",
   "spec.md",
@@ -46291,7 +46610,7 @@ async function ticketSnap(git, tip, base) {
 }
 function metaTier(folder) {
   try {
-    const t = JSON.parse(readFileSync28(join27(folder.root, "meta.json"), "utf8"))?.tier;
+    const t = JSON.parse(readFileSync29(join28(folder.root, "meta.json"), "utf8"))?.tier;
     if (t === "low" || t === "medium" || t === "high") return t;
   } catch {
   }
@@ -46345,7 +46664,7 @@ async function atTip(git, tip, changeId2) {
   }
 }
 async function localStage(o) {
-  const folder = { root: join27(o.evidenceDir, o.changeId), changeId: o.changeId };
+  const folder = { root: join28(o.evidenceDir, o.changeId), changeId: o.changeId };
   await atTip(o.git, o.tip, o.changeId);
   await specPlanOk(o.git, o.tip, o.changeId);
   const tier2 = await effectiveTier({ ...o, folder });
@@ -46378,8 +46697,8 @@ async function localStage(o) {
 
 // src/local/run-steps.ts
 import { createHash as createHash10 } from "node:crypto";
-import { chmodSync as chmodSync3, copyFileSync, existsSync as existsSync17, lstatSync as lstatSync9, mkdirSync as mkdirSync8, mkdtempSync as mkdtempSync5, readdirSync as readdirSync10, readFileSync as readFileSync29, readlinkSync as readlinkSync3, rmSync as rmSync7, writeFileSync as writeFileSync11 } from "node:fs";
-import { isAbsolute as isAbsolute6, join as join28 } from "node:path";
+import { chmodSync as chmodSync3, copyFileSync, existsSync as existsSync17, lstatSync as lstatSync11, mkdirSync as mkdirSync9, mkdtempSync as mkdtempSync5, readdirSync as readdirSync10, readFileSync as readFileSync30, readlinkSync as readlinkSync3, rmSync as rmSync8, writeFileSync as writeFileSync12 } from "node:fs";
+import { isAbsolute as isAbsolute6, join as join29 } from "node:path";
 var FLAT_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
 var CI_OWNED = [
   "deploy.json",
@@ -46398,23 +46717,23 @@ var CI_OWNED = [
 var MAX_EVIDENCE = 5 * 1024 * 1024;
 var isLink = (p) => {
   try {
-    return lstatSync9(p).isSymbolicLink();
+    return lstatSync11(p).isSymbolicLink();
   } catch {
     return false;
   }
 };
 function prepareEvidence(worktree, changeId2, config3, tier2) {
-  const base = join28(worktree, "zforge-evidence");
-  const root = join28(base, changeId2);
+  const base = join29(worktree, "zforge-evidence");
+  const root = join29(base, changeId2);
   if (isLink(base) || isLink(root)) throw new Error("the evidence folder is a symlink");
   const folder = { root, changeId: changeId2 };
-  const metaPath = join28(root, "meta.json");
+  const metaPath = join29(root, "meta.json");
   if (!existsSync17(metaPath)) {
     createEvidenceFolder(base, changeId2, { zforgeVersion: ZFORGE_VERSION, ...metaSignIn(config3), tier: tier2, gates: requiredGates(config3, tier2), docStandard: 2 });
   } else {
     let old = {};
     try {
-      old = JSON.parse(readFileSync29(metaPath, "utf8"));
+      old = JSON.parse(readFileSync30(metaPath, "utf8"));
     } catch {
     }
     const t = old["tier"];
@@ -46424,28 +46743,28 @@ function prepareEvidence(worktree, changeId2, config3, tier2) {
       writeEvidence(folder, "meta.json", JSON.stringify(meta4, null, 2));
     }
   }
-  const meta3 = JSON.parse(readFileSync29(metaPath, "utf8"));
-  const costPath = join28(root, "cost.json");
-  return { folder, meta: meta3, cost: existsSync17(costPath) && !isLink(costPath) ? readFileSync29(costPath, "utf8") : null };
+  const meta3 = JSON.parse(readFileSync30(metaPath, "utf8"));
+  const costPath = join29(root, "cost.json");
+  return { folder, meta: meta3, cost: existsSync17(costPath) && !isLink(costPath) ? readFileSync30(costPath, "utf8") : null };
 }
 async function writeWorkFiles(git, worktree, baseSha, ticketText) {
   if ((await git(["ls-tree", "--name-only", "HEAD", "--", "zforge-work"])).trim() !== "") {
     throw new Error("zforge-work/ is tracked by git; it is reserved for a run's temporary files");
   }
   const exclude = (await git(["rev-parse", "--git-path", "info/exclude"])).trim();
-  const excludePath = isAbsolute6(exclude) ? exclude : join28(worktree, exclude);
-  const current = existsSync17(excludePath) ? readFileSync29(excludePath, "utf8") : "";
+  const excludePath = isAbsolute6(exclude) ? exclude : join29(worktree, exclude);
+  const current = existsSync17(excludePath) ? readFileSync30(excludePath, "utf8") : "";
   if (!current.split("\n").includes("/zforge-work/")) {
-    mkdirSync8(join28(excludePath, ".."), { recursive: true });
-    writeFileSync11(excludePath, `${current}${current === "" || current.endsWith("\n") ? "" : "\n"}/zforge-work/
+    mkdirSync9(join29(excludePath, ".."), { recursive: true });
+    writeFileSync12(excludePath, `${current}${current === "" || current.endsWith("\n") ? "" : "\n"}/zforge-work/
 `);
   }
-  const work = join28(worktree, "zforge-work");
-  rmSync7(work, { recursive: true, force: true });
-  mkdirSync8(work);
-  writeFileSync11(join28(work, ".gitignore"), "*\n");
-  writeFileSync11(join28(work, "ticket.md"), ticketText);
-  writeFileSync11(join28(work, "changed-files.txt"), await git(["diff", "--name-only", "--no-renames", `${baseSha}...HEAD`, "--", ".", ":(exclude)zforge-evidence"]));
+  const work = join29(worktree, "zforge-work");
+  rmSync8(work, { recursive: true, force: true });
+  mkdirSync9(work);
+  writeFileSync12(join29(work, ".gitignore"), "*\n");
+  writeFileSync12(join29(work, "ticket.md"), ticketText);
+  writeFileSync12(join29(work, "changed-files.txt"), await git(["diff", "--name-only", "--no-renames", `${baseSha}...HEAD`, "--", ".", ":(exclude)zforge-evidence"]));
 }
 function isProtected(path2) {
   return PROTECTED_PATHS.some((p) => p.endsWith("*") ? !path2.includes("/") && path2.startsWith(p.slice(0, -1)) : path2 === p || path2.startsWith(`${p}/`));
@@ -46454,10 +46773,10 @@ function diskFiles(worktree) {
   const out = /* @__PURE__ */ new Map();
   const leadsTo = (rel) => PROTECTED_PATHS.some((p) => p.startsWith(`${rel}/`));
   const visit2 = (rel, inside2) => {
-    const abs = join28(worktree, rel);
+    const abs = join29(worktree, rel);
     let st;
     try {
-      st = lstatSync9(abs);
+      st = lstatSync11(abs);
     } catch {
       return;
     }
@@ -46468,7 +46787,7 @@ function diskFiles(worktree) {
     }
     if (!prot) return;
     if (st.isSymbolicLink()) out.set(rel, `link:${readlinkSync3(abs)}`);
-    else if (st.isFile()) out.set(rel, `${st.mode & 73 ? "x" : "-"}${createHash10("sha256").update(readFileSync29(abs)).digest("hex")}`);
+    else if (st.isFile()) out.set(rel, `${st.mode & 73 ? "x" : "-"}${createHash10("sha256").update(readFileSync30(abs)).digest("hex")}`);
     else out.set(rel, "special");
   };
   for (const n of readdirSync10(worktree)) if (n !== ".git") visit2(n, false);
@@ -46495,17 +46814,17 @@ function recordRun(e, localRun, runs) {
 async function commitEvidence(git, worktree, changeId2, stage, runLabel, start, snapshot = null) {
   const none = (problem) => ({ problem, anything: false, uncommitted: [], dropped: [] });
   try {
-    rmSync7(join28(worktree, "zforge-work"), { recursive: true, force: true });
+    rmSync8(join29(worktree, "zforge-work"), { recursive: true, force: true });
   } catch (e) {
     return none(`could not remove zforge-work/: ${e.message}`);
   }
   const forged = (await git(["log", "--format=%B", `${start}..HEAD`])).split("\n").some((l) => /^Zforge-(Verified-Code|Local-Run|Ticket-Sig|Command-Handled):/.test(l));
   if (forged) return none("an agent commit carries a Zforge-Verified-Code, Zforge-Local-Run, Zforge-Ticket-Sig or Zforge-Command-Handled line");
   const evRel = `zforge-evidence/${changeId2}`;
-  const ev = join28(worktree, evRel);
-  if (isLink(join28(worktree, "zforge-evidence")) || isLink(ev)) return none("the evidence folder is a symlink");
+  const ev = join29(worktree, evRel);
+  if (isLink(join29(worktree, "zforge-evidence")) || isLink(ev)) return none("the evidence folder is a symlink");
   for (const n of readdirSync10(ev)) {
-    const st = lstatSync9(join28(ev, n));
+    const st = lstatSync11(join29(ev, n));
     if (!FLAT_RE.test(n) || !st.isFile() || st.size > MAX_EVIDENCE) return none(`${evRel}/${n} is not a flat file of at most 5 MiB`);
   }
   await git(["reset", "-q"]);
@@ -46514,7 +46833,7 @@ async function commitEvidence(git, worktree, changeId2, stage, runLabel, start, 
   const dropped = (await staged()).filter((n) => CI_OWNED.includes(n)).map((n) => `${evRel}/${n}`);
   if (dropped.length > 0) await git(["reset", "-q", "--", ...dropped]);
   if (snapshot !== null) {
-    writeFileSync11(join28(ev, "ticket.md"), snapshot.record);
+    writeFileSync12(join29(ev, "ticket.md"), snapshot.record);
     await git(["add", "--", `${evRel}/ticket.md`]);
   }
   const changed = await staged();
@@ -46536,47 +46855,47 @@ var FIX_EMPTY = "review-fix-empty.json";
 var REPLIES_INPUT = "review-replies-input.json";
 function regularFile(path2, max = MAX_EVIDENCE) {
   try {
-    const st = lstatSync9(path2);
-    return st.isFile() && st.size <= max ? readFileSync29(path2) : null;
+    const st = lstatSync11(path2);
+    return st.isFile() && st.size <= max ? readFileSync30(path2) : null;
   } catch {
     return null;
   }
 }
 function clearReviewOutputs(folder) {
   for (const n of readdirSync10(folder.root)) {
-    if (REVIEW_OUTPUTS.includes(n) || SCREENSHOT_RE.test(n)) rmSync7(join28(folder.root, n), { force: true });
+    if (REVIEW_OUTPUTS.includes(n) || SCREENSHOT_RE.test(n)) rmSync8(join29(folder.root, n), { force: true });
   }
 }
 async function writeReviewInputs(git, worktree, baseSha) {
   const mb = (await git(["merge-base", baseSha, "HEAD"])).trim();
   if (!/^[0-9a-f]{40}$/.test(mb)) throw new Error("the branch has no common history with the default branch");
-  const review = join28(worktree, "zforge-work", "review");
-  mkdirSync8(review, { recursive: true });
-  for (const n of ["replies.json", "findings.json", "e2e.json", "e2e.md", "e2e-start-findings.json"]) rmSync7(join28(review, n), { force: true });
+  const review = join29(worktree, "zforge-work", "review");
+  mkdirSync9(review, { recursive: true });
+  for (const n of ["replies.json", "findings.json", "e2e.json", "e2e.md", "e2e-start-findings.json"]) rmSync8(join29(review, n), { force: true });
   const patch = await git(["-c", "core.quotePath=false", "diff", "--no-color", "--no-ext-diff", "--no-renames", mb, "HEAD", "--", ".", ":(exclude)zforge-evidence"]);
-  writeFileSync11(join28(review, "diff.patch"), patch);
-  writeFileSync11(join28(worktree, "zforge-work", "changed-files.txt"), await git(["-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", mb, "HEAD", "--", ".", ":(exclude)zforge-evidence"]));
+  writeFileSync12(join29(review, "diff.patch"), patch);
+  writeFileSync12(join29(worktree, "zforge-work", "changed-files.txt"), await git(["-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", mb, "HEAD", "--", ".", ":(exclude)zforge-evidence"]));
   return patch;
 }
 async function treeOutsideWork(withIndex, tmp) {
-  const dir = mkdtempSync5(join28(tmp, "zforge-idx-"));
+  const dir = mkdtempSync5(join29(tmp, "zforge-idx-"));
   try {
-    const g = withIndex(join28(dir, "index"));
+    const g = withIndex(join29(dir, "index"));
     await g(["add", "-A", "--", "."]);
     return (await g(["write-tree"])).trim();
   } finally {
-    rmSync7(dir, { recursive: true, force: true });
+    rmSync8(dir, { recursive: true, force: true });
   }
 }
 async function restoreOutsideWork(withIndex, tmp, tree) {
-  const dir = mkdtempSync5(join28(tmp, "zforge-idx-"));
+  const dir = mkdtempSync5(join29(tmp, "zforge-idx-"));
   try {
-    const g = withIndex(join28(dir, "index"));
+    const g = withIndex(join29(dir, "index"));
     await g(["read-tree", tree]);
     await g(["clean", "-fdq", "--", "."]);
     await g(["checkout-index", "-a", "-f", "-q"]);
   } finally {
-    rmSync7(dir, { recursive: true, force: true });
+    rmSync8(dir, { recursive: true, force: true });
   }
 }
 function makeReadOnly(worktree, paths) {
@@ -46584,15 +46903,15 @@ function makeReadOnly(worktree, paths) {
   const visit2 = (abs) => {
     let st;
     try {
-      st = lstatSync9(abs);
+      st = lstatSync11(abs);
     } catch {
       return;
     }
     if (st.isSymbolicLink()) return;
     modes.set(abs, st.mode & 4095);
-    if (st.isDirectory()) for (const n of readdirSync10(abs)) visit2(join28(abs, n));
+    if (st.isDirectory()) for (const n of readdirSync10(abs)) visit2(join29(abs, n));
   };
-  for (const p of paths) visit2(join28(worktree, p));
+  for (const p of paths) visit2(join29(worktree, p));
   for (const [p, m] of modes) chmodSync3(p, m & ~146);
   let restored = false;
   return () => {
@@ -46608,8 +46927,8 @@ function makeReadOnly(worktree, paths) {
 }
 var findingsList = (x) => Array.isArray(x) ? x : x !== null && typeof x === "object" && Array.isArray(x.findings) ? x.findings : null;
 function writeReviewEvidence(worktree, folder, o) {
-  const work = join28(worktree, "zforge-work");
-  for (const rel of ["zforge-work", "zforge-work/review", "zforge-work/e2e"]) if (isLink(join28(worktree, rel))) return `${rel} is a symlink`;
+  const work = join29(worktree, "zforge-work");
+  for (const rel of ["zforge-work", "zforge-work/review", "zforge-work/e2e"]) if (isLink(join29(worktree, rel))) return `${rel} is a symlink`;
   clearReviewOutputs(folder);
   if (o.e2eLog !== void 0) {
     const log = regularFile(o.e2eLog, 64 * 1024);
@@ -46621,7 +46940,7 @@ function writeReviewEvidence(worktree, folder, o) {
     list6 = [];
     writeEvidence(folder, "review-e2e.json", '{"passed":0,"failed":0}\n');
   } else {
-    const raw = regularFile(join28(work, "review", "findings.json"));
+    const raw = regularFile(join29(work, "review", "findings.json"));
     if (raw === null) return "the reviewer wrote no zforge-work/review/findings.json (a regular file of at most 5 MiB)";
     let parsed;
     try {
@@ -46634,17 +46953,17 @@ function writeReviewEvidence(worktree, folder, o) {
     list6 = l;
     const c = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed.criteria : void 0;
     if (Array.isArray(c)) criteria = c;
-    const e2e = regularFile(join28(work, "review", "e2e.json"), 64 * 1024);
+    const e2e = regularFile(join29(work, "review", "e2e.json"), 64 * 1024);
     if (e2e !== null) writeEvidence(folder, "review-e2e.json", e2e.toString("utf8"), o.secrets);
-    const md = regularFile(join28(work, "review", "e2e.md"));
+    const md = regularFile(join29(work, "review", "e2e.md"));
     if (md !== null) writeEvidence(folder, "review-e2e.md", md.toString("utf8"), o.secrets);
-    const shots = join28(work, "e2e");
+    const shots = join29(work, "e2e");
     let names2 = [];
     try {
-      if (!lstatSync9(shots).isSymbolicLink()) names2 = readdirSync10(shots);
+      if (!lstatSync11(shots).isSymbolicLink()) names2 = readdirSync10(shots);
     } catch {
     }
-    for (const n of names2) if (SCREENSHOT_RE.test(n) && regularFile(join28(shots, n)) !== null) copyFileSync(join28(shots, n), join28(folder.root, n));
+    for (const n of names2) if (SCREENSHOT_RE.test(n) && regularFile(join29(shots, n)) !== null) copyFileSync(join29(shots, n), join29(folder.root, n));
   }
   const verdicts = o.tampered ? void 0 : o.verdicts;
   writeEvidence(folder, "review-findings.json", JSON.stringify({ findings: list6, ...criteria === void 0 ? {} : { criteria }, ...verdicts === void 0 ? {} : { verdicts }, zforge: { reviewerChangedFiles: o.tampered, startFinding: o.startFinding } }, null, 2), o.secrets);
@@ -46662,34 +46981,34 @@ function shotNames(dir) {
 }
 function snapshotReviewOutputs(worktree) {
   const snap = /* @__PURE__ */ new Map();
-  if (SNAP_DIRS.some((d) => isLink(join28(worktree, d)))) return snap;
+  if (SNAP_DIRS.some((d) => isLink(join29(worktree, d)))) return snap;
   for (const rel of SNAP_FILES) {
-    const b = regularFile(join28(worktree, rel));
+    const b = regularFile(join29(worktree, rel));
     if (b !== null) snap.set(rel, b);
   }
-  for (const n of shotNames(join28(worktree, "zforge-work", "e2e"))) {
+  for (const n of shotNames(join29(worktree, "zforge-work", "e2e"))) {
     const rel = `zforge-work/e2e/${n}`;
-    const b = regularFile(join28(worktree, rel));
+    const b = regularFile(join29(worktree, rel));
     if (b !== null) snap.set(rel, b);
   }
   return snap;
 }
 function restoreReviewOutputs(worktree, snap) {
-  if (SNAP_DIRS.some((d) => isLink(join28(worktree, d)))) return;
-  const paths = /* @__PURE__ */ new Set([...SNAP_FILES, ...snap.keys(), ...shotNames(join28(worktree, "zforge-work", "e2e")).map((n) => `zforge-work/e2e/${n}`)]);
+  if (SNAP_DIRS.some((d) => isLink(join29(worktree, d)))) return;
+  const paths = /* @__PURE__ */ new Set([...SNAP_FILES, ...snap.keys(), ...shotNames(join29(worktree, "zforge-work", "e2e")).map((n) => `zforge-work/e2e/${n}`)]);
   for (const rel of paths) {
-    const full = join28(worktree, rel);
-    rmSync7(full, { recursive: true, force: true });
+    const full = join29(worktree, rel);
+    rmSync8(full, { recursive: true, force: true });
     const b = snap.get(rel);
     if (b !== void 0) {
-      mkdirSync8(join28(full, ".."), { recursive: true });
-      writeFileSync11(full, b);
+      mkdirSync9(join29(full, ".."), { recursive: true });
+      writeFileSync12(full, b);
     }
   }
 }
 function readSecondLook(worktree) {
-  for (const d of ["zforge-work", "zforge-work/review", "zforge-work/review/data"]) if (isLink(join28(worktree, d))) return null;
-  const raw = regularFile(join28(worktree, "zforge-work", "review", "data", "second-look.json"), 1024 * 1024);
+  for (const d of ["zforge-work", "zforge-work/review", "zforge-work/review/data"]) if (isLink(join29(worktree, d))) return null;
+  const raw = regularFile(join29(worktree, "zforge-work", "review", "data", "second-look.json"), 1024 * 1024);
   if (raw === null) return null;
   try {
     const x = JSON.parse(raw.toString("utf8"));
@@ -46703,8 +47022,8 @@ function writeFixEmpty(folder, codeSig2, at) {
   writeEvidence(folder, FIX_EMPTY, JSON.stringify({ codeSig: codeSig2, at: at.toISOString() }, null, 2));
 }
 function takeReplies(worktree, folder, secrets) {
-  rmSync7(join28(folder.root, REPLIES_INPUT), { force: true });
-  const raw = regularFile(join28(worktree, "zforge-work", "review", "replies.json"));
+  rmSync8(join29(folder.root, REPLIES_INPUT), { force: true });
+  const raw = regularFile(join29(worktree, "zforge-work", "review", "replies.json"));
   if (raw === null) return false;
   writeEvidence(folder, REPLIES_INPUT, raw.toString("utf8"), secrets);
   return true;
@@ -46749,8 +47068,8 @@ function localEnvNames(config3, dir) {
   const env = config3.environments;
   if (!hasLocalResources(env) || env === void 0) return [];
   try {
-    const profile = env.profile === void 0 ? null : loadProfile(join29(dir, "zforge-packs", "profiles", `${env.profile}.yaml`), env.profileSha256 ?? "");
-    return Object.keys(resolveEnvironments(env, { catalogDir: join29(dir, ".zforge", "packs"), clientDir: join29(dir, "zforge-packs") }, profile).vars).sort();
+    const profile = env.profile === void 0 ? null : loadProfile(join30(dir, "zforge-packs", "profiles", `${env.profile}.yaml`), env.profileSha256 ?? "");
+    return Object.keys(resolveEnvironments(env, { catalogDir: join30(dir, ".zforge", "packs"), clientDir: join30(dir, "zforge-packs") }, profile).vars).sort();
   } catch {
     return [];
   }
@@ -46893,7 +47212,7 @@ async function prText(git, worktree, baseSha, tip, id, config3, env, more = {}) 
   }
   return buildPrText({
     id,
-    evidenceDir: join29(worktree, "zforge-evidence", id),
+    evidenceDir: join30(worktree, "zforge-evidence", id),
     numstat,
     config: config3,
     secrets: secretValuesFrom(env),
@@ -47018,7 +47337,7 @@ async function onTopOfBaseline(gitWith, tmp, branch, id, from, to) {
   const git = gitWith({});
   const record2 = `zforge-evidence/${id}/baseline.json`;
   const lines = async (args) => (await git(args)).split("\n").filter(Boolean);
-  const dir = mkdtempSync6(join29(tmp, "zforge-idx-"));
+  const dir = mkdtempSync6(join30(tmp, "zforge-idx-"));
   try {
     await git(["fetch", "--quiet", "--no-tags", "--no-recurse-submodules", "origin", `refs/heads/${branch}`]);
     if ((await git(["rev-parse", "FETCH_HEAD"])).trim() !== to) return false;
@@ -47041,7 +47360,7 @@ async function onTopOfBaseline(gitWith, tmp, branch, id, from, to) {
       const [parents, name, email3, date5] = (await git(["log", "-1", "--format=%P%n%an%n%ae%n%aI", c])).split("\n");
       if (parents !== parent) return false;
       parent = c;
-      const g = gitWith({ GIT_INDEX_FILE: join29(dir, "index"), GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: email3, GIT_AUTHOR_DATE: date5 });
+      const g = gitWith({ GIT_INDEX_FILE: join30(dir, "index"), GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: email3, GIT_AUTHOR_DATE: date5 });
       await g(["read-tree", c]);
       await g(["update-index", "--add", "--cacheinfo", `100644,${blob},${record2}`]);
       const tree = (await g(["write-tree"])).trim();
@@ -47052,7 +47371,7 @@ async function onTopOfBaseline(gitWith, tmp, branch, id, from, to) {
   } catch {
     return false;
   } finally {
-    rmSync8(dir, { recursive: true, force: true });
+    rmSync9(dir, { recursive: true, force: true });
   }
   await git(["reset", "-q"]).then(() => git(["checkout", "-q", "HEAD", "--", record2])).catch(() => "");
   return true;
@@ -47123,7 +47442,7 @@ async function runLocal(o, d) {
     await g(["fetch", "--quiet", "origin"]);
     let defaultBranch;
     try {
-      defaultBranch = (0, import_yaml8.parse)(readFileSync30(join29(top, "zforge.yaml"), "utf8"))?.codeHost?.defaultBranch;
+      defaultBranch = (0, import_yaml8.parse)(readFileSync31(join30(top, "zforge.yaml"), "utf8"))?.codeHost?.defaultBranch;
     } catch {
       defaultBranch = void 0;
     }
@@ -47154,9 +47473,9 @@ async function runLocal(o, d) {
         await blob(`${baseSha}:.zforge/zforge.mjs`),
         (await g(["hash-object", "--no-filters", "--", o.selfPath])).trim(),
         await blob(`${baseSha}:zforge.yaml`),
-        (await g(["hash-object", "--no-filters", "--", join29(top, "zforge.yaml")])).trim()
+        (await g(["hash-object", "--no-filters", "--", join30(top, "zforge.yaml")])).trim()
       ];
-      same = cliBase === cliHere && (yamlBase === yamlHere || readFileSync30(join29(top, "zforge.yaml"), "utf8").replace(/\r\n/g, "\n") === await g(["show", `${baseSha}:zforge.yaml`]));
+      same = cliBase === cliHere && (yamlBase === yamlHere || readFileSync31(join30(top, "zforge.yaml"), "utf8").replace(/\r\n/g, "\n") === await g(["show", `${baseSha}:zforge.yaml`]));
     } catch {
       same = false;
     }
@@ -47215,7 +47534,7 @@ async function runLocal(o, d) {
     }
     const tmp = (d.tmpdir ?? osTmpdir)();
     runTmp = tmp;
-    const path2 = join29(tmp, `zforge-run-${id}-${now().getTime().toString(36)}${randomBytes2(4).toString("hex")}`);
+    const path2 = join30(tmp, `zforge-run-${id}-${now().getTime().toString(36)}${randomBytes2(4).toString("hex")}`);
     try {
       await g(["worktree", "add", "--quiet", "-B", branch, path2, start]);
     } catch (e) {
@@ -47306,10 +47625,10 @@ ${t.body}`;
       const rel = `zforge-evidence/${id}/ticket.md`;
       let old = null;
       try {
-        old = readFileSync30(join29(path2, rel), "utf8");
+        old = readFileSync31(join30(path2, rel), "utf8");
       } catch {
       }
-      writeFileSync12(join29(path2, rel), snapshotRecord(snapshot));
+      writeFileSync13(join30(path2, rel), snapshotRecord(snapshot));
       await wt(["add", "--", rel]);
       await wt([
         "-c",
@@ -47350,7 +47669,7 @@ Zforge-Local-Run: zforge run`
     };
     for (let pass = 0; pass < 5; pass++) {
       try {
-        st = await localStage({ git: wt, gh: d.gh, tip: start, base: baseSha, changeId: id, pr, config: config3, evidenceDir: join29(path2, "zforge-evidence") });
+        st = await localStage({ git: wt, gh: d.gh, tip: start, base: baseSha, changeId: id, pr, config: config3, evidenceDir: join30(path2, "zforge-evidence") });
       } catch (e) {
         throw new Stop(`cannot compute the stage of ${id}: ${firstLine(e)}`);
       }
@@ -47462,11 +47781,11 @@ Zforge-Local-Run: zforge run`
       }
     }
     await writeWorkFiles(wt, path2, baseSha, ticketText);
-    if (feature?.feature) writeFileSync12(join29(path2, "zforge-work", "feature.md"), feature.feature);
-    if (command?.result.feedback !== void 0) writeFileSync12(join29(path2, "zforge-work", "feedback.md"), command.result.feedback);
+    if (feature?.feature) writeFileSync13(join30(path2, "zforge-work", "feature.md"), feature.feature);
+    if (command?.result.feedback !== void 0) writeFileSync13(join30(path2, "zforge-work", "feedback.md"), command.result.feedback);
     if (command?.result.findings !== void 0) {
-      mkdirSync9(join29(path2, "zforge-work", "review"), { recursive: true });
-      writeFileSync12(join29(path2, "zforge-work", "review", "human-findings.json"), command.result.findings);
+      mkdirSync10(join30(path2, "zforge-work", "review"), { recursive: true });
+      writeFileSync13(join30(path2, "zforge-work", "review", "human-findings.json"), command.result.findings);
     }
     let ciResults = false;
     if (command?.kind === "fix" && config3.ci.enabled && pr !== null && st.facts.verified === true) {
@@ -47477,7 +47796,7 @@ Zforge-Local-Run: zforge run`
         const commits = await ciCommits(wt, start, baseSha, id);
         const report = commits.length === 0 ? null : await readCi(checks, config3, commits, err);
         if (report?.state === "failed") {
-          await writeCiResults(checks, report, join29(path2, "zforge-work"), secretValuesFrom(env));
+          await writeCiResults(checks, report, join30(path2, "zforge-work"), secretValuesFrom(env));
           ciResults = true;
         } else if (report?.state === "unknown") {
           err("warning: the CI checks could not be read; /zforge fix runs without ci-results.md");
@@ -47492,7 +47811,7 @@ Zforge-Local-Run: zforge run`
     if (reviewing) {
       try {
         reviewPatch = await writeReviewInputs(wt, path2, baseSha);
-        changedText = readFileSync30(join29(path2, "zforge-work", "changed-files.txt"), "utf8");
+        changedText = readFileSync31(join30(path2, "zforge-work", "changed-files.txt"), "utf8");
       } catch (e) {
         throw new Stop(`cannot write the AI reviewer's inputs: ${firstLine(e)}`);
       }
@@ -47516,8 +47835,8 @@ Zforge-Local-Run: zforge run`
     let h = buildCommand(prompt);
     const [commonDir, gitDir] = [(await wt(["rev-parse", "--git-common-dir"])).trim(), (await wt(["rev-parse", "--git-dir"])).trim()].map((p) => realpathSync5(resolve9(path2, p)));
     const memberGitDir = realpathSync5(resolve9(top, (await g(["rev-parse", "--git-dir"])).trim()));
-    const wtFiles = [...new Set([commonDir, gitDir, memberGitDir].map((dir) => join29(dir, "config.worktree")))];
-    snap = snapshotGitConfig(env, tmp, [join29(commonDir, "config"), ...wtFiles], { gitDir, commonDir, workTree: path2, memberGitDir });
+    const wtFiles = [...new Set([commonDir, gitDir, memberGitDir].map((dir) => join30(dir, "config.worktree")))];
+    snap = snapshotGitConfig(env, tmp, [join30(commonDir, "config"), ...wtFiles], { gitDir, commonDir, workTree: path2, memberGitDir });
     const hooksBefore = snapshotHooks(commonDir);
     const hardArgs = snap.args;
     const snapEnv = snap.env;
@@ -47529,7 +47848,7 @@ Zforge-Local-Run: zforge run`
     const harnessEnv = { ...env, ...h.env, ZFORGE_CHANGE_ID: id, ZFORGE_STAGE: stage };
     for (const k of ["GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "JIRA_API_TOKEN", "JIRA_EMAIL"]) delete harnessEnv[k];
     if (reviewing) {
-      writeFileSync12(reviewLog, "");
+      writeFileSync13(reviewLog, "");
       harnessEnv[REVIEW_LOG_ENV] = reviewLog;
       delete harnessEnv["ZFORGE_PLAYWRIGHT_DIR"];
       if (playwright !== null) harnessEnv["ZFORGE_PLAYWRIGHT_DIR"] = playwright;
@@ -47563,8 +47882,20 @@ Zforge-Local-Run: zforge run`
     };
     let result;
     let verdicts;
-    let secondRun = null;
     let secondSignalled = false;
+    const spend = pendingSpend({ repo: o.repo, change: id, env, warn: err });
+    const countRun = (r, runEnv, runStage, runModelName) => {
+      if (r.exitCode === 127 && r.stdout.startsWith("spawn failed: ")) return;
+      const p = adapter.parseRun(r.stdout, runEnv);
+      spend.add({
+        stage: runStage,
+        model: runModelName ?? null,
+        costUsd: adapter.costReporting ? p.costUsd : null,
+        ...p.tokens === null ? {} : { tokens: p.tokens },
+        ...p.billing === null ? {} : { billing: p.billing },
+        ...r.exitCode !== 0 || r.timedOut || r.signalled === true || p.isError ? { failed: true } : {}
+      });
+    };
     try {
       if (reviewing) {
         unlock = makeReadOnly(path2, REVIEW_READ_ONLY);
@@ -47581,14 +47912,14 @@ Zforge-Local-Run: zforge run`
             appExited = app.exited;
           } else {
             startFinding = app.finding;
-            if (app.portInUse === true) writeFileSync12(`${reviewLog}.blocked`, "port in use\n");
+            if (app.portInUse === true) writeFileSync13(`${reviewLog}.blocked`, "port in use\n");
             out("The app did not start; that is recorded as a high finding.");
           }
         }
         if (e2e?.command !== void 0) {
-          mkdirSync9(join29(path2, E2E_DIR2, "home"), { recursive: true });
-          const r = await runCheck(e2e.command, path2, minimalEnv(join29(path2, E2E_DIR2, "home"), env));
-          writeFileSync12(join29(path2, COMMAND_OUT), scrubSecrets(`$ ${e2e.command}
+          mkdirSync10(join30(path2, E2E_DIR2, "home"), { recursive: true });
+          const r = await runCheck(e2e.command, path2, minimalEnv(join30(path2, E2E_DIR2, "home"), env));
+          writeFileSync13(join30(path2, COMMAND_OUT), scrubSecrets(`$ ${e2e.command}
 ${r.output}
 [exit ${r.exitCode}]
 `, secretValuesFrom(env)));
@@ -47607,6 +47938,7 @@ ${r.output}
         if (facts !== "") h = buildCommand(`${prompt} ${facts}`);
       }
       result = await (d.spawnHarness ?? spawnStreaming)(h.command, h.args, { cwd: path2, env: harnessEnv, timeoutMs: minutes * 6e4, ...onLine === void 0 ? {} : { onLine } });
+      countRun(result, harnessEnv, humanFix ? "human-fix" : stage, model);
       if (reviewing && config3.aiReview.secondLook?.enabled === true && !result.signalled && !result.timedOut && result.exitCode === 0 && !adapter.parseRun(result.stdout).isError) {
         if (appPid !== null) {
           stopStarted(appPid);
@@ -47628,8 +47960,8 @@ ${r.output}
             secrets: secretValuesFrom(env)
           });
           if (candidates.length > 0) {
-            writeFileSync12(join29(path2, SECOND_LOOK_INPUT), secondLookInput(candidates));
-            rmSync8(join29(path2, "zforge-work", "review", "data"), { recursive: true, force: true });
+            writeFileSync13(join30(path2, SECOND_LOOK_INPUT), secondLookInput(candidates));
+            rmSync9(join30(path2, "zforge-work", "review", "data"), { recursive: true, force: true });
             out(`Running the second look on ${candidates.length} new finding${candidates.length === 1 ? "" : "s"}`);
             const sh = buildCommand(stagePrompt({ skill: SECOND_LOOK_SKILL, changeId: id, stage, pr, tier: st.tier, facts: st.facts, projectCommands: projectCommandsText(prefixes), local: true, format: config3.stack.formatCommand !== void 0 }) + SECOND_LOOK_NOTE, true);
             const slEnv = { ...harnessEnv };
@@ -47637,8 +47969,8 @@ ${r.output}
             delete slEnv["ZFORGE_PLAYWRIGHT_DIR"];
             const second = await (d.spawnHarness ?? spawnStreaming)(sh.command, sh.args, { cwd: path2, env: slEnv, timeoutMs: 6e5, ...onLine === void 0 ? {} : { onLine } });
             secondSignalled = second.signalled === true;
+            countRun(second, slEnv, "second-look", secondModel);
             const sr = adapter.parseRun(second.stdout);
-            secondRun = { costUsd: adapter.costReporting ? sr.costUsd : null };
             if (second.exitCode !== 0 || second.timedOut || sr.isError) out("The second look did not finish; every finding stands.");
             else verdicts = readSecondLook(path2) ?? void 0;
           }
@@ -47702,8 +48034,8 @@ ${r.output}
     }
     if (reviewing) {
       const problem = writeReviewEvidence(path2, evidence.folder, { tampered, startFinding, secrets: secretValuesFrom(env), e2eLog: reviewLog, ...verdicts === void 0 ? {} : { verdicts } });
-      rmSync8(reviewLog, { force: true });
-      rmSync8(`${reviewLog}.blocked`, { force: true });
+      rmSync9(reviewLog, { force: true });
+      rmSync9(`${reviewLog}.blocked`, { force: true });
       if (problem !== null) throw new Stop(`${problem}; nothing was pushed; ${kept}`);
     }
     if (stage === "ai-fix" && !humanFix) {
@@ -47715,10 +48047,7 @@ ${r.output}
       }
     }
     try {
-      recordRun(evidence, { harness: adapter.id, version: version2.found, model: model ?? null }, [
-        { stage, model: model ?? null, costUsd: adapter.costReporting ? run.costUsd : null },
-        ...secondRun === null ? [] : [{ stage: "second-look", model: secondModel ?? null, costUsd: secondRun.costUsd }]
-      ]);
+      recordRun(evidence, { harness: adapter.id, version: version2.found, model: model ?? null }, spend.take());
     } catch (e) {
       throw new Stop(`${firstLine(e)}; nothing was pushed; ${kept}`);
     }
@@ -47753,10 +48082,15 @@ ${r.output}
     try {
       await hw(["push", "--quiet", "--no-verify", "origin", `refs/heads/${branch}:refs/heads/${branch}`]);
     } catch (e) {
-      const m = String(e.message);
-      if (/rejected|non-fast-forward|fetch first|stale info/.test(m)) throw new Stop(`Someone else pushed to ${branch} while this ran; nothing was overwritten. Run again.`);
-      throw new Stop(`git push failed: ${firstLine(e)}; ${kept}`);
+      const mine = (await hw(["rev-parse", `refs/heads/${branch}`]).catch(() => "")).trim();
+      if (mine === "" || await remoteTip(hw, branch).catch(() => null) !== mine) {
+        const m = String(e.message);
+        if (/rejected|non-fast-forward|fetch first|stale info/.test(m)) throw new Stop(`Someone else pushed to ${branch} while this ran; nothing was overwritten. Run again.`);
+        throw new Stop(`git push failed: ${firstLine(e)}; ${kept}`);
+      }
+      err(`warning: git push reported an error (${firstLine(e)}), but ${branch} on GitHub has this run's commit; going on`);
     }
+    spend.settle();
     if (command !== null && pr !== null) {
       const pushed = (await hw(["rev-parse", "HEAD"])).trim();
       const doc = `zforge-evidence/${id}/${stage === "draft-plan" ? "plan" : "spec"}.md`;
@@ -47870,8 +48204,8 @@ async function runCmd(argv) {
 
 // src/cli/run-format.ts
 import { createHash as createHash11 } from "node:crypto";
-import { lstatSync as lstatSync10, readFileSync as readFileSync31, writeFileSync as writeFileSync13 } from "node:fs";
-import { join as join30 } from "node:path";
+import { lstatSync as lstatSync12, readFileSync as readFileSync32, writeFileSync as writeFileSync14 } from "node:fs";
+import { join as join31 } from "node:path";
 var TIMEOUT_MS3 = 10 * 60 * 1e3;
 var MAX_LOG = 64 * 1024;
 function parseLsTree(z2) {
@@ -47915,12 +48249,12 @@ function fsProbe(root) {
     if (parts.some((s2) => s2 === "" || s2 === "." || s2 === "..")) return { kind: "other" };
     try {
       for (let i = 1; i < parts.length; i++) {
-        const st2 = lstatSync10(join30(root, ...parts.slice(0, i)));
+        const st2 = lstatSync12(join31(root, ...parts.slice(0, i)));
         if (!st2.isDirectory()) return { kind: "other" };
       }
-      const st = lstatSync10(join30(root, path2));
+      const st = lstatSync12(join31(root, path2));
       if (!st.isFile()) return { kind: "other" };
-      return { kind: "file", exec: (st.mode & 64) !== 0, content: readFileSync31(join30(root, path2)) };
+      return { kind: "file", exec: (st.mode & 64) !== 0, content: readFileSync32(join31(root, path2)) };
     } catch (e) {
       return e.code === "ENOENT" ? { kind: "missing" } : { kind: "other" };
     }
@@ -47949,7 +48283,7 @@ async function runFormatCmd(argv) {
   const cfg = config2(v);
   const command = cfg.stack.formatCommand;
   if (command === void 0) {
-    writeFileSync13(keepOut, "");
+    writeFileSync14(keepOut, "");
     process.stdout.write("format: no stack.formatCommand is configured; nothing to format\n");
     return 0;
   }
@@ -47957,9 +48291,9 @@ async function runFormatCmd(argv) {
   if (t !== void 0 && (typeof t !== "string" || !/^[1-9][0-9]*$/.test(t))) throw new UsageError("--timeout-ms must be a positive integer");
   const timeoutMs = typeof t === "string" ? Number(t) : TIMEOUT_MS3;
   const inputs = {
-    tree: parseLsTree(readFileSync31(treeFile, "utf8")),
-    changed: parseZList(readFileSync31(changedFile, "utf8")),
-    protected: parseZList(readFileSync31(protectedFile, "utf8"))
+    tree: parseLsTree(readFileSync32(treeFile, "utf8")),
+    changed: parseZList(readFileSync32(changedFile, "utf8")),
+    protected: parseZList(readFileSync32(protectedFile, "utf8"))
   };
   const secrets = [...removed, ...secretValuesFrom(), ...cfg.deploy.secrets.map((n) => process.env[n] ?? "")];
   const h = homeFor(as, "zforge-format-");
@@ -47978,8 +48312,8 @@ async function runFormatCmd(argv) {
     return 1;
   }
   const sel = selectFormatted({ ...inputs, probe: fsProbe(process.cwd()) });
-  writeFileSync13(keepOut, sel.keep.map((k) => `${k.mode} ${k.path}\0`).join(""));
-  writeFileSync13(messageOut, `format: ${command}
+  writeFileSync14(keepOut, sel.keep.map((k) => `${k.mode} ${k.path}\0`).join(""));
+  writeFileSync14(messageOut, `format: ${command}
 `);
   process.stdout.write(`format: the format command passed; ${sel.keep.length} file(s) of the change to keep, ${sel.dropped.length} change(s) to them dropped (deleted, made a symlink or a folder, or a mode change)
 `);
@@ -48018,8 +48352,8 @@ async function thirdPartyCheck(argv) {
 }
 
 // src/cli/ticket.ts
-import { readFileSync as readFileSync32, writeFileSync as writeFileSync14 } from "node:fs";
-import { join as join31 } from "node:path";
+import { readFileSync as readFileSync33, writeFileSync as writeFileSync15 } from "node:fs";
+import { join as join32 } from "node:path";
 
 // src/github/gate.ts
 var GATE_KINDS = ["spec-ready", "plan-ready", "review-ready", "await-review", "deploy-approval", "ticket-changed", "ci"];
@@ -48418,7 +48752,7 @@ async function jiraCheck(argv, deps = {}) {
 // src/cli/ticket.ts
 function readRecord(root) {
   try {
-    return readFileSync32(join31(root, "ticket.md"), "utf8").slice(0, 1 << 20);
+    return readFileSync33(join32(root, "ticket.md"), "utf8").slice(0, 1 << 20);
   } catch {
     return null;
   }
@@ -48456,7 +48790,7 @@ async function ticketBuild(argv) {
   const ref = typeof v["default-ref"] === "string" && /^[0-9a-f]{40}$/.test(v["default-ref"]) ? v["default-ref"] : null;
   const defaultBranch = typeof v["default-branch"] === "string" && /^[A-Za-z0-9._/-]{1,200}$/.test(v["default-branch"]) ? v["default-branch"] : "the default branch";
   const pr = typeof v["pr"] === "string" && v["pr"] !== "" ? parsePr(v["pr"]) : null;
-  writeFileSync14(out, ticketFile({ issue: null, comments: [], commentsLeft: 0, refs: [] }));
+  writeFileSync15(out, ticketFile({ issue: null, comments: [], commentsLeft: 0, refs: [] }));
   const issueNo = issueNumberOf(id);
   let parts = null;
   if (issueNo !== null) {
@@ -48481,14 +48815,14 @@ async function ticketBuild(argv) {
         }
         if (f === null) warn2(`the feature context of issue #${n} could not be built`);
         else if (!f.relations.read) warn2(`the sub-issues and dependencies of issue #${n} could not be read; the facts say so`);
-        if (f !== null && f.feature !== null) writeFileSync14(v["feature-out"], f.feature, { mode: 384 });
+        if (f !== null && f.feature !== null) writeFileSync15(v["feature-out"], f.feature, { mode: 384 });
         if (f !== null && f.stop !== null) {
           env.push(`ZFORGE_TICKET_STOP=${f.stop.kind}`);
           await postOnce({ issueComments: (x) => gh.issueComments(x), comment: async (x, b) => void await gh.postComment(x, b) }, n, f.stop.text).catch(() => warn2(`the ${f.stop.kind} comment could not be posted on issue #${n}`));
         }
       }
-      if (typeof v["snapshot-out"] === "string") writeFileSync14(v["snapshot-out"], JSON.stringify(t.snapshot), { mode: 384 });
-      if (typeof v["env-out"] === "string") writeFileSync14(v["env-out"], env.join("\n") + "\n", { mode: 384 });
+      if (typeof v["snapshot-out"] === "string") writeFileSync15(v["snapshot-out"], JSON.stringify(t.snapshot), { mode: 384 });
+      if (typeof v["env-out"] === "string") writeFileSync15(v["env-out"], env.join("\n") + "\n", { mode: 384 });
     } catch {
       warn2(`issue #${n} could not be read`);
     }
@@ -48503,7 +48837,7 @@ async function ticketBuild(argv) {
   const jiraKey = cfgJira?.jira?.tickets === true ? cfgJira.jira.projectKey : void 0;
   if (cfgJira !== null && isJiraChange(id, jiraKey)) {
     const stopLines = (reason) => {
-      if (typeof v["env-out"] === "string") writeFileSync14(v["env-out"], `ZFORGE_TICKET_STOP=ticket
+      if (typeof v["env-out"] === "string") writeFileSync15(v["env-out"], `ZFORGE_TICKET_STOP=ticket
 ZFORGE_JIRA_REASON=${reason}
 `, { mode: 384 });
     };
@@ -48546,7 +48880,7 @@ ZFORGE_JIRA_REASON=${reason}
             else if (rc.childrenUnread) warn2(`the child tickets of ${id} could not be read; the facts say so and no parts stop is made`);
             const lines = f === null ? ["Relations: not read (the child tickets and links could not be read from Jira)"] : [...relationLines(f.relations), ...rc.childrenUnread ? ["Relations: not read (the child tickets could not be read from Jira; the blockers were)"] : []];
             if (lines.length > 0) env.push(`ZFORGE_JIRA_RELATIONS=${encodeFacts(lines)}`);
-            if (f?.feature != null) writeFileSync14(v["feature-out"], f.feature, { mode: 384 });
+            if (f?.feature != null) writeFileSync15(v["feature-out"], f.feature, { mode: 384 });
             if (f?.stop != null) {
               relStop = true;
               env.push("ZFORGE_TICKET_STOP=ticket", `ZFORGE_JIRA_REASON=${f.stop.kind}`);
@@ -48567,8 +48901,8 @@ ZFORGE_JIRA_REASON=${reason}
 The spec, plan and pull request follow on GitHub; notices come here.
 Run: ${runUrl}`).catch(() => warn2(`the start notice could not be posted on ${id}`));
           }
-          if (typeof v["snapshot-out"] === "string") writeFileSync14(v["snapshot-out"], JSON.stringify(t.snapshot), { mode: 384 });
-          if (typeof v["env-out"] === "string") writeFileSync14(v["env-out"], env.join("\n") + "\n", { mode: 384 });
+          if (typeof v["snapshot-out"] === "string") writeFileSync15(v["snapshot-out"], JSON.stringify(t.snapshot), { mode: 384 });
+          if (typeof v["env-out"] === "string") writeFileSync15(v["env-out"], env.join("\n") + "\n", { mode: 384 });
         }
       }
     } catch (e) {
@@ -48584,7 +48918,7 @@ Run: ${runUrl}`).catch(() => warn2(`the start notice could not be posted on ${id
       warn2(`pull request #${pr} could not be read`);
     }
   }
-  if (parts !== null) writeFileSync14(out, ticketFile(parts));
+  if (parts !== null) writeFileSync15(out, ticketFile(parts));
   const named = isJiraChange(id, jiraKey) ? id : `issue #${parts?.issue?.number ?? ""}`;
   process.stdout.write(`ticket file written${parts?.issue ? ` (${named}, ${parts.comments.length} comments, ${parts.refs.length} referenced issues)` : ""}
 `);
@@ -48598,7 +48932,7 @@ async function evidenceBlob(ref, id, name) {
 function snapshotFrom(v) {
   let text2;
   try {
-    text2 = readFileSync32(required2(v, "from"), "utf8");
+    text2 = readFileSync33(required2(v, "from"), "utf8");
   } catch {
     return null;
   }
@@ -48640,7 +48974,7 @@ async function ticketChanged(argv) {
   if (s2 === null || s2.sig !== required2(v, "sig")) throw new Blocked("the ticket snapshot is unreadable or does not match its signature");
   let record2 = null;
   try {
-    record2 = readFileSync32(join31(folder.root, "ticket.md"), "utf8");
+    record2 = readFileSync33(join32(folder.root, "ticket.md"), "utf8");
   } catch {
   }
   process.stdout.write(`${changedComment(s2, changeSummary(record2?.startsWith(TICKET_HEADER) ? record2 : null, s2), v["planned"] === true, approversOf(v))}
@@ -48667,7 +49001,7 @@ async function ticketGuard(argv) {
     process.stdout.write("go\n");
     return 0;
   }
-  writeFileSync14(out, stop);
+  writeFileSync15(out, stop);
   process.stdout.write("stop\n");
   return 0;
 }
@@ -48681,7 +49015,7 @@ async function ticketStarter(argv) {
     process.stdout.write("go\n");
     return 0;
   }
-  writeFileSync14(out, r.comment);
+  writeFileSync15(out, r.comment);
   process.stdout.write("stop\n");
   return 0;
 }
@@ -48752,14 +49086,14 @@ async function gateCmd(argv) {
     if (s2 === null || s2.sig !== required2(v, "sig")) throw new Blocked("the ticket snapshot is unreadable or does not match its signature");
     let record2 = null;
     try {
-      record2 = readFileSync32(required2(v, "record"), "utf8");
+      record2 = readFileSync33(required2(v, "record"), "utf8");
     } catch {
     }
     g.text = changedComment(s2, changeSummary(record2?.startsWith(TICKET_HEADER) ? record2 : null, s2), v["planned"] === true, approversOf(v));
   }
   if ((kind === "spec-ready" || kind === "plan-ready") && str2("doc") !== void 0) {
     try {
-      g.doc = readFileSync32(str2("doc"), "utf8").slice(0, 1 << 20);
+      g.doc = readFileSync33(str2("doc"), "utf8").slice(0, 1 << 20);
       g.secrets = secretValuesFrom();
     } catch {
     }
@@ -48804,6 +49138,7 @@ var SUBCOMMANDS = [
   "hook pre-deploy",
   "facts",
   "cost record",
+  "cost show",
   "third-party check",
   "install",
   "profile add",
@@ -48854,8 +49189,8 @@ var SUBCOMMANDS = [
 ];
 
 // src/cli/command.ts
-import { readFileSync as readFileSync33, writeFileSync as writeFileSync15 } from "node:fs";
-import { join as join32 } from "node:path";
+import { readFileSync as readFileSync34, writeFileSync as writeFileSync16 } from "node:fs";
+import { join as join33 } from "node:path";
 function client2(repo) {
   try {
     return new GhCliClient(spawnRunner, repo);
@@ -48898,14 +49233,14 @@ async function commandPending(argv) {
   const stage = required2(v, "stage");
   if (!STAGES.includes(stage)) throw new UsageError("--stage must be a stage name");
   const facts = parseFacts(required2(v, "facts"));
-  const log = readFileSync33(required2(v, "log"), "utf8");
+  const log = readFileSync34(required2(v, "log"), "utf8");
   const out = required2(v, "out");
   const issueNo = issueNumberOf(changeId2);
   const local2 = v["local"] === true ? { mention: (typeof v["mention"] === "string" ? v["mention"] : "").split(" ").filter(Boolean) } : void 0;
   const r = await pendingCommand(gh, { pr, issue: issueNo, changeId: changeId2, stage, facts, log, ...local2 === void 0 ? {} : { local: local2 }, ...blocked === void 0 ? {} : { blocked } });
-  if (r.feedback !== void 0) writeFileSync15(join32(out, "feedback.md"), r.feedback, { mode: 384 });
-  if (r.findings !== void 0) writeFileSync15(join32(out, "human-findings.json"), r.findings, { mode: 384 });
-  if (r.threads !== void 0) writeFileSync15(join32(out, "threads.json"), JSON.stringify(r.threads), { mode: 384 });
+  if (r.feedback !== void 0) writeFileSync16(join33(out, "feedback.md"), r.feedback, { mode: 384 });
+  if (r.findings !== void 0) writeFileSync16(join33(out, "human-findings.json"), r.findings, { mode: 384 });
+  if (r.threads !== void 0) writeFileSync16(join33(out, "threads.json"), JSON.stringify(r.threads), { mode: 384 });
   process.stdout.write(`${r.line}
 `);
   return 0;
@@ -48930,7 +49265,7 @@ async function commandDoneCmd(argv) {
   let threads = [];
   if (typeof v["threads"] === "string") {
     try {
-      const t = JSON.parse(readFileSync33(v["threads"], "utf8"));
+      const t = JSON.parse(readFileSync34(v["threads"], "utf8"));
       if (Array.isArray(t)) threads = t.filter((x) => typeof x?.finding === "string" && Number.isSafeInteger(x?.comment));
     } catch {
     }
@@ -48942,7 +49277,7 @@ async function commandDoneCmd(argv) {
 }
 
 // src/cli/update.ts
-import { readFileSync as readFileSync34 } from "node:fs";
+import { readFileSync as readFileSync35 } from "node:fs";
 var warn3 = (m) => {
   process.stderr.write(`::warning::${m}
 `);
@@ -49001,7 +49336,7 @@ async function updatePlan(argv) {
   const stage = required2(v, "stage");
   const gitDir = required2(v, "git-dir");
   if (!gitDir.startsWith("/")) throw new UsageError("--git-dir must be an absolute path");
-  const protectedPaths = readFileSync34(required2(v, "protected-file"), "utf8").split("\0").filter(Boolean);
+  const protectedPaths = readFileSync35(required2(v, "protected-file"), "utf8").split("\0").filter(Boolean);
   if (protectedPaths.length === 0) throw new UsageError("--protected-file lists no path");
   const gh = client3(required2(v, "repo"));
   const pr = typeof v["pr"] === "string" && v["pr"] !== "" ? parsePr(v["pr"]) : null;
@@ -49091,18 +49426,18 @@ async function updateDone(argv) {
 }
 
 // src/cli/net.ts
-import { closeSync as closeSync6, existsSync as existsSync18, fstatSync as fstatSync4, openSync as openSync5, readFileSync as readFileSync36, readSync as readSync4, writeFileSync as writeFileSync16 } from "node:fs";
+import { closeSync as closeSync6, existsSync as existsSync18, fstatSync as fstatSync4, openSync as openSync5, readFileSync as readFileSync37, readSync as readSync4, writeFileSync as writeFileSync17 } from "node:fs";
 import { isAbsolute as isAbsolute7 } from "node:path";
 
 // src/net/own.ts
 import { randomBytes as randomBytes3 } from "node:crypto";
-import { accessSync as accessSync2, closeSync as closeSync5, constants as constants3, fchmodSync, fstatSync as fstatSync3, lstatSync as lstatSync11, openSync as openSync4, readdirSync as readdirSync11, readSync as readSync3, renameSync as renameSync3, unlinkSync as unlinkSync3, writeSync } from "node:fs";
+import { accessSync as accessSync2, closeSync as closeSync5, constants as constants3, fchmodSync, fstatSync as fstatSync3, lstatSync as lstatSync13, openSync as openSync4, readdirSync as readdirSync11, readSync as readSync3, renameSync as renameSync4, unlinkSync as unlinkSync3, writeSync } from "node:fs";
 var SLASH = Buffer.from("/");
 var under = (dir, name) => Buffer.concat([dir, SLASH, name]);
 function walk(tree, visit2, failed) {
-  const dev = lstatSync11(tree).dev;
+  const dev = lstatSync13(tree).dev;
   const todo = [tree];
-  visit2(tree, lstatSync11(tree));
+  visit2(tree, lstatSync13(tree));
   for (let dir = todo.pop(); dir !== void 0; dir = todo.pop()) {
     let names2;
     try {
@@ -49115,7 +49450,7 @@ function walk(tree, visit2, failed) {
       const path2 = under(dir, name);
       let st;
       try {
-        st = lstatSync11(path2);
+        st = lstatSync13(path2);
       } catch {
         failed(path2);
         continue;
@@ -49138,7 +49473,7 @@ function replace(dir, path2) {
       for (let done = 0; done < n; ) done += writeSync(to, buf, done, n - done);
     }
     fchmodSync(to, st.mode & 493);
-    renameSync3(tmp, path2);
+    renameSync4(tmp, path2);
   } catch (e) {
     if (to !== void 0) {
       try {
@@ -49155,7 +49490,7 @@ function replace(dir, path2) {
 var foreign = (st, uid) => st.uid !== uid || (st.mode & 18) !== 0;
 function ownTree(tree, uid = process.getuid()) {
   const root = Buffer.from(tree);
-  if (!lstatSync11(root).isDirectory()) throw new Error(`${tree} is not a folder`);
+  if (!lstatSync13(root).isDirectory()) throw new Error(`${tree} is not a folder`);
   const shared = [];
   walk(root, (path2, st) => {
     if (st.isFile() && st.nlink > 1 && foreign(st, uid)) shared.push(path2);
@@ -49186,7 +49521,7 @@ function ownTree(tree, uid = process.getuid()) {
 }
 
 // src/net/proxy.ts
-import { appendFileSync as appendFileSync2, readFileSync as readFileSync35 } from "node:fs";
+import { appendFileSync as appendFileSync3, readFileSync as readFileSync36 } from "node:fs";
 import { lookup } from "node:dns/promises";
 import net2 from "node:net";
 var MAX_HEAD_BYTES = 8192;
@@ -49239,7 +49574,7 @@ function forbiddenAddress(ip) {
 function readList(file2) {
   const none = { phase: "?", mode: "enforce", hosts: /* @__PURE__ */ new Set() };
   try {
-    const j = JSON.parse(readFileSync35(file2, "utf8"));
+    const j = JSON.parse(readFileSync36(file2, "utf8"));
     if (!Array.isArray(j.hosts) || !j.hosts.every((h) => typeof h === "string")) return none;
     const phase = typeof j.phase === "string" && /^[a-z]{1,16}$/.test(j.phase) ? j.phase : "?";
     return { phase, mode: j.mode === "report" ? "report" : "enforce", hosts: new Set(j.hosts.map((h) => h.toLowerCase())) };
@@ -49271,7 +49606,7 @@ async function startProxy(o) {
   const sockets = /* @__PURE__ */ new Set();
   const log = (phase, verdict, host, port) => {
     try {
-      appendFileSync2(o.logFile, `${(/* @__PURE__ */ new Date()).toISOString()} ${phase} ${verdict} ${host} ${port}
+      appendFileSync3(o.logFile, `${(/* @__PURE__ */ new Date()).toISOString()} ${phase} ${verdict} ${host} ${port}
 `);
     } catch {
     }
@@ -49446,13 +49781,13 @@ async function netReport(argv) {
   if (!NETWORK_MODES.includes(mode)) throw new UsageError("--mode must be off, report or enforce");
   let record2 = { runs: [] };
   if (existsSync18(recordFile)) {
-    const parsed = networkRecordSchema.safeParse(safeJson(readFileSync36(recordFile, "utf8")));
+    const parsed = networkRecordSchema.safeParse(safeJson(readFileSync37(recordFile, "utf8")));
     if (!parsed.success) throw new Blocked("network record unreadable", [`${recordFile} is not a network record`]);
     record2 = parsed.data;
   }
   if (unknown2) {
     record2.runs.push({ stage, kind, mode, truncated: true, refused: [{ host: "?", count: 0 }] });
-    writeFileSync16(recordFile, `${JSON.stringify(record2)}
+    writeFileSync17(recordFile, `${JSON.stringify(record2)}
 `);
     process.stdout.write("0\n");
     return 0;
@@ -49461,7 +49796,7 @@ async function netReport(argv) {
   const k = readLines(klog);
   if (plogCut || k.cut) record2.runs.push({ stage, kind, mode, truncated: true, refused: [{ host: "?", count: 0 }] });
   else record2.runs.push({ stage, kind, mode, refused: runRefused(lines.slice(Number(from)).join("\n"), k.lines.join("\n")) });
-  writeFileSync16(recordFile, `${JSON.stringify(record2)}
+  writeFileSync17(recordFile, `${JSON.stringify(record2)}
 `);
   process.stdout.write(`${lines.length}
 `);
@@ -49485,7 +49820,7 @@ function safeJson(s2) {
 
 // src/cli/settings.ts
 var import_yaml9 = __toESM(require_dist(), 1);
-import { readFileSync as readFileSync37 } from "node:fs";
+import { readFileSync as readFileSync38 } from "node:fs";
 
 // src/settings/catalog.ts
 var SETTING_GROUPS = [
@@ -49631,14 +49966,14 @@ var STACK_EXAMPLES = [
   name,
   yaml: ["stack:", `  language: ${language}`, ...install === void 0 ? [] : [`  installCommand: ${install}`], `  testCommand: ${test}`, ...build === void 0 ? [] : [`  buildCommand: ${build}`]].join("\n")
 }));
-var cell2 = (s2) => s2.replaceAll("|", "\\|");
+var cell3 = (s2) => s2.replaceAll("|", "\\|");
 function settingsMarkdown() {
   const tables = SETTING_GROUPS.flatMap((group) => [
     `## ${group}`,
     "",
     "| Setting | What it does | Default | Install again |",
     "|---|---|---|---|",
-    ...SETTINGS.filter((s2) => s2.group === group).map((s2) => `| \`${s2.path}\` | ${cell2(s2.what)}${s2.example === void 0 ? "" : ` Example: \`${cell2(s2.example)}\`.`} | ${cell2(s2.default)} | ${s2.reinstall ? `yes${s2.reinstallNote === void 0 ? "" : `, ${s2.reinstallNote}`}` : "no"} |`),
+    ...SETTINGS.filter((s2) => s2.group === group).map((s2) => `| \`${s2.path}\` | ${cell3(s2.what)}${s2.example === void 0 ? "" : ` Example: \`${cell3(s2.example)}\`.`} | ${cell3(s2.default)} | ${s2.reinstall ? `yes${s2.reinstallNote === void 0 ? "" : `, ${s2.reinstallNote}`}` : "no"} |`),
     ""
   ]);
   return [
@@ -49762,19 +50097,19 @@ var isMap3 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 function present(raw, segments, at = "", known = []) {
   const [segment, ...rest] = segments;
   if (!isMap3(raw)) return [];
-  const join33 = (k) => at === "" ? plain2(k) : `${at}.${plain2(k)}`;
+  const join34 = (k) => at === "" ? plain2(k) : `${at}.${plain2(k)}`;
   if (segment === "<name>" || segment === "<input>") {
-    return Object.entries(raw).filter(([k]) => segment === "<name>" || !known.includes(k)).flatMap(([k, v]) => rest.length === 0 ? [[join33(k), v]] : present(v, rest, join33(k), known));
+    return Object.entries(raw).filter(([k]) => segment === "<name>" || !known.includes(k)).flatMap(([k, v]) => rest.length === 0 ? [[join34(k), v]] : present(v, rest, join34(k), known));
   }
   const isList = segment.endsWith("[]");
   const key = isList ? segment.slice(0, -2) : segment;
   if (!Object.hasOwn(raw, key)) return [];
   const value = raw[key];
   if (isList) {
-    if (!Array.isArray(value) || value.length === 0) return [[join33(key), value]];
-    return value.flatMap((v, i) => present(v, rest, `${join33(key)}[${i}]`, known));
+    if (!Array.isArray(value) || value.length === 0) return [[join34(key), value]];
+    return value.flatMap((v, i) => present(v, rest, `${join34(key)}[${i}]`, known));
   }
-  return rest.length === 0 ? [[join33(key), value]] : present(value, rest, join33(key), known);
+  return rest.length === 0 ? [[join34(key), value]] : present(value, rest, join34(key), known);
 }
 function linesOf(raw, s2, all2) {
   const segments = s2.path.split(".");
@@ -49926,7 +50261,7 @@ async function settingsCmd(argv) {
   const path2 = typeof v["config"] === "string" ? v["config"] : "./zforge.yaml";
   let text2;
   try {
-    text2 = readFileSync37(path2, "utf8");
+    text2 = readFileSync38(path2, "utf8");
   } catch (e) {
     throw new ConfigError(`Cannot read config ${path2}: ${e.message}`);
   }
@@ -49990,6 +50325,7 @@ var HANDLERS = {
   "hook pre-deploy": hookPreDeploy,
   facts: factsCmd,
   "cost record": costRecord,
+  "cost show": costShow,
   "third-party check": thirdPartyCheck,
   install: installCmd,
   "profile add": profileAddCmd,
