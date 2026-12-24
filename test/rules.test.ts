@@ -140,6 +140,32 @@ describe('checkRequest', () => {
       'The period has no working day',
     );
   });
+
+  const earlyMessage = 'Start date must be no earlier than 2026-12-28 (7 days before today)';
+
+  it.each([
+    ['7 days ago', '2026-12-28'],
+    ['yesterday', '2027-01-03'],
+    ['today', '2027-01-04'],
+  ])('accepts a start %s', (_name, startDate) => {
+    expect(() => checkRequest({ ...good, startDate }, today)).not.toThrow();
+  });
+
+  it('refuses a start 8 days ago, also when the leave ends after today', () => {
+    expect(() => checkRequest({ ...good, startDate: '2026-12-27' }, today)).toThrow(new ValidationError(earlyMessage));
+  });
+
+  it('counts the 7 days from the UTC date, for half a day too', () => {
+    const half = { personId: 1, startDate: '2026-12-28', endDate: '2026-12-28', dayPart: 'morning' };
+    expect(() => checkRequest(half, new Date('2027-01-04T23:59:59Z'))).not.toThrow();
+    expect(() => checkRequest(half, new Date('2027-01-05T00:00:00Z'))).toThrow(
+      'Start date must be no earlier than 2026-12-29 (7 days before today)',
+    );
+  });
+
+  it('reports an early start before an end that is before the start', () => {
+    expect(() => checkRequest({ ...good, startDate: '2026-12-27', endDate: '2026-12-20' }, today)).toThrow(earlyMessage);
+  });
 });
 
 describe('checkPeriod', () => {

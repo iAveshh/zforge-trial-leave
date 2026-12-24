@@ -147,7 +147,8 @@ describe('LeaveStore', () => {
   });
 
   it('lists the requests that overlap a period', () => {
-    const store = newStore();
+    // The earliest request starts on 1 December 2026, so the clock must not be past 8 December.
+    const store = new LeaveStore(openDatabase(':memory:', migrations).db, () => new Date('2026-12-01T12:00:00Z'));
     let personId = 0; // a new person each time, since one person's requests may not overlap
     const add = (startDate: string, endDate: string) => store.addRequest({ personId: ++personId, startDate, endDate }).id;
     add('2026-12-30', '2026-12-31');
@@ -174,6 +175,14 @@ describe('LeaveStore', () => {
     const store = newStore();
     expect(() => store.addRequest({ personId: 99, startDate: '2027-01-04', endDate: '2027-01-04' })).toThrow(
       ValidationError,
+    );
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('stores nothing for a start more than 7 days ago', () => {
+    const store = newStore();
+    expect(() => store.addRequest({ personId: 1, startDate: '2026-12-27', endDate: '2027-01-08' })).toThrow(
+      'Start date must be no earlier than 2026-12-28 (7 days before today)',
     );
     expect(store.listRequests()).toEqual([]);
   });
@@ -263,7 +272,7 @@ describe('LeaveStore', () => {
 
   const storeWithStatuses = (...stored: [status: string, startDate: string, endDate: string][]) => {
     const { db } = openDatabase(':memory:', migrations);
-    const store = new LeaveStore(db);
+    const store = new LeaveStore(db, today);
     for (const [status, startDate, endDate] of stored) {
       const { id } = store.addRequest({ personId: 1, startDate, endDate });
       db.prepare('UPDATE leave_requests SET status = ? WHERE id = ?').run(status, id);
