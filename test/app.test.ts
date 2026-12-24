@@ -788,6 +788,52 @@ describe('API', () => {
     expect(await (await request('/api/requests?personId=2')).json()).toEqual([two]);
   });
 
+  it('lists the requests of one team, by start date and then id', async () => {
+    const later = store.addRequest({ personId: 2, startDate: monday(1), endDate: monday(1) });
+    store.addRequest({ personId: 4, ...week });
+    const first = store.addRequest({ personId: 1, ...week });
+    const second = store.addRequest({ personId: 3, ...week });
+    const response = await request('/api/requests?team=Maple');
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual([first, second, later]);
+  });
+
+  it('combines team with personId', async () => {
+    const maple = store.addRequest({ personId: 2, ...week });
+    store.addRequest({ personId: 4, ...week });
+    const inside = await request('/api/requests?team=Maple&personId=2');
+    expect(inside.status).toBe(200);
+    expect(await inside.json()).toEqual([maple]);
+    const outside = await request('/api/requests?team=Maple&personId=4');
+    expect(outside.status).toBe(200);
+    expect(await outside.json()).toEqual([]);
+  });
+
+  it.each(['Birch', '', 'maple', '%20Maple', 'Maple%20'])('lists nothing for the team %j', async (team) => {
+    store.addRequest({ personId: 1, ...week });
+    const response = await request(`/api/requests?team=${team}`);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual([]);
+  });
+
+  it('percent-decodes the team name', async () => {
+    const one = store.addRequest({ personId: 1, ...week });
+    expect(await (await request('/api/requests?team=M%61ple')).json()).toEqual([one]);
+  });
+
+  it('refuses a malformed personId when team is given', async () => {
+    const response = await request('/api/requests?team=Maple&personId=abc');
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: 'personId must be a positive whole number' });
+  });
+
+  it('takes the first team when it is given twice', async () => {
+    const maple = store.addRequest({ personId: 1, ...week });
+    const cedar = store.addRequest({ personId: 4, ...week });
+    expect(await (await request('/api/requests?team=Maple&team=Cedar')).json()).toEqual([maple]);
+    expect(await (await request('/api/requests?team=Cedar&team=Maple')).json()).toEqual([cedar]);
+  });
+
   it('lists more than 50 requests, all or for one person', async () => {
     for (let i = 0; i < 51; i++) store.addRequest({ personId: 1, startDate: monday(i), endDate: monday(i) });
     for (const path of ['/api/requests', '/api/requests?personId=1']) {
