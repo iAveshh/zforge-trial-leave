@@ -49,6 +49,25 @@ describe('calendar page', () => {
     expect(styles).toContain('@media (min-width: 40rem), print {');
   });
 
+  const printBlock = /@media print \{[\s\S]*?\n  \}/;
+
+  it('hides the month links and the calendar page header on paper only', async () => {
+    const styles = await stylesOf('/calendar?month=2027-01');
+    const print = printBlock.exec(styles)?.[0] ?? '';
+    expect(print).toContain('.months { display: none; }');
+    expect(print).toContain('body:has(.calendar) header { display: none; }');
+    expect(styles.indexOf('@media print {')).toBeGreaterThan(styles.indexOf('@media (min-width: 40rem), print {'));
+    const screen = styles.replace(printBlock, '');
+    expect(screen).not.toContain('display: none');
+    expect(screen).not.toContain(':has(');
+  });
+
+  it('leaves the header of other pages on paper', async () => {
+    for (const path of ['/', '/requests/new', '/calendar?month=bad']) {
+      expect((await get(path)).html).not.toContain('class="calendar"');
+    }
+  });
+
   it('shows the current month in UTC', async () => {
     const { status, type, html } = await get('/calendar');
     expect(status).toBe(200);

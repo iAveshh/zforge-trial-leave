@@ -49,6 +49,10 @@ const STYLES = `
     .starts-6 { grid-column-start: 6; }
     .starts-7 { grid-column-start: 7; }
   }
+  @media print {
+    .months { display: none; }
+    body:has(.calendar) header { display: none; }
+  }
   .holidays li { overflow-wrap: anywhere; }
   tr.mine { background: #e8f1fb; }
   .you { white-space: nowrap; font-size: 0.85em; font-weight: 600; }
