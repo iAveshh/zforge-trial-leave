@@ -37,6 +37,8 @@ const STYLES = `
   .names { flex: 1; min-width: 0; list-style: none; margin: 0; padding: 0; }
   .names li { overflow-wrap: anywhere; }
   .weekend { background: #eef1f4; color: #52606d; }
+  .day.holiday { border: 3px double #1f2933; }
+  .holiday-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .day.today { border: 2px solid #0b5cad; }
   @media (min-width: 40rem) {
     .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }

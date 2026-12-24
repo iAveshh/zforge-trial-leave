@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openDatabase } from '../src/db/open.js';
 import { LeaveStore } from '../src/db/store.js';
 import { createApp } from '../src/web/app.js';
+import { calendarPage } from '../src/web/views.js';
 import { migrations } from './helpers.js';
 
 let db: DatabaseSync;
@@ -81,7 +82,37 @@ describe('calendar page', () => {
     expect(days.map((day) => Number(day.label?.split(' ')[1]))).toEqual(Array.from({ length: 31 }, (_, i) => i + 1));
     expect(days[0]?.label).toBe('Fri 1');
     expect(days[30]?.label).toBe('Sun 31');
-    expect(html).toContain('<li class="day starts-5">');
+    expect(html).toContain('<li class="day holiday starts-5">');
+  });
+
+  /** The classes and the content of each day item. */
+  const itemsIn = (html: string) =>
+    [...html.matchAll(/<li class="(day[^"]*)">(<span class="day-label">.*)<\/li>$/gm)].map((match) => ({
+      classes: match[1]!.split(' '),
+      content: match[2]!,
+    }));
+
+  it.each<{ month: string; holidays: [number, string][] }>([
+    { month: '2027-01', holidays: [[1, 'New Year&#39;s Day'], [26, 'Republic Day']] },
+    { month: '2027-03', holidays: [[26, 'Good Friday']] },
+    { month: '2027-12', holidays: [[24, 'Christmas holiday']] },
+    { month: '2027-02', holidays: [] },
+  ])('names and marks the holidays of $month, and no other day', async ({ month, holidays }) => {
+    const items = itemsIn((await get(`/calendar?month=${month}`)).html);
+    const marked = items.flatMap((item, index) => (item.classes.includes('holiday') ? [index + 1] : []));
+    expect(marked).toEqual(holidays.map(([day]) => day));
+    for (const [day, name] of holidays) {
+      expect(items[day - 1]?.content).toContain(`<span class="holiday-name">${name}</span>`);
+    }
+    expect(items.filter((item) => item.content.includes('holiday-name'))).toHaveLength(holidays.length);
+  });
+
+  it('keeps both markings on a weekend holiday and escapes its name', () => {
+    const saturday = { date: '2027-01-02', day: 2, weekday: 6, names: [], holiday: '<b>Test</b>' };
+    const [item] = itemsIn(calendarPage({ year: 2027, month: 1 }, [saturday], [], 1, '2020-01-01'));
+    expect(item?.classes).toEqual(['day', 'weekend', 'holiday', 'starts-6']);
+    expect(item?.content).toContain('<span class="holiday-name">&lt;b&gt;Test&lt;/b&gt;</span>');
+    expect(item?.content).not.toContain('class="names"');
   });
 
   it('names who is away on weekdays and nobody at weekends', async () => {
@@ -89,12 +120,23 @@ describe('calendar page', () => {
     store.addRequest({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-04' });
     const days = daysIn((await get('/calendar?month=2027-01')).html);
     expect(days.filter((day) => day.names.length > 0).map((day) => [day.label, day.names])).toEqual([
-      ['Fri 1', ['Ben Okafor']],
       ['Mon 4', ['Asha Verma', 'Ben Okafor']],
     ]);
     expect(days.filter((day) => day.weekend).map((day) => day.label?.slice(0, 3))).toEqual(
       ['Sat', 'Sun', 'Sat', 'Sun', 'Sat', 'Sun', 'Sat', 'Sun', 'Sat', 'Sun'],
     );
+  });
+
+  it('shows nobody on a holiday, whatever the status of the request', async () => {
+    for (const personId of [1, 2, 3]) store.addRequest({ personId, startDate: '2027-01-25', endDate: '2027-01-27' });
+    const [, second, third] = store.listRequests();
+    store.answerRequest(second!.id, 'approved', 6);
+    store.answerRequest(third!.id, 'declined', 6);
+    const days = daysIn((await get('/calendar?month=2027-01')).html);
+    const namesOn = (label: string) => days.find((day) => day.label === label)?.names;
+    expect(namesOn('Mon 25')).toHaveLength(3);
+    expect(namesOn('Tue 26')).toEqual([]);
+    expect(namesOn('Wed 27')).toHaveLength(3);
   });
 
   it('links to the previous and next month across a year end', async () => {
@@ -148,6 +190,19 @@ describe('calendar page', () => {
     for (let column = 1; column <= 7; column += 1) {
       expect(wide).toContain(`.starts-${column} { grid-column-start: ${column}; }`);
     }
+  });
+
+  it('gives only a holiday a double border, in both layouts', async () => {
+    const { html } = await get('/calendar?month=2027-01');
+    const styles = /<style>([\s\S]*)<\/style>/.exec(html)![1]!;
+    const [narrow = '', wide = ''] = styles.split('@media (min-width: 40rem)');
+    // Two classes beat the single class of .day, so its border in the wide layout does not win.
+    expect(narrow).toContain('.day.holiday { border: 3px double #1f2933; }');
+    expect(narrow).toContain('.holiday-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }');
+    expect(wide).not.toContain('.holiday ');
+    expect(wide).not.toContain('.holiday.');
+    expect(styles.match(/double/g)).toHaveLength(1);
+    expect(styles).toContain('.weekend { background: #eef1f4; color: #52606d; }');
   });
 
   it('is linked from the header of every page, in a header that can wrap', async () => {

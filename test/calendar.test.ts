@@ -86,7 +86,15 @@ describe('who is away', () => {
 
   it('shows the covered days of requests that cross the month', () => {
     const requests = [leave(1, 'Asha', '2026-12-28', '2027-01-04'), leave(2, 'Ben', '2027-01-28', '2027-02-03')];
-    expect(away(requests)).toEqual({ 1: ['Asha'], 4: ['Asha'], 28: ['Ben'], 29: ['Ben'] });
+    expect(away(requests)).toEqual({ 4: ['Asha'], 28: ['Ben'], 29: ['Ben'] });
+  });
+
+  it('shows nobody on a holiday and keeps the days around it', () => {
+    expect(away([leave(1, 'Asha', '2027-01-22', '2027-01-27')])).toEqual({
+      22: ['Asha'],
+      25: ['Asha'],
+      27: ['Asha'],
+    });
   });
 
   it('names a person once per day, in alphabetical order', () => {

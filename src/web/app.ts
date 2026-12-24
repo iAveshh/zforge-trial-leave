@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { LeaveStore, Person } from '../db/store.js';
 import { currentMonth, daysOfMonth, namesAway, parseMonth } from '../leave/calendar.js';
+import { holidayName } from '../leave/holidays.js';
 import { checkPeriod, DecisionError, ValidationError } from '../leave/rules.js';
 import { isSortKey, sortRequests } from '../leave/sort.js';
 import { VERSION } from '../version.js';
@@ -228,7 +229,7 @@ async function handle(
       if (!month) return sendHtml(res, 400, calendarErrorPage(currentMonth(at), people, personId));
       const days = daysOfMonth(month);
       const requests = store.listRequestsBetween(days[0]!.date, days.at(-1)!.date);
-      const filled = days.map((day) => ({ ...day, names: namesAway(day, requests) }));
+      const filled = days.map((day) => ({ ...day, names: namesAway(day, requests), holiday: holidayName(day.date) }));
       return sendHtml(res, 200, calendarPage(month, filled, people, personId, todayUtc(at)));
     }
 
