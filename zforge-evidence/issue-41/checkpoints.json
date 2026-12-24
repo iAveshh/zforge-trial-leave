@@ -1,0 +1,47 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:09:05.607Z",
+    "advisorError": "no advisor tool is available in this run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: title already rendered on the new request page and no test asserts it; criteria cover all three HTML responses; tests-only scope; approving ships no user-visible change. No spec changes needed.",
+    "at": "2026-12-24T01:09:18.855Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:32:31.795Z",
+    "advisorError": "no advisor tool is available in this harness run"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all four criteria covered, expected results match src/web and test/app.test.ts, each task leaves the tree green. No changes made to the plan.",
+    "at": "2026-12-24T01:32:51.956Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:39:59.758Z",
+    "advisorError": "no advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: three title tests cover AC1-3, test and build exit 0 (107 of 107), review and security have no open findings; tests-only change.",
+    "at": "2026-12-24T01:40:22.901Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: tests-only change, sandbox deploy with temporary database and no real hosting; nothing risky or irreversible.",
+    "at": "2026-12-24T01:40:30.469Z"
+  }
+]
