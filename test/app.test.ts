@@ -113,6 +113,18 @@ describe('pages', () => {
     expect(response.status).toBe(400);
     expect(response.headers.get('set-cookie')).toBeNull();
   });
+
+  it.each(['0', '-1', 'abc', '1.5', '', '01', '+1', '%201', '1e3'])('answers 400 to page %j', async (value) => {
+    const response = await request(`/?page=${value}`);
+    expect(response.status).toBe(400);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(await response.text()).toBe('page must be a positive whole number');
+  });
+
+  it('takes the first page value and ignores other parameters', async () => {
+    expect((await request('/?page=1&page=abc&other=x')).status).toBe(200);
+    expect((await request('/?page=abc&page=1')).status).toBe(400);
+  });
 });
 
 describe('API', () => {

@@ -50,8 +50,12 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
   const [path = '', ...query] = (req.url ?? '').split('?');
 
   switch (`${req.method} ${path}`) {
-    case 'GET /':
+    case 'GET /': {
+      const wanted = new URLSearchParams(query.join('?')).get('page');
+      const pageNumber = wanted === null ? 1 : toId(wanted);
+      if (Number.isNaN(pageNumber)) return sendText(res, 400, 'page must be a positive whole number');
       return sendHtml(res, 200, requestListPage(store.listRequests(), store.listPeople(), currentPersonId(req, store)));
+    }
 
     case 'GET /requests/new':
       return sendHtml(res, 200, newRequestPage(store.listPeople(), currentPersonId(req, store)));
