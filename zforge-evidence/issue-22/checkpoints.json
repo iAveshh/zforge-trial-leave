@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE, no spec change needed. Notes for the plan: filter cancelled out of the calendar and fix its comment; update list-page tests expecting a bare pending cell; add the cancel route to the route and error lists in docs/api.md; widen the DecisionError comment.",
     "at": "2026-12-24T02:03:57.333Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:12:50.241Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS with one point: the planned type import in src/web/app.ts would not compile inside an existing import type statement. Fixed by giving the full import line in Task 3. No other problem found by reading the code; tests and build were not run.",
+    "at": "2026-12-24T02:13:26.866Z"
   }
 ]
