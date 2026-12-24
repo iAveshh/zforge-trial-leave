@@ -39,9 +39,22 @@
     "at": "2026-12-24T00:59:14.392Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:04:14.707Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the 413 fix is correct and tested, decision rules match the spec, review.md and security.md agree with the code; 162 tests and the build passed in this stage. Not blocking: demo sign-in (accepted in spec), 375 px layout not viewed, the only manager's own requests stay pending (open question).",
+    "at": "2026-12-24T01:04:37.110Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence is complete and evidence verify passed. Low deploy risk: a sandbox build and health check with a temporary database; no migration, dependency or configuration change, so a revert is enough. The health check does not exercise the decision routes.",
-    "at": "2026-12-24T00:59:18.060Z"
+    "summary": "APPROVE: evidence is complete and evidence verify passed. Low deploy risk: sandbox build and health check with a temporary database; no migration or dependency change, so a revert is enough. The health check does not exercise the decision routes; the recorded test output is re-recorded by the workflow.",
+    "at": "2026-12-24T01:04:40.785Z"
   }
 ]

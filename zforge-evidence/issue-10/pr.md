@@ -9,12 +9,12 @@ Leave requests stayed pending for ever because nobody could answer them.
 - A manager sees Approve and Decline buttons on the list page next to each pending request of another person. Employees see none.
 - New JSON route `POST /api/requests/<id>/decision` and new page route `POST /requests/<id>/decision`. On the page route the actor is the person acted as.
 - One store method holds the rules for both: manager only, never your own request, and only while pending.
-- The API route requires the content type application/json.
+- The API route requires the content type application/json and answers its errors as JSON, including a body that is too large.
 - README updated. No database migration and no dependency change.
 
 ## How verified
 
-The workflow ran `npm test` (161 tests passed) and `npm run build` (exit 0). A code review of the diff reported no findings, and a manual security review found nothing blocking. The pages were not viewed in a browser, so the layout at 375 pixels is not verified.
+`npm test` (162 tests passed) and `npm run build` succeeded on the final code. A code review of the diff reported no findings, and a manual security review found nothing blocking. The pages were not viewed in a browser at 375 pixels, so that layout is not verified.
 
 - AC1: test/app.test.ts "shows a manager both buttons for another person's pending request" - passed
 - AC2: test/app.test.ts "shows an employee no button" - passed
@@ -29,7 +29,7 @@ The workflow ran `npm test` (161 tests passed) and `npm run build` (exit 0). A c
 - AC11: test/app.test.ts "answers 400 to a body that is %s" and test/store.test.ts "refuses %s with 400" - passed
 - AC12: test/app.test.ts "takes the actor from the cookie %j, not the form" - passed
 - AC13: test/app.test.ts "answers 415 to the content type %s" and "answers 415 without a content type" - passed
-- AC14: test/app.test.ts "answers 404 to the id %j" and "answers 413 to a body over 16 KB on %s" - passed
+- AC14: test/app.test.ts "answers 404 to the id %j", "answers 413 to a body over 16 KB on %s" and "answers 413 with a JSON error to a body over 16 KB" - passed
 - AC15: test/app.test.ts "page decisions" refusal tests for 400, 403, 404 and 409 - passed
 - AC16: test/app.test.ts "shows a manager both buttons for another person's pending request" and "escapes the name in the button label" - passed
 - AC17: test/app.test.ts "lets the buttons wrap inside the table" checks only the CSS rule; the layout was not viewed - not verified
