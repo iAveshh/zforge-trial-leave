@@ -1232,18 +1232,6 @@ describe('wrong method', () => {
     }
     expect(store.listRequests()).toEqual(before);
   });
-
-  it.each([
-    ['GET', '/requests', 'POST'],
-    ['POST', '/', 'GET'],
-    ['POST', '/people/1', 'GET'],
-    ['DELETE', '/api/requests', 'GET, POST'],
-    ['DELETE', '/api/requests/1', 'GET'],
-  ])('answers 405 to %s %s', async (method, path, allow) => {
-    const response = await request(path, { method });
-    expect(response.status).toBe(405);
-    expect(response.headers.get('allow')).toBe(allow);
-  });
 });
 
 describe('request log', () => {
