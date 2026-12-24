@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { openDatabase } from '../src/db/open.js';
 import { LeaveStore } from '../src/db/store.js';
 import { DecisionError, ValidationError } from '../src/leave/rules.js';
@@ -83,6 +83,20 @@ describe('LeaveStore', () => {
     store.addRequest({ personId: 2, startDate: '2027-02-01', endDate: '2027-02-02' });
     expect(store.listRequests().map((r) => r.personId)).toEqual([2, 1]);
     expect(store.listRequests({ personId: 1 }).map((r) => r.startDate)).toEqual(['2027-03-01']);
+  });
+
+  it('reads the unfiltered list in the order of the start date index', () => {
+    const { db } = openDatabase(':memory:', migrations);
+    const prepare = vi.spyOn(db, 'prepare');
+    new LeaveStore(db, today).listRequests();
+    expect(prepare).toHaveBeenCalledTimes(1);
+    const [sql] = prepare.mock.calls[0]!;
+    prepare.mockRestore();
+
+    const plan = db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all().map((row) => String(row.detail));
+    expect(plan.join('\n')).toMatch(/USING (COVERING )?INDEX leave_requests_start_date_id\b/);
+    expect(plan.join('\n')).not.toMatch(/TEMP B-TREE/);
+    db.close();
   });
 
   it('lists the requests that have a day in the period', () => {
