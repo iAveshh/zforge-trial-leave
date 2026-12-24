@@ -230,6 +230,12 @@ describe('coming holidays', () => {
   it('lets a long name wrap on a narrow page', async () => {
     expect(await newPage()).toContain('.holidays li { overflow-wrap: anywhere; }');
   });
+
+  it('shows the holidays heading smaller than the page title', async () => {
+    const html = await newPage();
+    const size = (tag: string) => Number(new RegExp(`${tag} \\{ font-size: ([\\d.]+)rem; \\}`).exec(html)?.[1]);
+    expect(size('h2')).toBeLessThan(size('h1'));
+  });
 });
 
 describe('the rest', () => {

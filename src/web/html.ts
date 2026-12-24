@@ -15,6 +15,7 @@ const STYLES = `
   header, main { max-width: 40rem; margin: 0 auto; padding: 0.75rem; }
   header { border-bottom: 1px solid #d9e0e6; }
   h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.15rem; }
   a { color: #0b5cad; }
   nav { display: flex; gap: 1rem; }
   form.picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
