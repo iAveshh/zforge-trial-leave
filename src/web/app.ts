@@ -69,8 +69,8 @@ function logRequest(req: IncomingMessage, res: ServerResponse, log: (line: strin
   });
 }
 
-/** Today's ISO date in UTC. */
-const todayUtc = () => new Date().toISOString().slice(0, 10);
+/** The ISO date of a moment, or of the present, in UTC. */
+const todayUtc = (at: Date = new Date()) => at.toISOString().slice(0, 10);
 
 /** The person named by the act_as cookie, if that person exists. This is a demo sign-in, not security. */
 function chosenPersonId(req: IncomingMessage, people: Person[]): number | undefined {
@@ -178,14 +178,16 @@ async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, 
     case 'GET /calendar': {
       // get() returns the first value when month is given more than once.
       const wanted = new URLSearchParams(query).get('month');
-      const month = wanted === null ? currentMonth(now()) : parseMonth(wanted);
+      // One reading of the clock, so that the month shown and the day marked agree at midnight.
+      const at = now();
+      const month = wanted === null ? currentMonth(at) : parseMonth(wanted);
       const people = store.listPeople();
       const personId = currentPersonId(req, people);
-      if (!month) return sendHtml(res, 400, calendarErrorPage(currentMonth(now()), people, personId));
+      if (!month) return sendHtml(res, 400, calendarErrorPage(currentMonth(at), people, personId));
       const days = daysOfMonth(month);
       const requests = store.listRequestsBetween(days[0]!.date, days.at(-1)!.date);
       const filled = days.map((day) => ({ ...day, names: namesAway(day, requests) }));
-      return sendHtml(res, 200, calendarPage(month, filled, people, personId));
+      return sendHtml(res, 200, calendarPage(month, filled, people, personId, todayUtc(at)));
     }
 
     case 'GET /requests/new': {
