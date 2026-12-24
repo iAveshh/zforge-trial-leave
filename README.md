@@ -56,9 +56,7 @@ Set them as environment variables.
 | `GET /favicon.svg` | the icon of the browser tab, as SVG |
 | `GET /favicon.ico` | redirects (303) to `/favicon.svg` |
 
-A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 366 calendar days. It can start at most 730 days after today (UTC). It is refused if it shares a calendar day, weekends included, with another request of the same person that is not declined; a morning and an afternoon of the same day do not overlap. Dates are `YYYY-MM-DD`, handled in UTC.
-
-A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 90 calendar days. It can start at most 730 days after today (UTC). It is refused if it shares a calendar day, weekends included, with another request of the same person that is not declined. Dates are `YYYY-MM-DD`, handled in UTC.
+A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 90 calendar days. It can start at most 730 days after today (UTC). It is refused if it shares a calendar day, weekends included, with another request of the same person that is not declined; a morning and an afternoon of the same day do not overlap. Dates are `YYYY-MM-DD`, handled in UTC.
 
 A known path asked with a method it does not serve gets status 405 with an `Allow` header naming the methods it does serve, and `{"error":"Method not allowed"}` under `/api/` or a plain-text `Method not allowed` elsewhere. `HEAD` and `OPTIONS` are the exception: they still get 404. An unknown path gets status 404, with `{"error":"Not found"}` under `/api/` and a plain-text `Not found` elsewhere.
 
