@@ -33,6 +33,10 @@ tiers:
     - tier: high
       labels:
         - "risk:high"
+    # A low-risk change only waits for the approval of its spec, and is not deployed (gates.low).
+    - tier: low
+      labels:
+        - "risk:low"
 advisor:
   enabled: true
 # The AI reviewer reviews each change after verify (docs/workflow.md, "AI review"); more agent runs per change. false turns it off.
