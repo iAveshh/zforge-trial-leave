@@ -211,4 +211,13 @@ describe('calendar page', () => {
     expect(html).toContain('<h1>March 2027</h1>');
     expect(marked(html)).toEqual({ today: ['Wed 31'], word: ['Wed 31'] });
   });
+
+  it('gives today a border that the wide grid does not override', async () => {
+    const { html } = await get('/calendar');
+    const styles = /<style>([\s\S]*)<\/style>/.exec(html)![1]!;
+    const [narrow = '', wide = ''] = styles.split('@media (min-width: 40rem)');
+    // Two classes outrank the .day border inside the media query, so one rule serves both widths.
+    expect(narrow).toContain('.day.today { border: 2px solid #0b5cad; }');
+    expect(wide).not.toContain('today');
+  });
 });
