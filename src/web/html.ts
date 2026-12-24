@@ -37,6 +37,9 @@ const STYLES = `
   .names { flex: 1; min-width: 0; list-style: none; margin: 0; padding: 0; }
   .names li { overflow-wrap: anywhere; }
   .weekend { background: #eef1f4; color: #52606d; }
+  .day.holiday { border: 3px double #1f2933; }
+  .holiday-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .day.today { border: 2px solid #0b5cad; }
   @media (min-width: 40rem) {
     .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
     .day { flex-direction: column; gap: 0.25rem; min-height: 5rem; padding: 0.3rem; border: 1px solid #d9e0e6; font-size: 0.85rem; }
@@ -52,6 +55,12 @@ const STYLES = `
   .holidays li { overflow-wrap: anywhere; }
   tr.mine { background: #e8f1fb; }
   .you { white-space: nowrap; font-size: 0.85em; font-weight: 600; }
+  .status { display: inline-block; padding: 0 0.3em; border-radius: 0.4em; overflow-wrap: anywhere; }
+  .status-pending, .status-approved, .status-declined { white-space: nowrap; }
+  .status-pending { color: #7a4d00; background: #fdf0c8; }
+  .status-approved { color: #14532d; background: #dcfce7; }
+  .status-declined { color: #8a1c13; background: #fde2e0; }
+  .status-unknown { color: #364152; background: #e4e7eb; }
   @media (max-width: 30rem) {
     table { font-size: 0.75rem; }
     th, td { padding: 0.4rem 0.25rem; }

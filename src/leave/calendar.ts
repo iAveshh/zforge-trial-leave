@@ -1,6 +1,7 @@
 // Months of the calendar, in UTC only, for the years 0000 to 9999.
 
 import { isWeekend } from './days.js';
+import { holidayName } from './holidays.js';
 import type { DayPart } from './rules.js';
 
 export interface Month {
@@ -17,8 +18,8 @@ export interface Day {
   weekday: number;
 }
 
-/** A day of the calendar with the people away on it. */
-export type CalendarDay = Day & { names: string[] };
+/** A day of the calendar with the people away on it, and the name of its holiday if it is one. */
+export type CalendarDay = Day & { names: string[]; holiday?: string | undefined };
 
 export function parseMonth(text: string): Month | undefined {
   const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(text);
@@ -54,11 +55,11 @@ export interface Absence {
 }
 
 /**
- * The people away on a day, once each, in alphabetical order of name. Nobody at a weekend. Declined requests do not
+ * The people away on a day, once each, in alphabetical order of name. Nobody at a weekend or on a holiday. Declined requests do not
  * count. A person away for one half only gets ", morning" or ", afternoon" after the name.
  */
 export function namesAway(day: Day, requests: Absence[]): string[] {
-  if (isWeekend(day.weekday)) return [];
+  if (isWeekend(day.weekday) || holidayName(day.date) !== undefined) return [];
   const people = new Map<number, { name: string; parts: Set<DayPart | null> }>();
   for (const request of requests) {
     if (request.status === 'declined' || request.startDate > day.date || day.date > request.endDate) continue;
