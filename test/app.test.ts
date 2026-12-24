@@ -141,6 +141,35 @@ describe('API', () => {
     expect(await response.json()).toEqual(store.listRequests()[0]);
   });
 
+  it.each(['holiday', 'sick', 'other'])('adds and returns the type %s', async (type) => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...week, type }));
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ type });
+    expect(await (await request('/api/requests')).json()).toMatchObject([{ type }]);
+  });
+
+  it('adds a request without a type as holiday', async () => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...week }));
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ type: 'holiday' });
+  });
+
+  it.each([null, '', 'Sick', 7])('refuses the type %j and stores nothing', async (type) => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...week, type }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: 'Type must be holiday, sick or other' });
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it.each([
+    [{ personId: 1, endDate: 'x' }, 'End date must be a real date as YYYY-MM-DD'],
+    [{ personId: 99 }, 'Type must be holiday, sick or other'],
+  ])('reports one error for a bad type with %j', async (wrong, error) => {
+    const response = await postJson(JSON.stringify({ ...week, type: 'x', ...wrong }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error });
+  });
+
   it.each([
     ['bad JSON', '{"personId":'],
     ['an empty body', ''],

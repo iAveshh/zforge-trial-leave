@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
@@ -135,5 +135,17 @@ describe('openDatabase', () => {
     expect(second.applied).toEqual([]);
     expect(second.db.prepare('SELECT id FROM leave_requests').all()).toHaveLength(1);
     second.db.close();
+  });
+
+  it('gives the requests of the previous version the type holiday and changes nothing else', () => {
+    const db = new DatabaseSync(':memory:');
+    const first = readFileSync(join(migrations, '001_first.sql'), 'utf8');
+    migrate(db, tempFolder({ '001_first.sql': first }));
+    db.exec("INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (2, '2027-01-04', '2027-01-08')");
+    const before = db.prepare('SELECT * FROM leave_requests').all();
+
+    expect(migrate(db, migrations)).toContain('002_add_leave_type.sql');
+    expect(db.prepare('SELECT * FROM leave_requests').all()).toEqual([{ ...before[0], type: 'holiday' }]);
+    expect(() => db.exec("UPDATE leave_requests SET type = 'vacation'")).toThrow(/CHECK/);
   });
 });

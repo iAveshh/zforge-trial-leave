@@ -42,6 +42,14 @@ describe('LeaveStore', () => {
     expect(store.listRequests({ personId: 1 }).map((r) => r.startDate)).toEqual(['2027-03-01']);
   });
 
+  it('stores the type, holiday when none is given', () => {
+    const store = newStore();
+    const week = { personId: 1, startDate: '2027-01-04', endDate: '2027-01-08' };
+    expect(store.addRequest({ ...week, type: 'sick' }).type).toBe('sick');
+    expect(store.addRequest(week).type).toBe('holiday');
+    expect(store.listRequests().map((r) => r.type)).toEqual(['sick', 'holiday']);
+  });
+
   it('refuses an unknown person', () => {
     const store = newStore();
     expect(() => store.addRequest({ personId: 99, startDate: '2027-01-04', endDate: '2027-01-04' })).toThrow(

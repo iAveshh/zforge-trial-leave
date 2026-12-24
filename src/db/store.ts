@@ -1,6 +1,6 @@
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
 import { countLeaveDays } from '../leave/days.js';
-import { checkRequest, ValidationError } from '../leave/rules.js';
+import { checkRequest, type LeaveType, ValidationError } from '../leave/rules.js';
 
 export interface Person {
   id: number;
@@ -14,13 +14,14 @@ export interface LeaveRequest {
   personName: string;
   startDate: string;
   endDate: string;
+  type: LeaveType;
   status: string;
   createdAt: string;
   days: number;
 }
 
 const SELECT_REQUESTS = `
-  SELECT r.id, r.person_id, p.name, r.start_date, r.end_date, r.status, r.created_at
+  SELECT r.id, r.person_id, p.name, r.start_date, r.end_date, r.type, r.status, r.created_at
   FROM leave_requests r JOIN people p ON p.id = r.person_id`;
 
 function toPerson(row: Record<string, SQLOutputValue>): Person {
@@ -36,6 +37,7 @@ function toRequest(row: Record<string, SQLOutputValue>): LeaveRequest {
     personName: String(row.name),
     startDate,
     endDate,
+    type: row.type as LeaveType,
     status: String(row.status),
     createdAt: String(row.created_at),
     days: countLeaveDays(startDate, endDate),
@@ -55,11 +57,11 @@ export class LeaveStore {
   }
 
   addRequest(input: unknown): LeaveRequest {
-    const { personId, startDate, endDate } = checkRequest(input);
+    const { personId, startDate, endDate, type } = checkRequest(input);
     if (!this.getPerson(personId)) throw new ValidationError(`No person has the id ${personId}`);
     const { lastInsertRowid } = this.db
-      .prepare('INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (?, ?, ?)')
-      .run(personId, startDate, endDate);
+      .prepare('INSERT INTO leave_requests (person_id, start_date, end_date, type) VALUES (?, ?, ?, ?)')
+      .run(personId, startDate, endDate, type);
     return toRequest(this.db.prepare(`${SELECT_REQUESTS} WHERE r.id = ?`).get(lastInsertRowid)!);
   }
 
