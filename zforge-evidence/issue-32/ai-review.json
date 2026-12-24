@@ -1,0 +1,102 @@
+{
+  "round": 3,
+  "codeSig": "0740a833aac0f207e8984c2837de868edc0cd4bfb3f9dbf97732b4886072bdd3",
+  "at": "2026-12-24T01:34:37.979Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "PR description",
+      "title": "The list page reads the people list four times, not three, when nobody is chosen",
+      "body": "F​ixed: the GET / case now reads the people once and passes the array to both helpers, and the description says so.",
+      "status": "fixed",
+      "evidence": "src/web/app.ts:58 `const people = store.listPeople();`; chosenPersonId and currentPersonId take `people: Person[]`; test 'reads the people once for the list page with the cookie' is part of the passing run (114/114).",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
+    }
+  ],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "b23bb449cb25fe68262a783d28483fac5de35634560efa0e3350a7345edbbf7e",
+      "at": "2026-12-24T01:08:47.512Z",
+      "open": [
+        "PR description\u0000The list page reads the people list four times, not three, when nobody is chosen"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "a0bf42aa91520c1f41e9866880d1143262ed8f8cc09a107f37e7b08d707f29da",
+      "at": "2026-12-24T01:12:35.043Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "0740a833aac0f207e8984c2837de868edc0cd4bfb3f9dbf97732b4886072bdd3",
+      "at": "2026-12-24T01:34:37.979Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires 'you' after the name on each own row. GET / with act_as=2 (200): both Ben Okafor rows read 'Ben Okafor &lt;span class=\"you\">you&lt;/span>' (src/web/views.ts:14)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires a different background. With act_as=2 both own rows are &lt;tr class=\"mine\">; served CSS has tr.mine { background: #e8f1fb; } on a #fff page. Marked view not screenshotted (screenshot takes no cookie)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "With act_as=2 the Carla Mendes row is a plain &lt;tr> without 'you'. Same name: views.ts:12 matches personId; test 'matches by person id, not by name' is in test/app.test.ts and the suite passed (114/114)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires no mark without the cookie. GET / with no cookie (200): all three rows are plain &lt;tr> with no 'you' span."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires no mark for an unknown person. GET / with act_as=99 and with act_as=abc (200): all three rows are plain &lt;tr> with no 'you' span."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Requires the same order. GET / without a cookie and with act_as=2 both list 2027-01-04 (Ben), 2027-01-05 (Carla), 2027-01-07 (Ben)."
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:40:06.894Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Applied its non-blocking points: refuse control characters in a note, own wrap rule for the note, emoji counting and wrapping in the acceptance criteria, update the README migration example.",
+    "at": "2026-12-24T00:40:40.666Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:47:04.625Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the plan covers all spec requirements and 11 acceptance criteria, tests first, in a sensible order, no blocking gap. Minor notes, no change made: the form tests send NUL but no line break (form and API share one check, covered by rule and API tests); npm run build does not type-check test files.",
+    "at": "2026-12-24T00:47:31.573Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:57:00.996Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all 11 acceptance criteria have code and tests, recorded test and build run exit 0 (144 tests), no blocking finding in review.md or security.md. Non-blocking: /security-review not permitted and no dependency audit; wrapping not checked in a browser; U+2028, U+2029 and bidi characters accepted per spec; notes visible to anyone who can reach the server.",
+    "at": "2026-12-24T00:57:14.516Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:02:22.443Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: diff matches the spec and the d-1 answer, no blocking finding in review.md or security.md. npm test (146) and build passed in this run; the workflow's recorded run (144) predates the last commits and is rerun after this run. Not checked: browser layout of the list fix and hint; no dependency audit.",
+    "at": "2026-12-24T01:02:47.054Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:36:14.274Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: diff matches the spec and the d-1 answer, docs/api.md matches the code, no blocking finding in review.md or security.md. npm test (146) and build passed on commit 80c8b00; the workflow reruns them after this run. Known limits: 375 pixel layout not checked, no dependency audit, U+2028, U+2029 and bidi characters accepted per spec, notes readable by anyone who can reach the server.",
+    "at": "2026-12-24T01:36:45.547Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE, on condition the workflow's test rerun passes on the final commit: deploy is a sandbox with a temporary database, the migration only adds a nullable column and is the only 002 file. Roll back by reverting code and keeping the migration file. The health check does not exercise the note column. Notes are readable by anyone who can reach the server.",
+    "at": "2026-12-24T01:36:47.971Z"
+  }
+]

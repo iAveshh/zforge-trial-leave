@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, write
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { tempFolder } from './helpers.js';
+import { newestMigration, tempFolder } from './helpers.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -24,9 +24,9 @@ function deploy(project: string, environment?: string) {
 }
 
 /** Starts the built server and waits until it says where it listens. */
-async function start(project: string, databaseFile: string) {
-  const child: ChildProcess = spawn(process.execPath, ['dist/server.js'], {
-    cwd: project,
+async function start(project: string, databaseFile: string, cwd = project) {
+  const child: ChildProcess = spawn(process.execPath, [join(project, 'dist', 'server.js')], {
+    cwd,
     env: { ...process.env, PORT: '0', HOST: '127.0.0.1', DATABASE_FILE: databaseFile },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -50,6 +50,47 @@ async function start(project: string, databaseFile: string) {
   return { url, stop, output: () => output };
 }
 
+/** Builds a copy of the project, then copies only what the app needs to run, with the given version. */
+function copyBuiltApp(version: unknown): string {
+  const project = copyProject();
+  expect(spawnSync('npm run build', { cwd: project, shell: true }).status).toBe(0);
+  const app = tempFolder();
+  for (const name of ['dist', 'db', 'package.json']) {
+    cpSync(join(project, name), join(app, name), { recursive: true });
+  }
+  const file = join(app, 'package.json');
+  writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), version }));
+  return app;
+}
+
+describe('copied app', { timeout: 60_000 }, () => {
+  it('shows the version of its own package.json from any working directory', async () => {
+    const app = copyBuiltApp('9.9.9-<copy>');
+    const elsewhere = tempFolder();
+    const server = await start(app, join(elsewhere, 'leave.db'), elsewhere);
+    const health = await fetch(`${server.url}/health`);
+    expect(health.status).toBe(200);
+    expect(await health.json()).toEqual({ ok: true, version: '9.9.9-<copy>', schema: newestMigration });
+    const page = await (await fetch(`${server.url}/`)).text();
+    expect(page).toContain('<footer>Version 9.9.9-&lt;copy&gt;</footer>');
+    await server.stop('SIGTERM');
+  });
+
+  // undefined leaves the field out of the file.
+  it.each([undefined, '', 1])('does not start when the version is %j', (version) => {
+    const app = copyBuiltApp(version);
+    const elsewhere = tempFolder();
+    const result = spawnSync(process.execPath, [join(app, 'dist', 'server.js')], {
+      cwd: elsewhere,
+      env: { ...process.env, PORT: '0', HOST: '127.0.0.1', DATABASE_FILE: join(elsewhere, 'leave.db') },
+      encoding: 'utf8',
+      timeout: 20_000,
+    });
+    expect(result.status, result.stderr).toBe(1);
+    expect(result.stderr).toContain('package.json has no "version" string');
+  });
+});
+
 describe('server', { timeout: 60_000 }, () => {
   it.each(['SIGTERM', 'SIGINT'] as const)('keeps requests over a stop with %s', async (signal) => {
     const project = copyProject();
@@ -63,6 +104,7 @@ describe('server', { timeout: 60_000 }, () => {
       body: JSON.stringify({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-08' }),
     });
     expect(added.status).toBe(201);
+    await vi.waitFor(() => expect(first.output()).toMatch(/Z POST \/api\/requests 201 \d+ms\n/));
     const code = await first.stop(signal);
     // Windows ends a process at once on kill, so there is no clean exit to see there.
     if (process.platform !== 'win32') expect(code).toBe(0);

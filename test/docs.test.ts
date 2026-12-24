@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const readFile = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 describe('documentation of the leave type', () => {
   it('describes the request field, the response field and the error in docs/api.md', () => {
-    const api = read('docs/api.md');
+    const api = readFile('docs/api.md');
     expect(api).toContain('| `type` | string | `holiday`, `sick` or `other` |');
     expect(api).toContain('| `type` | string | no |');
     const error = api.indexOf('| 400 | `Type must be holiday, sick or other` |');
@@ -14,8 +14,14 @@ describe('documentation of the leave type', () => {
   });
 
   it('mentions the optional type in the README', () => {
-    const readme = read('README.md');
+    const readme = readFile('README.md');
     expect(readme).toContain('optional `type`');
-    expect(readme).toContain('003_add_reason.sql');
+  });
+});
+
+describe('documents', () => {
+  it.each(['../README.md', '../docs/api.md'])('%s says that the two halves of a day do not overlap', (path) => {
+    const text = readFileSync(new URL(path, import.meta.url), 'utf8');
+    expect(text).toContain('a morning and an afternoon of the same day do not overlap');
   });
 });
