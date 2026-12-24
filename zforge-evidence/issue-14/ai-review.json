@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "744b4bdb09d775a25d594c5bf10431820e85685a53230ec9d2e7b977659967c2",
-  "at": "2026-12-24T01:01:11.474Z",
+  "round": 2,
+  "codeSig": "a4378654eb25c1e6d25a6a1378fdbeb26ebe4d1cbebf75a53648508787adfedf",
+  "at": "2026-12-24T01:35:28.409Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -24,28 +24,41 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "a4378654eb25c1e6d25a6a1378fdbeb26ebe4d1cbebf75a53648508787adfedf",
+      "at": "2026-12-24T01:35:28.409Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "After a POST, GET /api/requests/1 answered 200 with JSON equal to item 1 of GET /api/requests; test 'returns one request as it is in the list' is in test/app.test.ts and the trusted run passed (116/116)."
+      "evidence": "After a POST (201), GET /api/requests/1 answered 200 with JSON equal to the item with id 1 in GET /api/requests (src/web/app.ts:52-58); test 'returns one request as it is in the list' is in the trusted run (116/116 passed)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "GET /api/requests/99 and /123456789012345678901 answered 404 with {\"error\":\"No request has the id &lt;id as sent>\"} (src/web/app.ts:57)."
+      "evidence": "GET /api/requests/99 and /123456789012345678901 answered 404 JSON 'No request has the id &lt;id as sent>' (src/web/app.ts:57)."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "GET /api/requests/abc, /0, /-1, /1.5 and /01 each answered 400 with {\"error\":\"id must be a positive whole number\"}."
+      "evidence": "GET /api/requests/abc, /0, /-1, /1.5 and /01 each answered 400 JSON {\"error\":\"id must be a positive whole number\"}."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "List answered 200, ?personId=2 returned request 1, ?personId=abc answered 400, POST answered 201; those routes are unchanged in src/web/app.ts and addRequest still returns the new row; existing tests passed."
+      "evidence": "GET /api/requests answered 200, ?personId=1 returned request 1, ?personId=abc answered 400, POST answered 201; the route cases are unchanged and addRequest still returns the new row (src/db/store.ts:68); existing tests passed."
     },
     {
       "criterion": 5,
@@ -60,7 +73,7 @@
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "With ?x=1: /api/requests/1 answered 200 with the same body, /99 answered the same 404 and /abc the same 400."
+      "evidence": "With ?x=1: /api/requests/1 answered 200 with the same body, /99 the same 404 and /abc the same 400."
     }
   ]
 }
