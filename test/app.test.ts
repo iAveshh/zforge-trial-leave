@@ -58,6 +58,17 @@ describe('pages', () => {
     expect(html).not.toContain('23:59');
   });
 
+  it('makes the table fit a narrow screen without cutting text', async () => {
+    store.addRequest({ personId: 2, ...week });
+    const html = await (await request('/')).text();
+    const narrow = /@media \(max-width: 30rem\) \{([\s\S]*?)\n  \}/.exec(html)?.[1] ?? '';
+    expect(narrow).toContain('table { font-size: 0.75rem; }');
+    expect(narrow).toContain('th, td { padding: 0.4rem 0.25rem; }');
+    expect(narrow).toContain("th:first-child::after { content: ''; display: block; width: 4.5em; }");
+    expect(html).toContain('.date { white-space: nowrap; }');
+    expect(html).not.toMatch(/overflow(-x|-y)?: *(hidden|clip|auto|scroll)|text-overflow/);
+  });
+
   it('shows a form with a label on every field', async () => {
     const response = await request('/requests/new');
     expect(response.status).toBe(200);
