@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:41:34.613Z",
+    "advisorError": "no advisor tool available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: CONCERNS, nothing blocking. Applied: status '-' decided by res.headersSent in the close listener (abandoned post case); log and routing use the same path cut at '?', so /health#x is logged; noted absolute-form targets, pipelined limit and tests waiting for the line. Left for the spec gate: unknown paths logged as sent; stderr error output unfiltered.",
+    "at": "2026-12-24T00:42:05.032Z"
+  }
+]
