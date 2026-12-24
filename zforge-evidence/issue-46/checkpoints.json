@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:07:30.222Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, no blockers. Applied: AC4 given a concrete fixture (August 2027, three names of at most 20 characters per weekday); print lifts the 40rem width cap on main and footer and starts from concrete cell sizes; AC6 names the invalid-month page. Paper result still needs a print preview.",
+    "at": "2026-12-24T02:07:58.601Z"
+  }
+]
