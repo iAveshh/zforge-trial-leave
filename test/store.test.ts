@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { describe, expect, it, vi } from 'vitest';
+import { migrate } from '../src/db/migrate.js';
 import { openDatabase } from '../src/db/open.js';
 import { LeaveStore } from '../src/db/store.js';
 import { DecisionError, ValidationError } from '../src/leave/rules.js';
-import { migrations } from './helpers.js';
+import { migrations, tempFolder } from './helpers.js';
 
 const today = () => new Date('2027-01-04T12:00:00Z');
 const newStore = () => new LeaveStore(openDatabase(':memory:', migrations).db, today);
@@ -83,6 +87,20 @@ describe('LeaveStore', () => {
     store.addRequest({ personId: 2, startDate: '2027-02-01', endDate: '2027-02-02' });
     expect(store.listRequests().map((r) => r.personId)).toEqual([2, 1]);
     expect(store.listRequests({ personId: 1 }).map((r) => r.startDate)).toEqual(['2027-03-01']);
+  });
+
+  it('reads the unfiltered list in the order of the start date index', () => {
+    const { db } = openDatabase(':memory:', migrations);
+    const prepare = vi.spyOn(db, 'prepare');
+    new LeaveStore(db, today).listRequests();
+    expect(prepare).toHaveBeenCalledTimes(1);
+    const [sql] = prepare.mock.calls[0]!;
+    prepare.mockRestore();
+
+    const plan = db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all().map((row) => String(row.detail));
+    expect(plan.join('\n')).toMatch(/USING (COVERING )?INDEX leave_requests_start_date_id\b/);
+    expect(plan.join('\n')).not.toMatch(/TEMP B-TREE/);
+    db.close();
   });
 
   it('lists the requests that have a day in the period', () => {
@@ -317,5 +335,29 @@ describe('LeaveStore.answerRequest', () => {
     store.answerRequest(id, 'declined', 6);
     expect(refusal(() => store.answerRequest(id, 'approved', 6))).toBe(409);
     expect(store.listRequests()).toMatchObject([{ status: 'declined' }]);
+  });
+});
+
+describe('schemaVersion', () => {
+  it('is the highest recorded number, also when a lower one was applied later', () => {
+    const db = new DatabaseSync(':memory:');
+    const folder = tempFolder({ '001_a.sql': 'CREATE TABLE a (x);', '010_c.sql': 'CREATE TABLE c (x);' });
+    migrate(db, folder);
+    writeFileSync(join(folder, '005_b.sql'), 'CREATE TABLE b (x);');
+    expect(migrate(db, folder)).toEqual(['005_b.sql']);
+    // Both runs can fall in the same second, so make the later time of 005 certain.
+    db.exec("UPDATE schema_migrations SET applied_at = '2999-01-01 00:00:00' WHERE name = '005_b.sql'");
+    expect(new LeaveStore(db).schemaVersion()).toBe(10);
+  });
+
+  it('is 0 without a schema_migrations table', () => {
+    expect(new LeaveStore(new DatabaseSync(':memory:')).schemaVersion()).toBe(0);
+  });
+
+  it('is 0 when the table records nothing', () => {
+    const db = new DatabaseSync(':memory:');
+    migrate(db, tempFolder({ '001_a.sql': 'CREATE TABLE a (x);' }));
+    db.exec('DELETE FROM schema_migrations');
+    expect(new LeaveStore(db).schemaVersion()).toBe(0);
   });
 });

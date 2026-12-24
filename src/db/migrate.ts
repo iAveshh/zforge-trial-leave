@@ -29,6 +29,12 @@ function appliedNames(db: DatabaseSync): Set<string> {
   return new Set(db.prepare('SELECT name FROM schema_migrations').all().map((row) => String(row.name)));
 }
 
+/** The number of the newest migration recorded in the database, or 0 when none is. */
+export function newestApplied(db: DatabaseSync): number {
+  // A recorded name is a file name, so it starts with the migration's number.
+  return Math.max(0, ...[...appliedNames(db)].map((name) => Number.parseInt(name, 10)));
+}
+
 // Comments, strings and quoted names, in which the words below mean nothing.
 const NOT_CODE = /--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|'[^']*'|"[^"]*"|`[^`]*`|\[[^\]]*\]/g;
 
