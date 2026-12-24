@@ -16,9 +16,9 @@ The list of requests does not show at a glance who is away on which day.
 
 ## How verified
 
-`npm test` (145 of 145 passed) and `npm run build` passed. Code review found no bugs. The security review was a manual read of the diff with no findings; no scanner or dependency audit was run.
+`npm test` (145 of 145 passed) and `npm run build` passed after main was merged into the branch. Code review found no bugs. The security review was a manual read of the diff with no findings; no scanner or dependency audit was run.
 
-Not verified: the page was not viewed in a browser, so please look at `/calendar` in a window 375 pixels wide and in a wide one.
+Not verified: the page was not viewed in a window 375 pixels wide, so please look at `/calendar` on a phone or a narrow window.
 
 - AC1: test/calendar-page.test.ts "shows the current month in UTC" - passed
 - AC2: test/calendar-page.test.ts "lists every day of the asked month in order" - passed
@@ -29,7 +29,7 @@ Not verified: the page was not viewed in a browser, so please look at `/calendar
 - AC7: test/calendar-page.test.ts "links to the previous and next month across a year end" - passed
 - AC8: test/calendar-page.test.ts "refuses month" (six values) - passed
 - AC9: test/calendar-page.test.ts "is linked from the header of every page, in a header that can wrap" - passed
-- AC10: manual check at 375 pixels and on a wide screen; only the CSS and markup are tested - not verified
+- AC10: manual check at 375 pixels; only the CSS and markup are tested - not verified
 - AC11: test/calendar-page.test.ts "shows a name holding HTML as text" - passed
 - AC12: test/calendar-page.test.ts "has no link past the ends of the range" - passed
 - AC13: test/calendar-page.test.ts "lets the first month decide" - passed
@@ -41,4 +41,4 @@ Low to moderate: a read-only page. The main risk is date handling at month and y
 
 ## Out of scope
 
-Changing leave from the calendar, a week view, public holidays and half days.
+Changing leave from the calendar, a week view, public holidays and half days. Leaving out declined and cancelled requests is left to a later ticket.

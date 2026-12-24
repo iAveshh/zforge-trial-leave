@@ -39,9 +39,22 @@
     "at": "2026-12-24T00:48:05.294Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:34:19.601Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: 145 tests and the build pass, SQL dates are bound, names are escaped, month input is validated, no blocking defect. Not blocking: criterion 10 (375 pixel layout) was not viewed and the security review was manual with no scanner.",
+    "at": "2026-12-24T01:34:40.536Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: the evidence is present and nothing in the deploy is irreversible; the sandbox deploy uses a temporary database with no real hosting, and there is no migration or new setting. The workflow test rerun after commit 9cc2f04 must pass before deploy. The health check does not exercise /calendar, which the tests cover.",
-    "at": "2026-12-24T00:48:14.199Z"
+    "summary": "APPROVE: evidence is complete and nothing is irreversible; the sandbox deploy uses a temporary database, and there is no migration, setting or new dependency. Rollback is a revert. The workflow test rerun on the merged head must pass before deploy; the health check does not exercise /calendar, which the tests cover.",
+    "at": "2026-12-24T01:34:44.371Z"
   }
 ]
