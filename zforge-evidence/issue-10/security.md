@@ -1,6 +1,6 @@
 # Security review of issue-10
 
-Scan performed: manual review of the diff of src, test and README, including commit 639e082 (the 413 fix). /security-review was not used.
+Scan performed: manual review of the diff of src, test, README and docs/api.md against main, up to commit d05c0a5. /security-review was not available in this run (permission denied).
 
 | Item | Result |
 |---|---|
@@ -10,9 +10,9 @@ Scan performed: manual review of the diff of src, test and README, including com
 | Authentication | No real sign-in (existing demo, a non-goal). The API trusts `actorId` and the page trusts the `act_as` cookie, so anyone who can reach the server can act as a manager. Accepted in the spec; the approver should keep it in mind. |
 | Cross-site request forgery | The API requires application/json (415 otherwise) and the change adds no CORS headers. The page form relies on the `SameSite=Lax` cookie; without it the actor falls back to the first person, an employee in the seed data, and gets 403. A page on the same site (not only the same origin) could still post with the cookie. |
 | Input handling | Body limit of 16 KB applies to both routes; path id and actorId must be positive whole numbers; decision is limited to two values. |
-| Error handling (639e082) | The API route catches only the body-too-large error and rethrows anything else. The 413 message is fixed text and reveals nothing internal. |
-| Secrets in code or logs | None added. No new logging. |
-| Dependencies | No change to package.json or the lock file. No migration or configuration change. |
+| Error handling | The API route catches only the body-too-large error and DecisionError and rethrows anything else. Messages are fixed text and reveal nothing internal. |
+| Secrets in code, docs or logs | None added. No new logging. The docs example uses made-up seed data. |
+| Dependencies | This change does not touch package.json, the lock file, migrations or configuration. |
 | Deserialization and command execution | Only JSON.parse, with an object check and two fields read. No command execution. |
 
 No blocking security finding.

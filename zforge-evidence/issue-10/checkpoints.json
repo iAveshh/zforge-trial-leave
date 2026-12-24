@@ -52,9 +52,22 @@
     "at": "2026-12-24T01:04:37.110Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:32:54.733Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: decision rules and route checks match the spec, the new docs/api.md section matches the code, review.md and security.md hold; 162 tests and the build passed in this stage. Not blocking: demo sign-in (accepted in spec), 375 px layout not viewed in a browser.",
+    "at": "2026-12-24T01:33:22.259Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence is complete and evidence verify passed. Low deploy risk: sandbox build and health check with a temporary database; no migration or dependency change, so a revert is enough. The health check does not exercise the decision routes; the recorded test output is re-recorded by the workflow.",
-    "at": "2026-12-24T01:04:40.785Z"
+    "summary": "APPROVE: no migration, dependency or configuration change; the deploy is a sandbox run behind the protected environment and reverting rolls it back. The recorded test result predates this stage; npm test (162) and build passed in this stage and the workflow records them again.",
+    "at": "2026-12-24T01:33:33.790Z"
   }
 ]
