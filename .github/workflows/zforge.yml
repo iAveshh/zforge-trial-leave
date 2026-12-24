@@ -1225,7 +1225,9 @@ jobs:
               echo "::error::the $stage agent run failed (exit status $rc); what it reported follows"
               node -e 'const E=process.env;const S=Object.entries(E).filter(([k,v])=>v&&v.length>=4&&(/TOKEN|KEY|SECRET|PASSWORD/.test(k)||k===E.ZFORGE_CREDENTIAL_ENV)).flatMap((e)=>[e[1],JSON.stringify(e[1]).slice(1,-1)]);const red=(t)=>{const m=[];for(const v of S)for(let i=t.indexOf(v);i>=0;i=t.indexOf(v,i+1))m.push([i,i+v.length]);m.sort((a,b)=>a[0]-b[0]);let o="",at=0;for(const [a,b] of m){if(b<=at)continue;if(a>=at)o+=t.slice(at,a)+"[REDACTED]";at=b}return o+t.slice(at)};const say=(s)=>console.log("agent: "+red(String(s)).replace(/##\[|::|[\u0000-\u001f]/g," ").slice(0,600));const t=require("fs").readFileSync(process.argv[1],"utf8");let o;try{o=[JSON.parse(t)]}catch{o=t.split("\n").map((l)=>{try{return JSON.parse(l)}catch{return null}})}o=o.filter((x)=>x&&typeof x==="object"&&!Array.isArray(x));if(!t.trim())say("no output");else if(!o.length)say("output was not JSON: "+t);else{const b=o.filter((x)=>x.is_error===true||x.type==="error"||x.level==="error"||x.status==="error"||x.error);if(!b.length)say("no error event; the last event was "+JSON.stringify(o[o.length-1].type));for(const x of b.slice(-5))say(JSON.stringify({type:x.type,subtype:x.subtype,status:x.status,error:x.error,errors:x.errors,result:x.is_error?x.result:undefined}))}' "$result" 2> /dev/null || echo "agent: no readable output"
             fi
-            if [ -n "$TDIR" ] && ! tcli cost record --change "$ID" --from "$result" --config "$ZFORGE_CONFIG" --stage "$stage"; then
+            local agent=""
+            if [ "$stage" = ai-fix ] && [ -n "${CI_FIX_RUN:-}" ]; then agent=ci-fix; elif [ "$stage" = ai-fix ] && [ -n "${HUMAN_FIX:-}" ]; then agent=human-fix; fi
+            if [ -n "$TDIR" ] && ! tcli cost record --change "$ID" --from "$result" --config "$ZFORGE_CONFIG" --stage "$stage" ${agent:+--agent "$agent"}; then
               if [ "$bad" -eq 0 ] && [ "$viol" -eq 0 ]; then
                 echo "::error::cost record failed after a successful run"
                 bad=1
@@ -1711,7 +1713,7 @@ jobs:
             local n
             fetch_tip || return 1
             PRT="$(mktemp -d "$RUNNER_TEMP/prt.XXXXXX")" && mkdir "$PRT/$ID" || return 1
-            for n in pr.md spec.md meta.json test-result.json baseline.json network.json; do fgit cat-file blob "refs/remotes/tip:$EV/$n" > "$PRT/$ID/$n" 2> /dev/null || rm -f "$PRT/$ID/$n"; done
+            for n in pr.md spec.md meta.json test-result.json baseline.json cost.json network.json; do fgit cat-file blob "refs/remotes/tip:$EV/$n" > "$PRT/$ID/$n" 2> /dev/null || rm -f "$PRT/$ID/$n"; done
             fgit fetch -q --no-tags "$ORIGIN_URL" "$BASE_SHA" && fgit diff --numstat "$BASE_SHA...$RTIP" -- . ':(exclude)zforge-evidence' > "$PRT/n" 2> /dev/null || rm -f "$PRT/n"
             fgit diff -M -U0 --text --no-color --no-ext-diff --no-textconv "$BASE_SHA...$RTIP" -- . ':(exclude)zforge-evidence' > "$PRT/p" 2> /dev/null || rm -f "$PRT/p"
             tcli pr-body --change "$ID" --evidence-dir "$PRT" --numstat-file "$PRT/n" --patch-file "$PRT/p" --title-out "$PRT/t" --body-out "$PRT/b" --config "$ZFORGE_CONFIG" \
@@ -2983,7 +2985,9 @@ jobs:
               echo "::error::the $stage agent run failed (exit status $rc); what it reported follows"
               node -e 'const E=process.env;const S=Object.entries(E).filter(([k,v])=>v&&v.length>=4&&(/TOKEN|KEY|SECRET|PASSWORD/.test(k)||k===E.ZFORGE_CREDENTIAL_ENV)).flatMap((e)=>[e[1],JSON.stringify(e[1]).slice(1,-1)]);const red=(t)=>{const m=[];for(const v of S)for(let i=t.indexOf(v);i>=0;i=t.indexOf(v,i+1))m.push([i,i+v.length]);m.sort((a,b)=>a[0]-b[0]);let o="",at=0;for(const [a,b] of m){if(b<=at)continue;if(a>=at)o+=t.slice(at,a)+"[REDACTED]";at=b}return o+t.slice(at)};const say=(s)=>console.log("agent: "+red(String(s)).replace(/##\[|::|[\u0000-\u001f]/g," ").slice(0,600));const t=require("fs").readFileSync(process.argv[1],"utf8");let o;try{o=[JSON.parse(t)]}catch{o=t.split("\n").map((l)=>{try{return JSON.parse(l)}catch{return null}})}o=o.filter((x)=>x&&typeof x==="object"&&!Array.isArray(x));if(!t.trim())say("no output");else if(!o.length)say("output was not JSON: "+t);else{const b=o.filter((x)=>x.is_error===true||x.type==="error"||x.level==="error"||x.status==="error"||x.error);if(!b.length)say("no error event; the last event was "+JSON.stringify(o[o.length-1].type));for(const x of b.slice(-5))say(JSON.stringify({type:x.type,subtype:x.subtype,status:x.status,error:x.error,errors:x.errors,result:x.is_error?x.result:undefined}))}' "$result" 2> /dev/null || echo "agent: no readable output"
             fi
-            if [ -n "$TDIR" ] && ! tcli cost record --change "$ID" --from "$result" --config "$ZFORGE_CONFIG" --stage "$stage"; then
+            local agent=""
+            if [ "$stage" = ai-fix ] && [ -n "${CI_FIX_RUN:-}" ]; then agent=ci-fix; elif [ "$stage" = ai-fix ] && [ -n "${HUMAN_FIX:-}" ]; then agent=human-fix; fi
+            if [ -n "$TDIR" ] && ! tcli cost record --change "$ID" --from "$result" --config "$ZFORGE_CONFIG" --stage "$stage" ${agent:+--agent "$agent"}; then
               if [ "$bad" -eq 0 ] && [ "$viol" -eq 0 ]; then
                 echo "::error::cost record failed after a successful run"
                 bad=1
@@ -3377,7 +3381,9 @@ jobs:
             comment "Zforge: the deploy ran (exit $DRC) but deploy.json could not be persisted. See the workflow logs."
             exit 1
           fi
-          if [ "$DRC" -eq 0 ]; then comment "Zforge: deployed (see zforge-evidence/$ID/deploy.json)."; else comment "Zforge: the deploy failed (exit $DRC); see zforge-evidence/$ID/deploy.json."; fi
+          SPEND="$(tcli cost show --change "$ID" --config "$ZFORGE_CONFIG" 2> /dev/null || true)"
+          [ -z "$SPEND" ] || SPEND=$'\n\n'"$SPEND"
+          if [ "$DRC" -eq 0 ]; then comment "Zforge: deployed (see zforge-evidence/$ID/deploy.json).$SPEND"; else comment "Zforge: the deploy failed (exit $DRC); see zforge-evidence/$ID/deploy.json.$SPEND"; fi
           exit "$DRC"
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
       - name: Upload the evidence artifact
