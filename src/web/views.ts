@@ -25,7 +25,7 @@ export function requestListPage(
     .join('\n');
   const body =
     requests.length === 0
-      ? '<p>No leave requests yet.</p>'
+      ? '<p>No leave requests yet. <a href="/requests/new">Add a new request</a>.</p>'
       : `<table>
 <thead><tr>${column('name', 'Name')}${column('start', 'Dates')}${column('days', 'Days')}<th>Status</th></tr></thead>
 <tbody>
