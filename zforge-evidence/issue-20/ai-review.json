@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "a3275cc6bd958eb93cf57e025526f092c4b99387e3549a2e2c73b00293848b62",
-  "at": "2026-12-24T01:06:35.948Z",
+  "round": 2,
+  "codeSig": "f4d1f4fc2da1dbb4bc6ee10cf3a0a0718d327ed9eebba8e129a967f132cba5cf",
+  "at": "2026-12-24T01:39:44.317Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -21,12 +21,25 @@
     "passed": 6,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "a3275cc6bd958eb93cf57e025526f092c4b99387e3549a2e2c73b00293848b62",
       "at": "2026-12-24T01:06:35.948Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "f4d1f4fc2da1dbb4bc6ee10cf3a0a0718d327ed9eebba8e129a967f132cba5cf",
+      "at": "2026-12-24T01:39:44.317Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -41,12 +54,12 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Needs one line with time, method, path, status, ms. app.log shows one per request, e.g. '2026-12-24T01:00:54.531Z GET /api/people 200 1ms' (src/web/app.ts:55); 12 non-health requests, 12 lines."
+      "evidence": "Needs one line with time, method, path, status, ms. app.log has one for each of the 10 non-health requests, e.g. '2026-12-24T01:39:06.732Z GET /api/people 200 1ms' (src/web/app.ts:55)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Needs standard output by default. createApp defaults log to console.log (src/web/app.ts:134), src/server.ts:14 passes none; lines appear in the running app's log; test/server.test.ts:66 reads stdout and passed."
+      "evidence": "Needs stdout by default. createApp defaults to console.log (src/web/app.ts:134), src/server.ts:14 passes none; lines appear in the running app's log; test/server.test.ts:66 reads stdout; 110/110 passed."
     },
     {
       "criterion": 3,
@@ -56,22 +69,22 @@
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Needs the sent status. app.log shows 303, 400, 404 and 413 matching the responses; 500 is covered by test 'logs the status that was sent' (test/app.test.ts:215-231), in a suite that passed (110/110)."
+      "evidence": "Needs the sent status. app.log shows 303, 400 and 404 matching the responses; 413 and 500 are covered by 'logs the status that was sent' (test/app.test.ts:215-232), in the trusted run that passed 110/110."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Needs no line for GET /health. GET /health and GET /health?from=monitor returned 200 and left no line; the later POST /health 404 was logged (src/web/app.ts:49)."
+      "evidence": "Needs no line for GET /health. GET /health and GET /health?from=monitor returned 200 and left no line; POST /health 404 was logged (src/web/app.ts:49)."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Needs no marker in lines. MARKER7f3a was sent in a form body, JSON body, query and cookies (including act_as); no line in app.log contains it."
+      "evidence": "Needs no marker in lines. MARKER7f3a was sent in form bodies, a JSON body, queries and cookies (including act_as); no line in app.log contains it."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Needs '-' when c​losed before a response. src/web/app.ts:54 uses res.headersSent; test 'logs - as the status when the client leaves before an answer' (test/app.test.ts:252) passed in the trusted run. The review tools cannot abort a request."
+      "evidence": "Needs '-' if c​losed before a response. src/web/app.ts:54 uses res.headersSent; test 'logs - as the status when the client leaves before an answer' (test/app.test.ts:252) passed in the trusted run. The review tools cannot abort a request."
     }
   ]
 }
