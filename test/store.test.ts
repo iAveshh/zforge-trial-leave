@@ -112,4 +112,42 @@ describe('LeaveStore', () => {
       'from 2027-01-04 to 2027-01-08',
     );
   });
+
+  const storeWithStatuses = (...stored: [status: string, startDate: string, endDate: string][]) => {
+    const { db } = openDatabase(':memory:', migrations);
+    const store = new LeaveStore(db);
+    for (const [status, startDate, endDate] of stored) {
+      const { id } = store.addRequest({ personId: 1, startDate, endDate });
+      db.prepare('UPDATE leave_requests SET status = ? WHERE id = ?').run(status, id);
+    }
+    return store;
+  };
+
+  it('accepts days of declined requests', () => {
+    const store = storeWithStatuses(
+      ['declined', '2027-01-04', '2027-01-08'],
+      ['declined', '2027-01-11', '2027-01-15'],
+    );
+    store.addRequest({ personId: 1, startDate: '2027-01-07', endDate: '2027-01-12' });
+    expect(store.listRequests()).toHaveLength(3);
+  });
+
+  it.each(['pending', 'approved'])('refuses days of a request with the status %s', (status) => {
+    const store = storeWithStatuses([status, '2027-01-04', '2027-01-08']);
+    expect(() => store.addRequest({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-08' })).toThrow(
+      ValidationError,
+    );
+    expect(store.listRequests()).toHaveLength(1);
+  });
+
+  it('names the request that is not declined when a declined one overlaps too', () => {
+    const store = storeWithStatuses(
+      ['declined', '2027-01-04', '2027-01-08'],
+      ['pending', '2027-01-18', '2027-01-22'],
+    );
+    expect(() => store.addRequest({ personId: 1, startDate: '2027-01-07', endDate: '2027-01-19' })).toThrow(
+      'from 2027-01-18 to 2027-01-22',
+    );
+    expect(store.listRequests()).toHaveLength(2);
+  });
 });

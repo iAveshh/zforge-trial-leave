@@ -61,7 +61,7 @@ export class LeaveStore {
     const other = this.db
       .prepare(
         `SELECT start_date, end_date FROM leave_requests
-         WHERE person_id = ? AND start_date <= ? AND end_date >= ?
+         WHERE person_id = ? AND status <> 'declined' AND start_date <= ? AND end_date >= ?
          ORDER BY start_date, id LIMIT 1`,
       )
       .get(personId, endDate, startDate);
