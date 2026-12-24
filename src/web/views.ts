@@ -7,6 +7,7 @@ export function requestListPage(requests: LeaveRequest[], people: Person[], curr
     .map(
       (request) => `<tr>
 <td>${escapeHtml(request.personName)}</td>
+<td>${escapeHtml(request.type)}</td>
 <td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span></td>
 <td>${escapeHtml(request.days)}</td>
 <td>${escapeHtml(request.status)}</td>
@@ -17,7 +18,7 @@ export function requestListPage(requests: LeaveRequest[], people: Person[], curr
     requests.length === 0
       ? '<p>No leave requests yet.</p>'
       : `<table>
-<thead><tr><th>Name</th><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
+<thead><tr><th>Name</th><th>Type</th><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>

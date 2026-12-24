@@ -59,6 +59,14 @@ describe('pages', () => {
     }
   });
 
+  it('shows the type of each request in a column that fits a narrow screen', async () => {
+    store.addRequest({ personId: 2, ...week, type: 'sick' });
+    const html = await (await request('/')).text();
+    expect(html).toContain('<th>Name</th><th>Type</th><th>Dates</th>');
+    expect(html).toContain('<td>Ben Okafor</td>\n<td>sick</td>');
+    expect(html).toContain('@media (max-width: 30rem) { table { font-size: 0.875rem; } }');
+  });
+
   it('offers the three types with holiday chosen', async () => {
     const html = await (await request('/requests/new')).text();
     expect(html).toContain('<select id="type" name="type">');
