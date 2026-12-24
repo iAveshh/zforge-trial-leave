@@ -1,4 +1,5 @@
 import type { LeaveRequest, Person } from '../db/store.js';
+import { DEFAULT_LEAVE_TYPE, isLeaveType, LEAVE_TYPES } from '../leave/rules.js';
 import { type CalendarDay, formatMonth, type Month, nextMonth, previousMonth } from '../leave/calendar.js';
 import { isIsoDate, isWeekend } from '../leave/days.js';
 import type { SortKey } from '../leave/sort.js';
@@ -35,7 +36,7 @@ function pageLink(to: number, text: string, { sort, filtered }: ListView): strin
 const pagingNav = (links: string[]) =>
   links.length === 0 ? '' : `\n<nav aria-label="Pages">${links.join(' ')}</nav>`;
 
-function filterForm(people: Person[], sort: SortKey = 'start', filteredId?: number): string {
+function filterForm(people: Person[], sort: SortKey, filteredId?: number): string {
   const options = people
     .map((person) => {
       const selected = person.id === filteredId ? ' selected' : '';
@@ -50,8 +51,28 @@ ${kept}<label for="filter-person">Show requests of</label>
 </form>`;
 }
 
+/** The statuses with their own colour. Only these, and "unknown", ever reach the class attribute. */
+const KNOWN_STATUSES = ['pending', 'approved', 'declined'];
+
+function statusLabel(status: string): string {
+  const kind = KNOWN_STATUSES.includes(status) ? status : 'unknown';
+  return `<span class="status status-${kind}">${escapeHtml(status)}</span>`;
+}
+
+/** Says in a button's accessible name which request it acts on. */
+function whichRequest(request: LeaveRequest): string {
+  const half = request.dayPart === null ? '' : `, ${request.dayPart}`;
+  return `${request.personName}, ${request.startDate} to ${request.endDate}${half}`;
+}
+
+function cancelForm(request: LeaveRequest): string {
+  const label = escapeHtml(`Cancel ${whichRequest(request)}`);
+  return `
+<form class="decide" method="post" action="/requests/${request.id}/cancel"><button type="submit" aria-label="${label}">Cancel</button></form>`;
+}
+
 function decisionForm(request: LeaveRequest): string {
-  const which = `${request.personName}, ${request.startDate} to ${request.endDate}`;
+  const which = whichRequest(request);
   const button = (value: string, label: string) =>
     `<button type="submit" name="decision" value="${value}" aria-label="${escapeHtml(`${label} ${which}`)}">${label}</button>`;
   return `
@@ -83,6 +104,7 @@ export function requestListPage(
   const isManager = people.find((person) => person.id === currentPersonId)?.role === 'manager';
   const canAnswer = (request: LeaveRequest) =>
     isManager && request.status === 'pending' && request.personId !== currentPersonId;
+  const canCancel = (request: LeaveRequest) => request.status === 'pending' && request.personId === currentPersonId;
   const teams = new Map(people.map((person) => [person.id, person.team]));
   const rows = requests
     .map((request) => {
@@ -91,9 +113,10 @@ export function requestListPage(
       return `<tr${mine ? ' class="mine"' : ''}>
 <td><a href="/people/${escapeHtml(request.personId)}">${escapeHtml(request.personName)}</a>${mine ? ' <span class="you">you</span>' : ''}</td>
 <td>${escapeHtml(teams.get(request.personId) ?? '')}</td>
+<td>${escapeHtml(request.type)}</td>
 <td>${period(request)}${note}</td>
 <td>${escapeHtml(request.days)}</td>
-<td>${escapeHtml(request.status)}${canAnswer(request) ? decisionForm(request) : ''}</td>
+<td>${statusLabel(request.status)}${canAnswer(request) ? decisionForm(request) : ''}${canCancel(request) ? cancelForm(request) : ''}</td>
 <td><span class="date">${escapeHtml(request.createdAt.slice(0, 10))}</span></td>
 </tr>`;
     })
@@ -102,8 +125,8 @@ export function requestListPage(
   const body =
     requests.length === 0
       ? `<p>${none}</p>`
-      : `<table>
-<thead><tr>${column('name', 'Name')}<th>Team</th>${column('start', 'Dates')}${column('days', 'Days')}<th>Status</th><th>Asked on</th></tr></thead>
+      : `<table class="requests">
+<thead><tr>${column('name', 'Name')}<th>Team</th><th>Type</th>${column('start', 'Dates')}${column('days', 'Days')}<th>Status</th><th>Asked on</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>
@@ -116,8 +139,8 @@ ${rows}
 }
 
 /** The list page for a filter that cannot be applied: the message and the form, no list. */
-export function filterErrorPage(message: string, people: Person[], currentPersonId: number): string {
-  const body = `<p class="error" role="alert">${escapeHtml(message)}</p>\n${filterForm(people)}`;
+export function filterErrorPage(message: string, people: Person[], currentPersonId: number, sort: SortKey): string {
+  const body = `<p class="error" role="alert">${escapeHtml(message)}</p>\n${filterForm(people, sort)}`;
   return page('Leave requests', body, people, currentPersonId);
 }
 
@@ -132,6 +155,7 @@ export function personPage(
     .reverse()
     .map(
       (request) => `<tr>
+<td>${escapeHtml(request.type)}</td>
 <td>${period(request)}</td>
 <td>${escapeHtml(request.days)}</td>
 <td>${escapeHtml(request.status)}</td>
@@ -142,7 +166,7 @@ export function personPage(
     requests.length === 0
       ? '<p>No leave requests yet.</p>'
       : `<table>
-<thead><tr><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
+<thead><tr><th>Type</th><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>
@@ -172,7 +196,7 @@ export function newRequestPage(
   people: Person[],
   currentPersonId: number,
   today: string,
-  form: { startDate: string; endDate: string; dayPart: string; note: string; error?: string } = {
+  form: { startDate: string; endDate: string; type?: string; dayPart: string; note: string; error?: string } = {
     startDate: '',
     endDate: '',
     dayPart: '',
@@ -185,6 +209,10 @@ export function newRequestPage(
     const selected = value === form.dayPart ? ' selected' : '';
     return `<option value="${value}"${selected}>${label}</option>`;
   }).join('');
+  const chosen = isLeaveType(form.type) ? form.type : DEFAULT_LEAVE_TYPE;
+  const types = LEAVE_TYPES.map(
+    (type) => `<option value="${type}"${type === chosen ? ' selected' : ''}>${type}</option>`,
+  ).join('');
   const body = `${error}<p>Requesting leave for ${escapeHtml(name)}.</p>
 <form method="post" action="/requests">
 <div class="field">
@@ -194,6 +222,10 @@ export function newRequestPage(
 <div class="field">
 <label for="endDate">Last day</label>
 <input type="date" id="endDate" name="endDate" value="${escapeHtml(form.endDate)}" required>
+</div>
+<div class="field">
+<label for="type">Type</label>
+<select id="type" name="type">${types}</select>
 </div>
 <div class="field">
 <label for="dayPart">Part of the day</label>
@@ -220,14 +252,19 @@ function monthLink(month: Month | undefined, text: string): string {
   return month ? `<a href="/calendar?month=${formatMonth(month)}">${text}</a>` : '';
 }
 
-function dayItem(day: CalendarDay, index: number): string {
+function dayItem(day: CalendarDay, index: number, today: string): string {
   const classes = ['day'];
   if (isWeekend(day.weekday)) classes.push('weekend');
+  if (day.holiday !== undefined) classes.push('holiday');
   // The column of the first day in a week that starts on Monday: 1 to 7.
   if (index === 0) classes.push(`starts-${((day.weekday + 6) % 7) + 1}`);
+  const isToday = day.date === today;
+  if (isToday) classes.push('today');
+  const mark = isToday ? '<span class="today-mark">Today</span>' : '';
   const names = day.names.map((name) => `<li>${escapeHtml(name)}</li>`).join('');
   const list = names ? `<ul class="names">${names}</ul>` : '';
-  return `<li class="${classes.join(' ')}"><span class="day-label">${WEEKDAY_NAMES[day.weekday]} ${day.day}</span>${list}</li>`;
+  const content = day.holiday === undefined ? list : `<span class="holiday-name">${escapeHtml(day.holiday)}</span>`;
+  return `<li class="${classes.join(' ')}"><span class="day-label">${WEEKDAY_NAMES[day.weekday]} ${day.day}</span>${mark}${content}</li>`;
 }
 
 export function calendarPage(
@@ -235,11 +272,12 @@ export function calendarPage(
   days: CalendarDay[],
   people: Person[],
   currentPersonId: number,
+  today: string,
 ): string {
   const title = `${MONTH_NAMES[month.month - 1]} ${formatMonth(month).slice(0, 4)}`;
   const body = `<p class="months">${monthLink(previousMonth(month), 'Previous month')} ${monthLink(nextMonth(month), 'Next month')}</p>
 <ol class="calendar">
-${days.map(dayItem).join('\n')}
+${days.map((day, index) => dayItem(day, index, today)).join('\n')}
 </ol>`;
   return page(title, body, people, currentPersonId);
 }
