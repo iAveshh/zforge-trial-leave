@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:51:03.619Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Notes: JSON 404 for a wrong method on a known path goes beyond a literal reading of the ticket (kept, listed as open question for the approver); HEAD has no body (AC2 reworded); DELETE /api/requests needs its own content-type and body test in the build.",
+    "at": "2026-12-24T00:51:17.862Z"
+  }
+]
