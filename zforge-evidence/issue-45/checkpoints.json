@@ -24,5 +24,31 @@
     "source": "reviewer-subagent",
     "summary": "CONCERNS, non-blocking: all nine criteria covered, expected strings match the implementation, order leaves the tree green. One defect: the query-string route test would pass before the route existed. Fixed by also asserting two events in the answer.",
     "at": "2026-12-24T01:34:56.085Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:42:55.468Z",
+    "advisorError": "no advisor tool on this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-9 are met, the name is escaped and folded correctly, no blocking problem. Its one nit, a missing space in days.ts, was fixed afterwards with tests and build passing. Disclosed limits: the feed was not tried in a calendar program, an empty feed has no component, the security review was manual.",
+    "at": "2026-12-24T01:43:30.162Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:43:37.731Z",
+    "advisorError": "no advisor tool on this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the evidence is complete and nothing is irreversible; the route only reads, with no schema, data or dependency change. If really hosted, calendar programs may keep copies of names and dates that are already readable through the API. The feed was not tried in a calendar program.",
+    "at": "2026-12-24T01:43:55.891Z"
   }
 ]
