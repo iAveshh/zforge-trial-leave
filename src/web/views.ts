@@ -1,16 +1,22 @@
 import type { LeaveRequest, Person } from '../db/store.js';
 import { escapeHtml, page } from './html.js';
 
-export function requestListPage(requests: LeaveRequest[], people: Person[], currentPersonId: number): string {
+export function requestListPage(
+  requests: LeaveRequest[],
+  people: Person[],
+  currentPersonId: number,
+  chosenPersonId: number | undefined,
+): string {
   const rows = requests
-    .map(
-      (request) => `<tr>
-<td>${escapeHtml(request.personName)}</td>
+    .map((request) => {
+      const mine = request.personId === chosenPersonId;
+      return `<tr${mine ? ' class="mine"' : ''}>
+<td>${escapeHtml(request.personName)}${mine ? ' <span class="you">you</span>' : ''}</td>
 <td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span></td>
 <td>${escapeHtml(request.days)}</td>
 <td>${escapeHtml(request.status)}</td>
-</tr>`,
-    )
+</tr>`;
+    })
     .join('\n');
   const body =
     requests.length === 0

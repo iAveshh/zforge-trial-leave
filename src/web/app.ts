@@ -39,19 +39,30 @@ function redirect(res: ServerResponse, location: string, headers: Record<string,
 /** A positive whole number written in digits, or NaN. */
 const toId = (text: string) => (/^[1-9]\d*$/.test(text) ? Number(text) : NaN);
 
-/** The person named by the act_as cookie, or else the first one. This is a demo sign-in, not security. */
-function currentPersonId(req: IncomingMessage, store: LeaveStore): number {
+/** The person named by the act_as cookie, if that person exists. This is a demo sign-in, not security. */
+function chosenPersonId(req: IncomingMessage, store: LeaveStore): number | undefined {
   const cookie = /(?:^|;\s*)act_as=(\d+)(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
-  const people = store.listPeople();
-  return (people.find((person) => person.id === Number(cookie)) ?? people[0]!).id;
+  return store.listPeople().find((person) => person.id === Number(cookie))?.id;
+}
+
+/** The chosen person, or else the first one. */
+function currentPersonId(req: IncomingMessage, store: LeaveStore): number {
+  return chosenPersonId(req, store) ?? store.listPeople()[0]!.id;
 }
 
 async function handle(store: LeaveStore, req: IncomingMessage, res: ServerResponse): Promise<void> {
   const [path = '', ...query] = (req.url ?? '').split('?');
 
   switch (`${req.method} ${path}`) {
-    case 'GET /':
-      return sendHtml(res, 200, requestListPage(store.listRequests(), store.listPeople(), currentPersonId(req, store)));
+    case 'GET /': {
+      const page = requestListPage(
+        store.listRequests(),
+        store.listPeople(),
+        currentPersonId(req, store),
+        chosenPersonId(req, store),
+      );
+      return sendHtml(res, 200, page);
+    }
 
     case 'GET /requests/new':
       return sendHtml(res, 200, newRequestPage(store.listPeople(), currentPersonId(req, store)));

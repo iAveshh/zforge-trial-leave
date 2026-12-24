@@ -5,6 +5,7 @@ import { openDatabase } from '../src/db/open.js';
 import { LeaveStore } from '../src/db/store.js';
 import { createApp } from '../src/web/app.js';
 import { escapeHtml } from '../src/web/html.js';
+import { requestListPage } from '../src/web/views.js';
 import { migrations } from './helpers.js';
 
 let db: DatabaseSync;
@@ -112,6 +113,61 @@ describe('pages', () => {
     const response = await postForm('/act-as', { personId });
     expect(response.status).toBe(400);
     expect(response.headers.get('set-cookie')).toBeNull();
+  });
+});
+
+describe('marking my own requests', () => {
+  /** The table rows of the list page, without the heading row. */
+  const rows = async (cookie: string) => {
+    const html = await (await request('/', { headers: { cookie } })).text();
+    const body = /<tbody>([\s\S]*)<\/tbody>/.exec(html)![1]!;
+    return body.match(/<tr[^>]*>[\s\S]*?<\/tr>/g)!;
+  };
+
+  const marked = '<tr class="mine">\n<td>Ben Okafor <span class="you">you</span></td>';
+
+  /** Two requests of person 2, one of person 3 and one of person 1. */
+  const addRequests = () => {
+    store.addRequest({ personId: 2, startDate: '2027-01-04', endDate: '2027-01-04' });
+    store.addRequest({ personId: 3, startDate: '2027-01-05', endDate: '2027-01-05' });
+    store.addRequest({ personId: 1, startDate: '2027-01-06', endDate: '2027-01-06' });
+    store.addRequest({ personId: 2, startDate: '2027-01-07', endDate: '2027-01-07' });
+  };
+
+  it('marks every row of the chosen person and no other', async () => {
+    addRequests();
+    const [first, second, third, last] = await rows('act_as=2');
+    for (const row of [first, last]) expect(row).toContain(marked);
+    for (const row of [second, third]) {
+      expect(row!.startsWith('<tr>')).toBe(true);
+      expect(row).not.toContain('class="you"');
+    }
+  });
+
+  it('matches by person id, not by name', () => {
+    const own = store.addRequest({ personId: 2, ...week });
+    const namesake = { ...own, id: own.id + 1, personId: 7 };
+    const html = requestListPage([own, namesake], store.listPeople(), 2, 2);
+    expect(html.match(/<tr class="mine">/g)).toHaveLength(1);
+    expect(html.match(/<span class="you">/g)).toHaveLength(1);
+  });
+
+  it.each(['', 'act_as=99', 'act_as=abc'])('marks no row with the cookie %j', async (cookie) => {
+    addRequests();
+    store.addRequest({ personId: 1, ...week });
+    for (const row of await rows(cookie)) {
+      expect(row.startsWith('<tr>')).toBe(true);
+      expect(row).not.toContain('class="you"');
+    }
+  });
+
+  it('keeps the order of the rows', async () => {
+    addRequests();
+    const dates = async (cookie: string) =>
+      (await rows(cookie)).map((row) => /<span class="date">([^<]*)<\/span>/.exec(row)![1]);
+    const order = ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07'];
+    expect(await dates('')).toEqual(order);
+    expect(await dates('act_as=2')).toEqual(order);
   });
 });
 
