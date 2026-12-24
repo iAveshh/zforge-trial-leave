@@ -15,8 +15,8 @@ Error bodies of the routes on this page come in two forms:
 | 404 | under `/api/`, JSON `{"error": "Not found"}`; elsewhere, plain text `Not found` | the server has no such path, or the method is `HEAD` or `OPTIONS` and it has no such method and path |
 | 405 | under `/api/`, JSON `{"error": "Method not allowed"}`; elsewhere, plain text `Method not allowed` | the path is served, but not for this method; the `Allow` header names the methods it serves |
 | 413 | plain text `The request body is too large` | the body sent to another `POST` route is over 16384 bytes |
-| 403, 404, 409, 415 | JSON `{"error": "..."}` | the decision route refuses the request; see [its errors](#post-apirequestsiddecision) |
-| 413 | JSON `{"error": "..."}` | the body sent to the decision route is over 16384 bytes |
+| 403, 404, 409, 415 | JSON `{"error": "..."}` | the decision or cancel route refuses the request; see the errors of [the decision route](#post-apirequestsiddecision) and [the cancel route](#post-apirequestsidcancel) |
+| 413 | JSON `{"error": "..."}` | the body sent to the decision or cancel route is over 16384 bytes |
 | 500 | plain text `Something went wrong` | an unexpected failure, such as a database error; the details go to the server log, not to the caller |
 
 The second 404 covers an unknown path, including one with a trailing slash, such as `/api/people/`. A known path asked with another method gets 405 with an `Allow` header, such as `Allow: GET, POST` for `/api/requests`; this does not look at whether the id in the path exists. `HEAD` and `OPTIONS` get no 405: they still get 404, and `Allow` never lists them.
@@ -25,7 +25,7 @@ These are the errors the application sends for these routes; the HTML pages and 
 
 ## The request object
 
-`GET /api/requests`, `GET /api/requests/<id>`, `POST /api/requests` and `POST /api/requests/<id>/decision` answer with request objects.
+`GET /api/requests`, `GET /api/requests/<id>`, `POST /api/requests`, `POST /api/requests/<id>/decision` and `POST /api/requests/<id>/cancel` answer with request objects.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -36,6 +36,7 @@ These are the errors the application sends for these routes; the HTML pages and 
 | `endDate` | string | last day, `YYYY-MM-DD` |
 | `type` | string | `holiday`, `sick` or `other` |
 | `status` | string | `pending` for a new request, then `approved` or `declined` once a manager has answered it |
+| `status` | string | `pending` for a new request, then `approved` or `declined` once a manager has answered it, or `cancelled` once the person has cancelled it |
 | `dayPart` | string or `null` | `morning` or `afternoon` for half a day, `null` for whole days |
 | `note` | string or `null` | the note given with the request, `null` when there is none |
 | `createdAt` | string | time of creation in UTC, `YYYY-MM-DDTHH:MM:SSZ` |
@@ -224,6 +225,7 @@ The size of the body is checked first, then the causes of 400 in the order below
 | 400 | `Note can be at most 200 characters` | the trimmed `note` is longer |
 | 400 | `No person has the id <personId>` | no person has that id; `<personId>` is the number sent |
 | 400 | `This person already has a request from <startDate> to <endDate> that shares a day with this one` | the period shares a calendar day, weekends included, with a request of the same person that is not declined, except that a morning and an afternoon of the same day do not overlap; the dates are those of the conflicting request, the one that starts first if there are several |
+| 400 | `This person already has a request from <startDate> to <endDate> that shares a day with this one` | the period shares a calendar day, weekends included, with a request of the same person that is neither declined nor cancelled; the dates are those of that request, the one that starts first if there are several |
 | 500 | `Something went wrong` | unexpected failure |
 
 **Example**
@@ -301,6 +303,61 @@ Status `200` (after the request in the `POST /api/requests` example was added to
   "startDate": "2027-01-04",
   "endDate": "2027-01-08",
   "status": "approved",
+  "createdAt": "2026-12-24T09:00:00Z",
+  "days": 5
+}
+```
+
+## POST /api/requests/&lt;id&gt;/cancel
+
+A person cancels their own pending request. The request is kept with the status `cancelled`: it no longer blocks a new request for its days and is not shown on the calendar. It cannot be answered, and a cancellation cannot be undone.
+
+**Request fields:**
+
+| Field | Where | Required | Meaning |
+|---|---|---|---|
+| `id` | path | yes | id of the request |
+| `actorId` | body | yes | id of the person whose request it is; a number, the string `"1"` is refused |
+
+The body is a JSON object, and the `Content-Type` header must be `application/json` (parameters such as a charset are allowed). Other fields in the object are ignored.
+
+**Response fields** (200): the updated [request object](#the-request-object).
+
+**Errors:**
+
+The causes are checked in the order below. Only the first failure is reported.
+
+| Status | Message | Cause |
+|---|---|---|
+| 413 | `The request body is too large` | the body is over 16384 bytes |
+| 415 | `The content type must be application/json` | the `Content-Type` header is missing or names another type |
+| 404 | `No such request` | `<id>` is not a positive whole number |
+| 400 | `The body must be JSON` | the body is not valid JSON; an empty body counts |
+| 400 | `The body must be a JSON object` | the JSON is not an object, for example an array, a number or `null` |
+| 400 | `actorId must be a positive whole number` | `actorId` is missing, is not a number, or is not a positive whole number |
+| 404 | `No such request` | no request has that id |
+| 403 | `You can only cancel your own request` | the request belongs to someone else, whatever the role of `actorId`; an id that no person has owns no request |
+| 409 | `Only a pending request can be cancelled` | the request is approved, declined or already cancelled |
+| 500 | `Something went wrong` | unexpected failure |
+
+**Example**
+
+```
+curl -X POST http://127.0.0.1:3000/api/requests/1/cancel -H "Content-Type: application/json" -d '{"actorId": 1}'
+```
+
+Status `200` (after the request in the `POST /api/requests` example was added to a new database):
+
+```json
+{
+  "id": 1,
+  "personId": 1,
+  "personName": "Asha Verma",
+  "startDate": "2027-01-04",
+  "endDate": "2027-01-08",
+  "dayPart": null,
+  "note": "Moving house",
+  "status": "cancelled",
   "createdAt": "2026-12-24T09:00:00Z",
   "days": 5
 }

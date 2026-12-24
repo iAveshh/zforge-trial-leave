@@ -52,6 +52,12 @@ function toRequest(row: Record<string, SQLOutputValue>): LeaveRequest {
   };
 }
 
+function checkActorId(actorId: unknown): asserts actorId is number {
+  if (typeof actorId !== 'number' || !Number.isSafeInteger(actorId) || actorId < 1) {
+    throw new DecisionError(400, 'actorId must be a positive whole number');
+  }
+}
+
 export class LeaveStore {
   constructor(
     private readonly db: DatabaseSync,
@@ -85,7 +91,7 @@ export class LeaveStore {
     const other = this.db
       .prepare(
         `SELECT start_date, end_date FROM leave_requests
-         WHERE person_id = ? AND status <> 'declined' AND start_date <= ? AND end_date >= ?
+         WHERE person_id = ? AND status NOT IN ('declined', 'cancelled') AND start_date <= ? AND end_date >= ?
            AND (? IS NULL OR day_part IS NULL OR day_part = ?)
          ORDER BY start_date, id LIMIT 1`,
       )
@@ -121,10 +127,12 @@ export class LeaveStore {
       .map(toRequest);
   }
 
-  /** The requests with at least one date from first to last, both included. */
+  /** The requests, cancelled ones left out, with at least one date from first to last, both included. */
   listRequestsBetween(first: string, last: string): LeaveRequest[] {
     return this.db
-      .prepare(`${SELECT_REQUESTS} WHERE r.start_date <= ? AND r.end_date >= ? ORDER BY r.start_date, r.id`)
+      .prepare(
+        `${SELECT_REQUESTS} WHERE r.status <> 'cancelled' AND r.start_date <= ? AND r.end_date >= ? ORDER BY r.start_date, r.id`,
+      )
       .all(last, first)
       .map(toRequest);
   }
@@ -134,9 +142,7 @@ export class LeaveStore {
     if (decision !== 'approved' && decision !== 'declined') {
       throw new DecisionError(400, 'The decision must be approved or declined');
     }
-    if (typeof actorId !== 'number' || !Number.isSafeInteger(actorId) || actorId < 1) {
-      throw new DecisionError(400, 'actorId must be a positive whole number');
-    }
+    checkActorId(actorId);
     if (this.getPerson(actorId)?.role !== 'manager') {
       throw new DecisionError(403, 'Only a manager can answer a request');
     }
@@ -151,5 +157,18 @@ export class LeaveStore {
       .run(decision, requestId);
     if (Number(changes) === 0) throw new DecisionError(409, 'The request is already answered');
     return toRequest(find.get(requestId)!);
+  }
+
+  /** Cancels a person's own pending request. All the rules for cancelling are here. */
+  cancelRequest(requestId: number, actorId: unknown): LeaveRequest {
+    checkActorId(actorId);
+    const found = this.getRequest(requestId);
+    if (!found) throw new DecisionError(404, 'No such request');
+    if (found.personId !== actorId) throw new DecisionError(403, 'You can only cancel your own request');
+    const { changes } = this.db
+      .prepare("UPDATE leave_requests SET status = 'cancelled' WHERE id = ? AND status = 'pending'")
+      .run(requestId);
+    if (Number(changes) === 0) throw new DecisionError(409, 'Only a pending request can be cancelled');
+    return this.getRequest(requestId)!;
   }
 }

@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import type { LeaveStore, Person } from '../db/store.js';
+import type { LeaveRequest, LeaveStore, Person } from '../db/store.js';
 import { currentMonth, daysOfMonth, namesAway, parseMonth } from '../leave/calendar.js';
 import { holidayName } from '../leave/holidays.js';
 import { checkPeriod, DecisionError, ValidationError } from '../leave/rules.js';
@@ -90,9 +90,19 @@ const PERSON_PAGE = /^\/people\/([^/]+)$/;
 const PAGE_DECISION = /^\/requests\/([^/]*)\/decision$/;
 const API_REQUEST = /^\/api\/requests\/([^/]+)$/;
 const API_DECISION = /^\/api\/requests\/([^/]*)\/decision$/;
+const PAGE_CANCEL = /^\/requests\/([^/]*)\/cancel$/;
+const API_CANCEL = /^\/api\/requests\/([^/]*)\/cancel$/;
 
-/** The order of the checks: body size, content type, path id, body, then the store's rules. */
-async function answerByApi(store: LeaveStore, req: IncomingMessage, res: ServerResponse, idText: string): Promise<void> {
+/**
+ * A JSON action on one request. The order of the checks: body size, content type, path id, body, then the store's
+ * rules, which `act` applies.
+ */
+async function actByApi(
+  req: IncomingMessage,
+  res: ServerResponse,
+  idText: string,
+  act: (id: number, input: Record<string, unknown>) => LeaveRequest,
+): Promise<void> {
   let body: string;
   try {
     body = await readBody(req);
@@ -114,9 +124,8 @@ async function answerByApi(store: LeaveStore, req: IncomingMessage, res: ServerR
   if (typeof input !== 'object' || input === null || Array.isArray(input)) {
     return sendJson(res, 400, { error: 'The body must be a JSON object' });
   }
-  const { decision, actorId } = input as Record<string, unknown>;
   try {
-    return sendJson(res, 200, store.answerRequest(id, decision, actorId));
+    return sendJson(res, 200, act(id, input as Record<string, unknown>));
   } catch (error) {
     if (!(error instanceof DecisionError)) throw error;
     return sendJson(res, error.status, { error: error.message });
@@ -137,6 +146,20 @@ async function answerByPage(store: LeaveStore, req: IncomingMessage, res: Server
   return redirect(res, '/');
 }
 
+/** The actor is the person acted as. The form has no fields; the body is read for its size limit. */
+async function cancelByPage(store: LeaveStore, req: IncomingMessage, res: ServerResponse, idText: string): Promise<void> {
+  await readBody(req);
+  const id = toId(idText);
+  if (Number.isNaN(id)) return sendText(res, 404, 'No such request');
+  try {
+    store.cancelRequest(id, currentPersonId(req, store.listPeople()));
+  } catch (error) {
+    if (!(error instanceof DecisionError)) throw error;
+    return sendText(res, error.status, error.message);
+  }
+  return redirect(res, '/');
+}
+
 /** The path shapes the router serves, each with its methods. A new route needs its entry here. */
 const KNOWN_PATHS: [RegExp, string][] = [
   [/^\/$/, 'GET'],
@@ -149,10 +172,12 @@ const KNOWN_PATHS: [RegExp, string][] = [
   [/^\/favicon\.(svg|ico)$/, 'GET'],
   [PERSON_PAGE, 'GET'],
   [PAGE_DECISION, 'POST'],
+  [PAGE_CANCEL, 'POST'],
   [/^\/api\/people$/, 'GET'],
   [/^\/api\/requests$/, 'GET, POST'],
   [API_REQUEST, 'GET'],
   [API_DECISION, 'POST'],
+  [API_CANCEL, 'POST'],
 ];
 
 /** For a request no route has answered: 405 on a known path, else 404. HEAD and OPTIONS always get 404. */
@@ -188,9 +213,17 @@ async function handle(
   }
 
   const apiDecision = API_DECISION.exec(path);
-  if (req.method === 'POST' && apiDecision) return answerByApi(store, req, res, apiDecision[1]!);
+  if (req.method === 'POST' && apiDecision) {
+    return actByApi(req, res, apiDecision[1]!, (id, { decision, actorId }) => store.answerRequest(id, decision, actorId));
+  }
+  const apiCancel = API_CANCEL.exec(path);
+  if (req.method === 'POST' && apiCancel) {
+    return actByApi(req, res, apiCancel[1]!, (id, { actorId }) => store.cancelRequest(id, actorId));
+  }
   const pageDecision = PAGE_DECISION.exec(path);
   if (req.method === 'POST' && pageDecision) return answerByPage(store, req, res, pageDecision[1]!);
+  const pageCancel = PAGE_CANCEL.exec(path);
+  if (req.method === 'POST' && pageCancel) return cancelByPage(store, req, res, pageCancel[1]!);
 
   switch (`${req.method} ${path}`) {
     case 'GET /': {
