@@ -1,0 +1,110 @@
+{
+  "round": 2,
+  "codeSig": "3aa96a399deaeb59914eb62248e0214494a213b670ec62b701195b9ee3bbd01b",
+  "at": "2026-12-24T03:49:41.827Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-declined-calendar",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should declined requests also leave the calendar?",
+      "body": "Open question of the spec (zforge-evidence/issue-22/spec.md), not answered yet. This change takes only cancelled requests off the calendar; a declined request still shows the person as away, as before. Options: (a) keep it as it is, which matches the spec's non-goals and this change; (b) also leave declined requests off the calendar, as a change to this pull request or as a separate ticket. The overlap check already ignores both.",
+      "status": "open",
+      "evidence": "src/db/store.ts:123 filters only r.status &lt;> 'cancelled'. In the running app, GET /calendar?month=2027-01 showed Ben Okafor on 25 and 26 Jan (request 4, declined) and nobody on 11 and 12 Jan (request 2, cancelled).",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 11,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "3aa96a399deaeb59914eb62248e0214494a213b670ec62b701195b9ee3bbd01b",
+      "at": "2026-12-24T03:41:16.599Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "3aa96a399deaeb59914eb62248e0214494a213b670ec62b701195b9ee3bbd01b",
+      "at": "2026-12-24T03:49:41.827Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "views.ts:95 requires pending and own. GET / as 2: forms for pending 1 and 2 only, none on approved 3, declined 4 or others'; as 6: only 6; no cookie: only 5. review-e2e-1.png: none on cancelled rows."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "POST /requests/2/cancel as 2 returned 303 with location /; GET /api/requests and review-e2e-1.png of / then showed request 2 listed as cancelled."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "POST /api/requests/1/cancel with actorId 2 (owner) returned 200 with the request object, status cancelled; GET /api/requests/1 returned the same."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Manager 6 on Ben's pending request 1: POST /api/requests/1/cancel 403 and POST /requests/1/cancel 403; GET /api/requests/1 still showed pending."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Approved 3 and declined 4 got 409 on both routes; cancelled 1 got 409 on the JSON route and cancelled 2 got 409 on the page route; GET /api/requests showed statuses unchanged."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "POST /api/requests/999/cancel returned 404 {\"error\":\"No such request\"}; POST /requests/999/cancel returned 404 plain text."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "On request 1: text/plain got 415; {\"actorId\":\"2\"}, [] and truncated JSON got 400; it stayed pending. Missing content type and {} are covered by passing tests in test/app.test.ts 'API cancellation'."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "POST /api/requests/1/decision by 6 and the form POST /requests/2/decision by 6 both returned 409; both requests still showed cancelled in GET /api/requests."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "After cancelling request 2, POST /api/requests for the same person and day returned 201 (id 7); repeating it returned 400 because pending request 7 holds the day. 590 of 590 tests passed."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "GET /calendar?month=2027-01 after cancelling requests 1 and 2 showed no names on 4 and 11 Jan, while pending, approved and declined requests still showed."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "README.md lines 44, 49, 56, 59 and 67 and docs/api.md (status values, error table, overlap cause, new cancel section) describe the routes, the status and the overlap rule; statuses and messages match the app."
+    }
+  ]
+}

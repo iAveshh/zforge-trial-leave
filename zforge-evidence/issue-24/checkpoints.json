@@ -1,0 +1,67 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:52:11.554Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer APPROVE: spec covers the ticket and matches the code. Minor gaps applied: added a criterion for the plain-text 404 paths and noted that switching Acting as still goes to the list. For the plan: test tie order with requests added out of date order, and check long-name wrapping in CSS.",
+    "at": "2026-12-24T00:52:33.601Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:57:47.840Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. All nine criteria are covered, in a sensible order, tests first; reverse ordering with ties, routing and escaping checked against the code. Non-blocking notes: the wrap test only checks the CSS string (check 375px visually if possible), td:first-child wrap also applies to the Dates column (date spans stay nowrap), tests are not type-checked. No change to the plan.",
+    "at": "2026-12-24T00:58:10.419Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:08:33.688Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all nine criteria are covered, 123 of 123 tests pass and the build is clean, inputs are bound or escaped. Non-blocking limits: 375px wrap not checked in a browser; security-review skill, simplify and dependency audit not run; the page shows leave to anyone who can reach the server, as the list and API already do.",
+    "at": "2026-12-24T01:08:55.997Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:33:54.367Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all nine criteria are covered, 123 of 123 tests and the build pass after the merge of main, inputs are escaped or bound. Non-blocking limits: 375px wrap not checked in a browser; security-review skill, simplify and dependency audit not run; the page shows leave to anyone who can reach the server, as the list and API already do.",
+    "at": "2026-12-24T01:34:21.872Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:34:25.256Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is sufficient, nothing irreversible; no migration, schema change or new dependency, rollback is reverting the pull request. The sandbox deploy only checks /health, so the new page rests on the tests.",
+    "at": "2026-12-24T01:34:25.796Z"
+  }
+]

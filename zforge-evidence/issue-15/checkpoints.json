@@ -1,0 +1,67 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:46:04.026Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE, no blocking risk. Added criteria for the repeated parameter, ignored parameters, the error pages and the non-echo, and a differing cookie person. For the plan: assert on each select and on table rows separately; update the README route table.",
+    "at": "2026-12-24T00:46:20.832Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:54:56.348Z",
+    "advisorError": "no advisor tool is available in this harness run"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE; all 10 acceptance criteria mapped, each failing test fails for the stated reason. Note (not blocking): build does not type-check test files; no change to the plan.",
+    "at": "2026-12-24T00:55:26.104Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:03:10.209Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all 10 acceptance criteria implemented and tested, npm test (122 passed) and build exit 0, security conclusions match the code. Notes: security review was manual only; a bad personId on GET / now answers 400 or 404. Reviewer had no shell, so it did not confirm the changed-file list from the diff.",
+    "at": "2026-12-24T01:03:29.449Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:33:09.107Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all 10 acceptance criteria implemented and tested, npm test (122 passed) and build exit 0 in this verify run, security conclusions match the code. Notes: security review was manual only; a bad personId on GET / now answers 400 or 404; 375 px width not tried; the reviewer had no shell, so it did not confirm the changed-file list from the diff.",
+    "at": "2026-12-24T01:33:37.795Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:33:44.078Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete, 122 tests and build passed in this verify run; the sandbox deploy uses a temporary database, so nothing is irreversible; no schema, store or dependency change. Notes: 375 px width not tried, manual security review, the health check has not run yet.",
+    "at": "2026-12-24T01:33:44.914Z"
+  }
+]

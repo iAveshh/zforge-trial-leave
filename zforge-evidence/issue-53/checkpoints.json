@@ -1,0 +1,60 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:06:48.343Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS: design correct; test plan missed the 88-day request in test/store.test.ts and did not cover form, API and every display of a stored longer request. Spec now names all of these and says the old plan document keeps 366.",
+    "at": "2026-12-24T02:07:14.538Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:31:08.383Z",
+    "advisorError": "no advisor tool available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: redrafted spec (90 days, 91 refused) answers the ticket; code, test and doc claims confirmed; criteria testable. No changes needed.",
+    "at": "2026-12-24T03:31:32.895Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:38:10.701Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: two tasks meet criteria 1-5; dates, expected failures and existing tests checked against the code; baseline npm test and npm run build pass. No change to the plan.",
+    "at": "2026-12-24T03:38:45.532Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:48:50.369Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-5 met and tested, review.md and security.md have no open findings; the workflow reruns tests on the final commit.",
+    "at": "2026-12-24T03:49:19.649Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete; no migration, data or dependency change, rollback is a revert. New requests of 91 to 366 days now get 400, named for the approver.",
+    "at": "2026-12-24T03:49:22.070Z"
+  }
+]
