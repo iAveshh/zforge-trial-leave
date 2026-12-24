@@ -24,5 +24,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE of the revised spec (declined requests do not block). Notes for the approver: the exact value declined depends on issue 10 (listed as a risk); a future CHECK constraint would limit the other status used in tests. No change to the spec was needed.",
     "at": "2026-12-24T00:51:02.239Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:57:43.197Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all nine criteria covered, dates and expected failures right, each task leaves the tree green. Suggested also running npm run typecheck, which CI runs; not added because a run may only use npm test, npm run build and npm ci. Plan unchanged.",
+    "at": "2026-12-24T00:58:05.318Z"
   }
 ]
