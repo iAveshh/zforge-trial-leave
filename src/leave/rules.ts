@@ -1,8 +1,7 @@
-import { countLeaveDays, isIsoDate } from './days.js';
+import { countLeaveDays, DAY_MS, isIsoDate } from './days.js';
 
 const MAX_CALENDAR_DAYS = 366;
 const MAX_DAYS_AHEAD = 730;
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /** Input that breaks a rule. The message is shown to the user. */
 export class ValidationError extends Error {
@@ -24,14 +23,14 @@ export function checkRequest(input: unknown, today: Date): { personId: number; s
     throw new ValidationError('End date must be a real date as YYYY-MM-DD');
   }
   const todayDate = today.toISOString().slice(0, 10);
-  const latestStart = new Date(Date.parse(todayDate) + MAX_DAYS_AHEAD * MS_PER_DAY).toISOString().slice(0, 10);
+  const latestStart = new Date(Date.parse(todayDate) + MAX_DAYS_AHEAD * DAY_MS).toISOString().slice(0, 10);
   if (startDate > latestStart) {
     throw new ValidationError(`Start date must be no later than ${latestStart} (${MAX_DAYS_AHEAD} days after today)`);
   }
   if (endDate < startDate) {
     throw new ValidationError('End date must not be before the start date');
   }
-  const calendarDays = (Date.parse(endDate) - Date.parse(startDate)) / MS_PER_DAY + 1;
+  const calendarDays = (Date.parse(endDate) - Date.parse(startDate)) / DAY_MS + 1;
   if (calendarDays > MAX_CALENDAR_DAYS) {
     throw new ValidationError(`A request can cover at most ${MAX_CALENDAR_DAYS} calendar days`);
   }
