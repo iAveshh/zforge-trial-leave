@@ -131,7 +131,7 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
   }
 }
 
-export function createApp(store: LeaveStore, log: (line: string) => void = () => {}): Server {
+export function createApp(store: LeaveStore, log: (line: string) => void = console.log): Server {
   return createServer((req, res) => {
     logRequest(req, res, log);
     handle(store, req, res).catch((error: unknown) => {
