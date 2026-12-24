@@ -1420,6 +1420,44 @@ describe('status labels', () => {
     );
     expect(html).toMatch(/>Approve<\/button><button [^>]*>Decline<\/button><\/form><\/td>/);
   });
+
+  /** The text and background colour of each label, read from the served styles. */
+  const colours = async () => {
+    const html = await listPage('/');
+    return ['pending', 'approved', 'declined', 'unknown'].map((kind) => {
+      const rule = new RegExp(`\\.status-${kind} \\{ color: (#[0-9a-f]{6}); background: (#[0-9a-f]{6}); \\}`).exec(html);
+      expect(rule, kind).not.toBeNull();
+      return { kind, text: rule![1]!, background: rule![2]! };
+    });
+  };
+
+  /** WCAG relative luminance of a #rrggbb colour. */
+  const luminance = (colour: string) => {
+    const [red, green, blue] = [1, 3, 5].map((at) => {
+      const part = parseInt(colour.slice(at, at + 2), 16) / 255;
+      return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
+  };
+
+  it('gives each label its own text and background colour', async () => {
+    const all = await colours();
+    expect(new Set(all.map((colour) => colour.text)).size).toBe(4);
+    expect(new Set(all.map((colour) => colour.background)).size).toBe(4);
+  });
+
+  it('keeps every label at a contrast of at least 4.5 to 1', async () => {
+    for (const { kind, text, background } of await colours()) {
+      const [dark, light] = [luminance(text), luminance(background)].sort((a, b) => a - b);
+      expect((light! + 0.05) / (dark! + 0.05), kind).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('keeps a known label in one piece and lets an unknown one wrap', async () => {
+    const html = await listPage('/');
+    expect(html).toContain('.status { display: inline-block; padding: 0 0.3em; border-radius: 0.4em; overflow-wrap: anywhere; }');
+    expect(html).toContain('.status-pending, .status-approved, .status-declined { white-space: nowrap; }');
+  });
 });
 
 describe('escapeHtml', () => {
