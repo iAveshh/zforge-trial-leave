@@ -40,7 +40,7 @@ Set them as environment variables.
 
 | Route | What it does |
 |---|---|
-| `GET /` | list of requests |
+| `GET /?personId=` | list of requests, all or one person's |
 | `GET /requests/new`, `POST /requests` | form for a new request |
 | `POST /act-as` | choose who you act as (form field `personId`) |
 | `GET /api/people` | the people |
