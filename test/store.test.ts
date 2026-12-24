@@ -258,6 +258,86 @@ describe('LeaveStore', () => {
     );
     expect(store.listRequests()).toHaveLength(2);
   });
+
+  const day = '2027-01-13';
+  const takenDay = `This person already has a request from ${day} to ${day} that shares a day with this one`;
+  const addDay = (store: LeaveStore, dayPart: string | null) =>
+    store.addRequest({ personId: 1, startDate: day, endDate: day, dayPart });
+
+  it.each([
+    ['morning', 'afternoon'],
+    ['afternoon', 'morning'],
+  ])('accepts the other half of a day after the %s', (first, second) => {
+    const store = newStore();
+    addDay(store, first);
+    addDay(store, second);
+    expect(store.listRequests()).toMatchObject([
+      { dayPart: first, days: 0.5 },
+      { dayPart: second, days: 0.5 },
+    ]);
+  });
+
+  it.each(['morning', 'afternoon'])('refuses a second request for the %s', (dayPart) => {
+    const store = newStore();
+    addDay(store, dayPart);
+    expect(() => addDay(store, dayPart)).toThrow(new ValidationError(takenDay));
+    expect(store.listRequests()).toHaveLength(1);
+  });
+
+  it.each([
+    ['morning', '2027-01-11'],
+    ['morning', '2027-01-13'],
+    ['afternoon', '2027-01-15'],
+  ])('refuses the %s of %s inside a week of whole days', (dayPart, date) => {
+    const store = storeWithOneWeek();
+    expect(() => store.addRequest({ personId: 1, startDate: date, endDate: date, dayPart })).toThrow(
+      new ValidationError(taken),
+    );
+    expect(store.listRequests()).toHaveLength(1);
+  });
+
+  it.each(['morning', 'afternoon'])('refuses the %s of a day requested whole', (dayPart) => {
+    const store = newStore();
+    addDay(store, null);
+    expect(() => addDay(store, dayPart)).toThrow(new ValidationError(takenDay));
+    expect(store.listRequests()).toHaveLength(1);
+  });
+
+  it.each([
+    ['morning', day, day],
+    ['afternoon', day, day],
+    ['morning', '2027-01-11', '2027-01-15'],
+    ['afternoon', '2027-01-11', '2027-01-15'],
+  ])('refuses whole days over a %s request (%s to %s)', (dayPart, startDate, endDate) => {
+    const store = newStore();
+    addDay(store, dayPart);
+    expect(() => store.addRequest({ personId: 1, startDate, endDate })).toThrow(new ValidationError(takenDay));
+    expect(store.listRequests()).toHaveLength(1);
+  });
+
+  // The afternoon is stored first, so the other half comes first in the query's order.
+  it.each(['morning', 'afternoon', null])('refuses %j when both halves are stored', (dayPart) => {
+    const store = newStore();
+    addDay(store, 'afternoon');
+    addDay(store, 'morning');
+    expect(() => addDay(store, dayPart)).toThrow(new ValidationError(takenDay));
+    expect(store.listRequests()).toHaveLength(2);
+  });
+
+  it.each(['morning', 'afternoon'])('accepts either half after a declined %s', (declined) => {
+    for (const dayPart of ['morning', 'afternoon']) {
+      const store = newStore();
+      store.answerRequest(addDay(store, declined).id, 'declined', 6);
+      expect(addDay(store, dayPart)).toMatchObject({ dayPart });
+    }
+  });
+
+  it('treats an approved half like a pending one', () => {
+    const store = newStore();
+    store.answerRequest(addDay(store, 'morning').id, 'approved', 6);
+    expect(() => addDay(store, 'morning')).toThrow(new ValidationError(takenDay));
+    expect(addDay(store, 'afternoon')).toMatchObject({ dayPart: 'afternoon' });
+  });
 });
 
 describe('LeaveStore.answerRequest', () => {

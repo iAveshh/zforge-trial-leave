@@ -73,13 +73,15 @@ export class LeaveStore {
     const { personId, startDate, endDate, dayPart, note } = checkRequest(input, this.now());
     if (!this.getPerson(personId)) throw new ValidationError(`No person has the id ${personId}`);
     // Periods include both ends, so they share a calendar day when each starts no later than the other ends.
+    // Two half days with different parts do not conflict. A comparison with NULL is not true, so whole days are named.
     const other = this.db
       .prepare(
         `SELECT start_date, end_date FROM leave_requests
          WHERE person_id = ? AND status <> 'declined' AND start_date <= ? AND end_date >= ?
+           AND (? IS NULL OR day_part IS NULL OR day_part = ?)
          ORDER BY start_date, id LIMIT 1`,
       )
-      .get(personId, endDate, startDate);
+      .get(personId, endDate, startDate, dayPart, dayPart);
     if (other) {
       throw new ValidationError(
         `This person already has a request from ${other.start_date} to ${other.end_date} that shares a day with this one`,
