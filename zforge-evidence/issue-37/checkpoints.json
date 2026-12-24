@@ -63,5 +63,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: criteria 1-4 covered by the tests, security.md matches the files, test-only change. The recorded test failure is from the old 5,000-row assertion; tests pass on current HEAD per this run. spec.md and plan.md are partly out of date after paging, disclosed in review.md.",
     "at": "2026-12-24T03:45:17.704Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:11:50.197Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Verified evidence is complete (npm test 536/536 and build pass, all six criteria evidenced, security review clean, AI review green). The change is tests only. The sandbox deploy runs locally with a temporary database: no real hosting or persistent data, nothing irreversible. Note for the approver: spec.md and plan.md are partly outdated after paging (disclosed in pr.md and review.md), and the page is not made faster.",
+    "at": "2026-12-24T04:12:18.641Z"
   }
 ]
