@@ -72,6 +72,20 @@ describe('LeaveStore', () => {
     expect(ids({})).toEqual([1, 5, 7, 2, 3, 6, 4, 8]);
   });
 
+  it('lists the requests that overlap a period', () => {
+    const store = newStore();
+    let personId = 0; // a new person each time, since one person's requests may not overlap
+    const add = (startDate: string, endDate: string) => store.addRequest({ personId: ++personId, startDate, endDate }).id;
+    add('2026-12-30', '2026-12-31');
+    const intoIt = add('2026-12-31', '2027-01-01');
+    const inside = add('2027-01-11', '2027-01-12');
+    const outOfIt = add('2027-01-29', '2027-02-01');
+    const around = add('2026-12-01', '2027-02-26');
+    add('2027-02-01', '2027-02-02');
+    const found = store.listRequestsBetween('2027-01-01', '2027-01-31').map((r) => r.id);
+    expect(found).toEqual([around, intoIt, inside, outOfIt]);
+  });
+
   it('refuses an unknown person', () => {
     const store = newStore();
     expect(() => store.addRequest({ personId: 99, startDate: '2027-01-04', endDate: '2027-01-04' })).toThrow(

@@ -11,6 +11,11 @@ export function isIsoDate(s: string): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(s);
 }
 
+/** Saturday or Sunday, for a weekday where 0 is Sunday. */
+export function isWeekend(weekday: number): boolean {
+  return weekday === 0 || weekday === 6;
+}
+
 /** Monday to Friday from start to end, both included, without the holidays. */
 export function countLeaveDays(start: string, end: string, holidays: readonly Holiday[] = HOLIDAYS): number {
   const closed = new Set(holidays.map((holiday) => holiday.date));
@@ -18,7 +23,7 @@ export function countLeaveDays(start: string, end: string, holidays: readonly Ho
   for (let time = Date.parse(start); time <= Date.parse(end); time += DAY_MS) {
     const date = new Date(time);
     const weekday = date.getUTCDay();
-    if (weekday !== 0 && weekday !== 6 && !closed.has(date.toISOString().slice(0, 10))) days += 1;
+    if (!isWeekend(weekday) && !closed.has(date.toISOString().slice(0, 10))) days += 1;
   }
   return days;
 }

@@ -102,4 +102,12 @@ export class LeaveStore {
       .all(...values)
       .map(toRequest);
   }
+
+  /** The requests with at least one date from first to last, both included. */
+  listRequestsBetween(first: string, last: string): LeaveRequest[] {
+    return this.db
+      .prepare(`${SELECT_REQUESTS} WHERE r.start_date <= ? AND r.end_date >= ? ORDER BY r.start_date, r.id`)
+      .all(last, first)
+      .map(toRequest);
+  }
 }

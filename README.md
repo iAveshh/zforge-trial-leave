@@ -41,6 +41,7 @@ Set them as environment variables.
 | Route | What it does |
 |---|---|
 | `GET /?sort=&personId=&page=` | list of requests, 50 per page, all or one person's, ordered by `start` (the default), `name` or `days`, ascending; any other order gets 400 |
+| `GET /calendar?month=` | who is away, one month as `YYYY-MM`; without `month`, the current month in UTC |
 | `GET /requests/new`, `POST /requests` | form for a new request |
 | `POST /act-as` | choose who you act as (form field `personId`) |
 | `GET /api/people` | the people |
