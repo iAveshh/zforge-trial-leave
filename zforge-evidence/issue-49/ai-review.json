@@ -1,7 +1,7 @@
 {
-  "round": 2,
-  "codeSig": "9c2518d99ad7d61655ea0a526e8b0ca3ebae0f1c5b7ff77a66203727dc0e0a98",
-  "at": "2026-12-24T03:53:29.634Z",
+  "round": 3,
+  "codeSig": "035aa841f4eaf1516338bc8a5eb1f602c1040fc33752704133adf95886fedc9e",
+  "at": "2026-12-24T03:58:23.413Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -10,23 +10,26 @@
       "severity": "high",
       "file": "scripts/backup.mjs",
       "title": "The answered decision is not applied: the backup is still not created with mode 0600",
-      "body": "The decision backup-file-access was answered with option (b): create the backup with mode 0600, and change the code, the test and the README. None of the three is changed. The script still creates the file with the default mode, so with a umask of 022 other local accounts can read a full copy of the database. The spec's Risks section and the PR description still describe the umask behaviour, so update the description with the code.",
-      "status": "open",
-      "suggestion": "    closeSync(openSync(target, 'wx', 0o600));\n\nAdd a test that checks `statSync(target).mode & 0o777` is `0o600` after a backup (skip it on Windows and give the reason in pr.md). In the README, say that only the user who made the backup can read it, and replace the umask sentence in pr.md.",
-      "evidence": "scripts/backup.mjs:9 `closeSync(openSync(target, 'wx'));` sets no mode. ai-review-decisions.json: \"Option (b): create the backup file with mode 0600 ... Please change the code, the test and the README for this.\" README.md:109 and test/backup.test.ts say nothing about the mode.",
+      "body": "F​ixed. The script now creates the target with mode 0600, a test checks the mode (skipped on Windows, with the reason in the PR description), and the README and PR description describe the new behaviour.",
+      "status": "fixed",
+      "evidence": "scripts/backup.mjs:9 `closeSync(openSync(target, 'wx', 0o600));`; test/backup.test.ts 'creates a backup only its owner can read and write' expects 0o600; README.md:109; test-output.txt: 551 passed.",
       "line": 9,
-      "raisedRound": 2
+      "raisedRound": 2,
+      "closedRound": 3,
+      "closedBy": "fix"
     },
     {
       "id": "skip-symlink-reason",
       "severity": "high",
       "file": "test/backup.test.ts",
       "title": "The PR description gives no reason for skipping the symlink test on Windows",
-      "body": "F​ixed: the PR description now names both Windows skips and gives the reason for each.",
-      "status": "open",
-      "evidence": "pr.md: \"Two tests are skipped on Windows: the one for the `:memory:` file name (Windows allows no colon in a file name) and the one for a symlink target (making a symlink needs a privilege).\"",
+      "body": "F​ixed. The PR description names all three Windows skips and gives a reason for each.",
+      "status": "fixed",
+      "evidence": "pr.md: \"Three tests are skipped on Windows: ... the one for a symlink target (making a symlink needs a privilege).\"",
       "line": 118,
-      "raisedRound": 1
+      "raisedRound": 1,
+      "closedRound": 3,
+      "closedBy": "fix"
     },
     {
       "id": "backup-file-access",
@@ -34,10 +37,12 @@
       "file": "scripts/backup.mjs",
       "title": "Should the backup file be readable only by the user who made it?",
       "body": "Stored: a full copy of the database (people's names, roles and teams; leave dates, status and free-text notes). Where: the path given to the script. How long: until someone deletes it; there is no retention (a non-goal). Who can read it: whoever the user's umask and the folder allow, with a common umask of 022 that includes other local accounts. The spec notes this under Risks and the README says to keep the file carefully, but no non-goal settles the file mode. Options: (a) keep the umask default, as the spec describes; (b) create the file with mode 0600, `openSync(target, 'wx', 0o600)`.",
-      "status": "open",
+      "status": "fixed",
       "evidence": "scripts/backup.mjs:9 `closeSync(openSync(target, 'wx'));` sets no mode. spec.md Risks: \"It is written with the permissions the user's umask gives.\"",
       "line": 9,
-      "raisedRound": 1
+      "raisedRound": 1,
+      "closedRound": 3,
+      "closedBy": "fix"
     }
   ],
   "bodyOnly": [],
@@ -45,7 +50,7 @@
     "passed": 1,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -82,23 +87,36 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 3,
+      "codeSig": "035aa841f4eaf1516338bc8a5eb1f602c1040fc33752704133adf95886fedc9e",
+      "at": "2026-12-24T03:58:23.413Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires exit 0, integrity ok, same rows in all tables. backup.mjs:24 uses VACUUM INTO; test 'copies every table of a database the server has open' compares integrity and all rows; backup.test.ts 15 tests passed."
+      "evidence": "Requires exit 0, integrity ok, same rows in all tables. backup.mjs:24 uses VACUUM INTO; test 'copies every table of a database the server has open' checks all of it; test/backup.test.ts passed in test-output.txt."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires only committed data. VACUUM INTO reads one snapshot (backup.mjs:24); test 'leaves out a write that is not committed' holds an open UPDATE and reads 'pending' in the copy; test file passed."
+      "evidence": "Requires only committed data. backup.mjs:24 VACUUM INTO reads one snapshot; test 'leaves out a write that is not committed' reads 'pending' while an UPDATE is open; test file passed."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires exit 1, a message naming the target, unchanged content. backup.mjs:9-11 claims with 'wx'; test 'does not overwrite a file' checks message and 'keep me'; test file passed."
+      "evidence": "Requires exit 1, message naming the target, content unchanged. backup.mjs:9-11 claims with 'wx' and names the target; test 'does not overwrite a file' checks all three; test file passed."
     },
     {
       "criterion": 4,
@@ -108,27 +126,27 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Requires usage and exit 1. backup.mjs:35-37 checks args.length !== 1; test 'prints the usage for the arguments' covers none and two; test file passed."
+      "evidence": "Requires usage and exit 1. backup.mjs:35-37 rejects args.length !== 1; test 'prints the usage for the arguments' covers none and two; test file passed."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "Requires no target after a failed copy. backup.mjs:25-27 removes it and rethrows; test 'removes the target when the copy fails' uses a non-database source; test file passed."
+      "evidence": "Requires no target after a failed copy. backup.mjs:25-27 removes it and rethrows to exit 1; test 'removes the target when the copy fails' uses a non-database source; test file passed."
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Requires a write to wait for a read lock. open.ts:12 sets busy_timeout; test 'lets a write wait for the reader' passed (1047 ms). Running app: POST /api/requests gave 201, GET listed the row (no lock there)."
+      "evidence": "Requires a write to wait for a read lock. open.ts:12 sets busy_timeout = 5000; test 'lets a write wait for the reader' passed (1032 ms). Running app: POST /api/requests 201 and GET lists the row (no lock there)."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "Requires backup and restore steps. README.md:99-116 gives the command, then stop the server and move the -journal, -wal and -shm files aside, copy and start."
+      "evidence": "Requires backup and restore steps. README.md:99-116 gives the command, then stop the server, move old -journal, -wal and -shm files aside, copy, check access, start."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "Requires waiting on an exclusive lock. backup.mjs:21 sets busy_timeout = 5000 before the copy; test 'waits while another process holds an exclusive lock' passed (1609 ms)."
+      "evidence": "Requires waiting on an exclusive lock. backup.mjs:21 sets busy_timeout = 5000 before the copy; test 'waits while another process holds an exclusive lock' passed (1586 ms)."
     }
   ]
 }

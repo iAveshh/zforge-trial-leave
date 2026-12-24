@@ -1,7 +1,16 @@
 # End to end, issue-49
 
-The app was exercised over HTTP and with one screenshot. The backup script cannot be run with the review tools, so criteria 1 to 6, 8 and 9 were not exercised end to end. They rest on the code, the README and zforge's trusted test run (test-output.txt).
+The review tools reach only the HTTP app; they cannot run `scripts/backup.mjs`.
 
-- AC1 to AC6, AC9: not exercised against the app (command line script). See the trusted tests in findings.json.
-- AC7: pass for the server smoke check only. `GET /health` 200, `GET /` 200, `POST /api/requests` 201, `GET /api/requests` 200 with the new row, screenshot `review-e2e-1.png`. No lock was held by another process here; the waiting itself rests on test/open.test.ts.
-- AC8: not exercised against the app (README). Read in README.md:99-116.
+## Running app
+
+- GET /health: 200.
+- GET /api/requests: 200, `[]`.
+- POST /api/requests: 201, then GET /api/requests lists the row: pass.
+- Screenshot of `/` shows the row: review-e2e-1.png.
+
+## By criterion
+
+- AC1 to AC6 and AC9: script behaviour, not exercised against the app. Checked from the code and zforge's test run (test-output.txt).
+- AC7: an ordinary write through the running server passes. The wait on a lock was not exercised here; it is covered by test/open.test.ts.
+- AC8: README text, read in README.md.
