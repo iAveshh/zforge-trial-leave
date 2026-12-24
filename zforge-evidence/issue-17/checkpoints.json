@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:41:50.428Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: statuses, messages, order, limits and fields match the code; ticket criteria covered. Note for build: example responses must be internally consistent (personName, days, createdAt); spec already requires agreement with seeded data and code, so no change to the spec.",
+    "at": "2026-12-24T00:42:08.466Z"
+  }
+]
