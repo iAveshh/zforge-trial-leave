@@ -10,7 +10,7 @@ The list page accepts a sort parameter with the values name, start and days, all
 
 ## How verified
 
-npm test (124 tests passed) and npm run build passed. Not verified: no check in a real browser or with a screen reader; the mark is tested in the HTML only. The security review was a manual reading of the diff.
+npm test (124 tests passed) and npm run build passed on the branch with main merged in. Not verified: no check with a screen reader, and none by a person in a browser; the mark is tested in the HTML. The security review was a manual reading of the diff.
 
 - AC1: test/sort.test.ts "orders by name without regard to letter case, equal names by start date"; test/app.test.ts "orders by name rather than by start date" - passed
 - AC2: test/app.test.ts "lists the requests in order on /?sort=start" - passed
