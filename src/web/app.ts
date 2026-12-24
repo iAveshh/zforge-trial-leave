@@ -58,6 +58,15 @@ function currentPersonId(req: IncomingMessage, people: Person[]): number {
 async function handle(store: LeaveStore, req: IncomingMessage, res: ServerResponse): Promise<void> {
   const [path = '', ...query] = (req.url ?? '').split('?');
 
+  const wantedId = req.method === 'GET' ? /^\/api\/requests\/([^/]+)$/.exec(path)?.[1] : undefined;
+  if (wantedId !== undefined) {
+    const id = toId(wantedId);
+    if (Number.isNaN(id)) return sendJson(res, 400, { error: 'id must be a positive whole number' });
+    const found = store.getRequest(id);
+    if (!found) return sendJson(res, 404, { error: `No request has the id ${wantedId}` });
+    return sendJson(res, 200, found);
+  }
+
   switch (`${req.method} ${path}`) {
     case 'GET /': {
       const [sort = 'start', ...repeated] = new URLSearchParams(query.join('?')).getAll('sort');

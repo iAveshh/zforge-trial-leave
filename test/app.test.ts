@@ -318,6 +318,34 @@ describe('API', () => {
     expect(await response.json()).toEqual(store.listRequests()[0]);
   });
 
+  it('returns one request as it is in the list', async () => {
+    store.addRequest({ personId: 1, ...week });
+    const two = store.addRequest({ personId: 2, ...week });
+    const listed = (await (await request('/api/requests')).json()) as { id: number }[];
+    for (const path of [`/api/requests/${two.id}`, `/api/requests/${two.id}?x=1`]) {
+      const response = await request(path);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type')).toBe('application/json; charset=utf-8');
+      expect(await response.json()).toEqual(listed.find((item) => item.id === two.id));
+    }
+  });
+
+  it.each(['99', '123456789012345678901'])('answers 404 naming the unknown id %s', async (id) => {
+    for (const query of ['', '?x=1']) {
+      const response = await request(`/api/requests/${id}${query}`);
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({ error: `No request has the id ${id}` });
+    }
+  });
+
+  it.each(['abc', '0', '-1', '1.5', '01'])('answers 400 to the request id %j', async (id) => {
+    for (const query of ['', '?x=1']) {
+      const response = await request(`/api/requests/${id}${query}`);
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: 'id must be a positive whole number' });
+    }
+  });
+
   it.each([
     ['bad JSON', '{"personId":'],
     ['an empty body', ''],
@@ -430,6 +458,18 @@ describe('the rest', () => {
     ['DELETE', '/api/requests'],
   ])('answers 404 to %s %s', async (method, path) => {
     expect((await request(path, { method })).status).toBe(404);
+  });
+
+  it.each([
+    ['GET', '/api/requests/'],
+    ['GET', '/api/requests/1/x'],
+    ['DELETE', '/api/requests/1'],
+  ])('answers Not found as text to %s %s', async (method, path) => {
+    store.addRequest({ personId: 1, ...week });
+    const response = await request(path, { method });
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(await response.text()).toBe('Not found');
   });
 
   it.each(['/requests', '/act-as', '/api/requests'])('answers 413 to a body over 16 KB on %s', async (path) => {

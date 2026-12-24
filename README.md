@@ -45,6 +45,7 @@ Set them as environment variables.
 | `POST /act-as` | choose who you act as (form field `personId`) |
 | `GET /api/people` | the people |
 | `GET /api/requests?personId=` | requests, all or one person's |
+| `GET /api/requests/<id>` | one request; 404 if there is none, 400 if the id is not a positive whole number |
 | `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08"}` |
 | `GET /health` | `{"ok": true, "version": "0.1.0"}`, with the version from `package.json` |
 
