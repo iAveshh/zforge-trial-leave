@@ -65,9 +65,22 @@
     "at": "2026-12-24T04:55:17.821Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:59:31.557Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-5 met, 852 of 852 tests and the build pass on the current tree, review and security review find nothing blocking. Only README changed since the earlier review. img-src 'self' differs from the spec and a recorded decision accepts it. Criterion 6 (browser check) is not verified; a person checks it before merge.",
+    "at": "2026-12-24T05:00:02.565Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: nothing risky or irreversible; no data, schema, dependency or settings change, so a revert rolls it back. Criterion 6 (browser check) is still not verified. The stored test output predates the latest merge until the workflow overwrites it; confirm it passes before deploy.",
-    "at": "2026-12-24T04:55:20.658Z"
+    "summary": "APPROVE: nothing risky or irreversible; no data, schema, dependency or settings change, so a revert rolls it back. 852 of 852 tests and the build pass on the current tree. The deploy health check does not exercise the new headers, and criterion 6 (browser check) is still not verified.",
+    "at": "2026-12-24T05:00:04.626Z"
   }
 ]
