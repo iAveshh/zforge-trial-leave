@@ -35,6 +35,7 @@ const postJson = (body: string) =>
   request('/api/requests', { method: 'POST', body, headers: { 'content-type': 'application/json' } });
 
 const week = { startDate: '2027-01-04', endDate: '2027-01-08' };
+const taken = 'This person already has a request from 2027-01-04 to 2027-01-08 that shares a day with this one';
 
 describe('pages', () => {
   it('lists requests with name, dates, days and status', async () => {
@@ -79,6 +80,17 @@ describe('pages', () => {
     expect(html).toContain('value="2027-01-08"');
     expect(html).toContain('value="2027-01-04"');
     expect(store.listRequests()).toEqual([]);
+  });
+
+  it('refuses an overlapping request on the form and keeps the typed dates', async () => {
+    store.addRequest({ personId: 1, ...week });
+    const response = await postForm('/requests', { startDate: '2027-01-07', endDate: '2027-01-12' });
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).toContain(taken);
+    expect(html).toContain('value="2027-01-07"');
+    expect(html).toContain('value="2027-01-12"');
+    expect(store.listRequests()).toHaveLength(1);
   });
 
   it('escapes what was typed when it shows it again', async () => {
@@ -139,6 +151,14 @@ describe('API', () => {
     const response = await postJson(JSON.stringify({ personId: 4, ...week }));
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual(store.listRequests()[0]);
+  });
+
+  it('answers 400 to an overlapping request', async () => {
+    store.addRequest({ personId: 4, ...week });
+    const response = await postJson(JSON.stringify({ personId: 4, ...week }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: taken });
+    expect(store.listRequests()).toHaveLength(1);
   });
 
   it.each([
