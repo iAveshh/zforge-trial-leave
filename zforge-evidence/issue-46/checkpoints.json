@@ -39,16 +39,29 @@
     "at": "2026-12-24T03:40:09.230Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:31:49.209Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: CSS-only print change matches the spec, main's code merged in, review and security notes agree with the code. One printed sheet (criterion 4) is not verified and needs a person's print preview of August 2027 before merge. A focused skip link would print.",
+    "at": "2026-12-24T04:32:19.043Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T03:40:16.313Z",
+    "at": "2026-12-24T04:32:21.336Z",
     "advisorError": "No advisor tool is available in this harness"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: CSS-only change with no data, schema, route or dependency changes; reverting the commits rolls it back. Evidence is complete. The printed one-sheet result (criterion 4) still needs a person's print preview.",
-    "at": "2026-12-24T03:40:18.165Z"
+    "summary": "CONCERNS, no STOP: nothing irreversible; the sandbox deploy uses a throwaway database and reverting the change rolls it back. The saved test output and deploy.json predate the merge of main, so the workflow must rerun tests and deploy the merged head. Criterion 4 still needs a person's print preview.",
+    "at": "2026-12-24T04:32:22.242Z"
   }
 ]
