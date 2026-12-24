@@ -9,7 +9,8 @@ There is no safe way to copy the database while the server runs: a plain file co
 - New script `scripts/backup.mjs`, run as `node scripts/backup.mjs TARGET`. It writes a consistent copy with SQLite's `VACUUM INTO`, never overwrites anything, creates nothing when the source is missing, removes its own file when the copy fails, and waits up to 5 seconds for a write of the server.
 - The server now waits up to 5 seconds for a database lock, so a write during a backup waits instead of failing.
 - The README describes how to back up and restore.
-- Review fixes: a target that names a folder, such as `nightly/`, is refused instead of becoming a file, and a test that cannot work on Windows is skipped there.
+- Review fixes: a target that names a folder, such as `nightly/`, is refused instead of becoming a file.
+- Two tests are skipped on Windows: the one for the `:memory:` file name (Windows allows no colon in a file name) and the one for a symlink target (making a symlink needs a privilege).
 
 ## How verified
 
