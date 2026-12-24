@@ -63,7 +63,7 @@ function addRequests(count: number) {
 const mondays = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => monday(from + i));
 
 const rows = (html: string) =>
-  [...html.matchAll(/<tr>\n<td>(.*?)<\/td>\n<td><span class="date">(.*?)<\/span>/g)].map((match) => ({
+  [...html.matchAll(/<tr>\n<td><a [^>]*>(.*?)<\/a><\/td>\n<td>.*?<\/td>\n<td><span class="date">(.*?)<\/span>/g)].map((match) => ({
     name: match[1],
     start: match[2],
   }));
@@ -131,6 +131,28 @@ describe('pages', () => {
     expect(await (await request('/')).text()).toContain(link);
     store.addRequest({ personId: 1, ...week });
     expect(await (await request('/')).text()).toContain(link);
+  });
+
+  it('shows the team of each request next to the name', async () => {
+    store.addRequest({ personId: 2, ...week });
+    store.addRequest({ personId: 4, ...week });
+    const html = await (await request('/')).text();
+    expect(html).toMatch(/>Name<\/a><\/th><th>Team<\/th><th[^>]*><a [^>]*>Dates</);
+    expect(html).toContain('>Ben Okafor</a></td>\n<td>Maple</td>');
+    expect(html).toContain('>Dmitri Sokolov</a></td>\n<td>Cedar</td>');
+  });
+
+  it('shows a team holding HTML as text', async () => {
+    db.prepare('UPDATE people SET team = ? WHERE id = 2').run('<script>alert(1)</script>');
+    store.addRequest({ personId: 2, ...week });
+    const html = await (await request('/')).text();
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('<td>&lt;script&gt;alert(1)&lt;/script&gt;</td>');
+  });
+
+  it('makes the table smaller on a narrow screen so five columns fit 375 px', async () => {
+    const html = await (await request('/')).text();
+    expect(html).toContain('@media (max-width: 30rem)');
   });
 
   it('shows a form with a label on every field', async () => {
@@ -358,7 +380,7 @@ describe('pages', () => {
     store.addRequest({ personId: 2, startDate: '2027-02-01', endDate: '2027-02-02' });
     store.addRequest({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-15' });
   };
-  const namesListed = (html: string) => [...html.matchAll(/<tr>\n<td>([^<]*)<\/td>/g)].map((match) => match[1]);
+  const namesListed = (html: string) => [...html.matchAll(/<tr>\n<td><a [^>]*>([^<]*)<\/a><\/td>/g)].map((match) => match[1]);
 
   it.each([
     ['/', ['Asha Verma', 'Ben Okafor']],
@@ -404,7 +426,7 @@ describe('pages', () => {
     const cell = (key: string, title: string) =>
       `<th${key === used ? ' aria-sort="ascending"' : ''}><a href="/?sort=${key}">${title}</a></th>`;
     expect(html).toContain(
-      `<tr>${cell('name', 'Name')}${cell('start', 'Dates')}${cell('days', 'Days')}<th>Status</th>`,
+      `<tr>${cell('name', 'Name')}<th>Team</th>${cell('start', 'Dates')}${cell('days', 'Days')}<th>Status</th>`,
     );
     expect(html.match(/aria-sort/g)).toHaveLength(1);
   });
@@ -418,7 +440,7 @@ describe('marking my own requests', () => {
     return body.match(/<tr[^>]*>[\s\S]*?<\/tr>/g)!;
   };
 
-  const marked = '<tr class="mine">\n<td>Ben Okafor <span class="you">you</span></td>';
+  const marked = '<tr class="mine">\n<td><a href="/people/2">Ben Okafor</a> <span class="you">you</span></td>';
 
   /** Two requests of person 2, one of person 3 and one of person 1. */
   const addRequests = () => {
@@ -495,8 +517,8 @@ describe('the list filtered by person', () => {
     const response = await request('/?personId=2');
     expect(response.status).toBe(200);
     const html = await response.text();
-    expect(html).toContain('<td>Ben Okafor</td>');
-    expect(html).not.toContain('<td>Asha Verma</td>');
+    expect(html).toContain('>Ben Okafor</a></td>');
+    expect(html).not.toContain('>Asha Verma</a></td>');
   });
 
   it.each(['/', '/?personId='])('lists everybody on %s', async (path) => {
@@ -504,8 +526,8 @@ describe('the list filtered by person', () => {
     const response = await request(path);
     expect(response.status).toBe(200);
     const html = await response.text();
-    expect(html).toContain('<td>Asha Verma</td>');
-    expect(html).toContain('<td>Ben Okafor</td>');
+    expect(html).toContain('>Asha Verma</a></td>');
+    expect(html).toContain('>Ben Okafor</a></td>');
   });
 
   it('does not change who the reader acts as', async () => {
@@ -519,8 +541,8 @@ describe('the list filtered by person', () => {
   it('takes the first of a repeated personId and ignores other parameters', async () => {
     addTwo();
     const html = await (await request('/?other=1&personId=2&personId=1')).text();
-    expect(html).toContain('<td>Ben Okafor</td>');
-    expect(html).not.toContain('<td>Asha Verma</td>');
+    expect(html).toContain('>Ben Okafor</a></td>');
+    expect(html).not.toContain('>Asha Verma</a></td>');
   });
 
   it('has a form to choose one person or everybody', async () => {
@@ -594,11 +616,140 @@ describe('the list filtered by person', () => {
   });
 });
 
+describe('person page', () => {
+  const add = (personId: number, startDate: string, endDate = startDate) =>
+    store.addRequest({ personId, startDate, endDate });
+  const dates = (html: string) =>
+    [...html.matchAll(/<span class="date">([^<]*)<\/span> to <span class="date">([^<]*)<\/span>/g)].map(
+      (match) => `${match[1]} ${match[2]}`,
+    );
+
+  it("shows the name, the role and only that person's requests, newest start date first", async () => {
+    add(2, '2027-02-01');
+    add(2, '2027-01-04', '2027-01-08');
+    add(3, '2027-04-05');
+    add(2, '2027-02-02', '2027-02-03');
+    add(2, '2027-03-01', '2027-03-02');
+    const response = await request('/people/2?from=list');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    const html = await response.text();
+    expect(html).toContain('<h1>Ben Okafor</h1>');
+    expect(html).toContain('<p>Role: employee</p>');
+    expect(html).toContain('<th>Dates</th><th>Days</th><th>Status</th>');
+    expect(html).not.toContain('<th>Name</th>');
+    expect(dates(html)).toEqual([
+      '2027-03-01 2027-03-02',
+      '2027-02-02 2027-02-03',
+      '2027-02-01 2027-02-01',
+      '2027-01-04 2027-01-08',
+    ]);
+    expect(html).toContain('<td>5</td>\n<td>pending</td>');
+  });
+
+  it("shows a manager's role and says when there are no requests", async () => {
+    const response = await request('/people/6');
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('<p>Role: manager</p>');
+    expect(html).toContain('No leave requests yet.');
+    expect(html).not.toContain('<table>');
+  });
+
+  it('keeps showing who is acted as in the picker', async () => {
+    const html = await (await request('/people/2', { headers: { cookie: 'act_as=3' } })).text();
+    expect(html).toContain('<option value="3" selected>');
+  });
+
+  it('shows a name holding HTML as text in the title and heading', async () => {
+    db.prepare("INSERT INTO people (id, name, role) VALUES (7, ?, 'employee')").run('<script>alert(1)</script>');
+    const html = await (await request('/people/7')).text();
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('<title>&lt;script&gt;alert(1)&lt;/script&gt; - Leave planner</title>');
+    expect(html).toContain('<h1>&lt;script&gt;alert(1)&lt;/script&gt;</h1>');
+  });
+
+  it('leaves the order of the list and the API as it was', async () => {
+    add(2, '2027-02-01');
+    add(2, '2027-01-04');
+    add(2, '2027-02-02', '2027-02-03');
+    await request('/people/2');
+    const oldestFirst = ['2027-01-04 2027-01-04', '2027-02-01 2027-02-01', '2027-02-02 2027-02-03'];
+    expect(dates(await (await request('/')).text())).toEqual(oldestFirst);
+    const json = (await (await request('/api/requests')).json()) as { startDate: string; endDate: string }[];
+    expect(json.map((item) => `${item.startDate} ${item.endDate}`)).toEqual(oldestFirst);
+  });
+
+  it.each(['99', 'abc', '0', '01', '1.5'])('answers a 404 page to /people/%s', async (segment) => {
+    const response = await request(`/people/${segment}`);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    const html = await response.text();
+    expect(html).toContain('<h1>Person not found</h1>');
+    expect(html).toContain('<a href="/">Back to the list</a>');
+    expect(html).toContain('Acting as');
+  });
+
+  it('does not repeat the requested path on the 404 page', async () => {
+    const html = await (await request('/people/nobody-here')).text();
+    expect(html).not.toContain('nobody-here');
+  });
+
+  it.each([
+    ['GET', '/people'],
+    ['GET', '/people/'],
+    ['GET', '/people/1/'],
+    ['GET', '/people/1/x'],
+    ['POST', '/people/1'],
+  ])('answers the plain 404 to %s %s', async (method, path) => {
+    const response = await request(path, { method });
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(await response.text()).toBe('Not found');
+  });
+
+  it('is linked from each name on the list', async () => {
+    add(2, '2027-01-04');
+    add(3, '2027-02-01');
+    const html = await (await request('/')).text();
+    expect(html).toContain('<td><a href="/people/2">Ben Okafor</a></td>');
+    expect(html).toContain('<td><a href="/people/3">Carla Mendes</a></td>');
+  });
+
+  it('shows a name holding HTML as text inside the link on the list', async () => {
+    db.prepare("INSERT INTO people (id, name, role) VALUES (7, ?, 'employee')").run('<script>alert(1)</script>');
+    add(7, '2027-01-04');
+    const html = await (await request('/')).text();
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('<a href="/people/7">&lt;script&gt;alert(1)&lt;/script&gt;</a>');
+  });
+
+  it('lets a very long name wrap in the heading', async () => {
+    const html = await (await request('/people/2')).text();
+    expect(html).toContain('h1 { font-size: 1.4rem; overflow-wrap: anywhere; }');
+  });
+});
+
 describe('API', () => {
   it('lists people', async () => {
     const response = await request('/api/people');
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(store.listPeople());
+  });
+
+  it('gives every person a team next to id, name and role', async () => {
+    const people = await (await request('/api/people')).json();
+    expect(people).toHaveLength(6);
+    expect(people[0]).toEqual({ id: 1, name: 'Asha Verma', role: 'employee', team: 'Maple' });
+    expect(people[5]).toEqual({ id: 6, name: 'Farid Haddad', role: 'manager', team: 'Cedar' });
+    expect(people.map((person: { team: string }) => person.team)).toEqual([
+      'Maple',
+      'Maple',
+      'Maple',
+      'Cedar',
+      'Cedar',
+      'Cedar',
+    ]);
   });
 
   it('lists requests, all or for one person', async () => {
@@ -816,7 +967,7 @@ describe('coming holidays', () => {
 
   it('shows the holidays heading smaller than the page title', async () => {
     const html = await newPage();
-    const size = (tag: string) => Number(new RegExp(`${tag} \\{ font-size: ([\\d.]+)rem; \\}`).exec(html)?.[1]);
+    const size = (tag: string) => Number(new RegExp(`${tag} \\{ font-size: ([\\d.]+)rem;`).exec(html)?.[1]);
     expect(size('h2')).toBeLessThan(size('h1'));
   });
 });
