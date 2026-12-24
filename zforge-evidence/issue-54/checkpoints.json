@@ -37,5 +37,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: plan meets criteria 1 to 9 and each task leaves tests and build passing. Non-blocking note: app.test.ts calls createApp without a clock, but no assertion depends on the real date. No changes made to the plan.",
     "at": "2026-12-24T03:38:23.832Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:49:10.844Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: rule accepts day 7 and refuses day 8, applies to form and API, tests and build pass (543 tests), no contrary finding in review.md or security.md. Limit: reviewer judged current files and evidence, not the exact diff (the diff command was denied to it).",
+    "at": "2026-12-24T03:49:41.043Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:49:43.391Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: verified evidence is complete; no schema, migration, dependency or configuration change; stored requests untouched; sandbox deploy uses a temporary database; reverting the pull request rolls back. A passing health check shows only that the app starts; the tests cover the rule.",
+    "at": "2026-12-24T03:49:55.844Z"
   }
 ]
