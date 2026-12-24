@@ -19,6 +19,14 @@ describe('LeaveStore', () => {
     expect(store.getPerson(99)).toBeUndefined();
   });
 
+  it('finds a request, or nothing', () => {
+    const store = newStore();
+    const added = store.addRequest({ personId: 2, startDate: '2027-01-04', endDate: '2027-01-08' });
+    expect(store.getRequest(added.id)).toEqual(added);
+    expect(store.getRequest(added.id + 1)).toBeUndefined();
+    expect(store.getRequest(Number('123456789012345678901'))).toBeUndefined();
+  });
+
   it('adds a pending request with its leave days', () => {
     const store = newStore();
     const added = store.addRequest({ personId: 2, startDate: '2027-01-08', endDate: '2027-01-11' });
