@@ -37,5 +37,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: all 8 criteria are covered by tests, each task leaves the tree green, only npm test and npm run build are used. Minor, not blocking: the build does not type-check the tests. No change to the plan.",
     "at": "2026-12-24T03:31:15.897Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:40:47.357Z",
+    "advisorError": "no advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change complete against the spec and safe for human review; 542 tests and build passed, no open findings. Reviewer could not run git diff; the changed file list was checked separately with git diff --name-only.",
+    "at": "2026-12-24T03:41:11.606Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:41:13.528Z",
+    "advisorError": "no advisor tool is available in this run"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete; sandbox deploy with a temporary database, no hosting, migration or stored-data change; revert rolls back. Limits: security review was manual, page not viewed in a browser, deploy only checks /health.",
+    "at": "2026-12-24T03:41:33.406Z"
   }
 ]
