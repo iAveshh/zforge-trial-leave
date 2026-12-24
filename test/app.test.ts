@@ -1271,6 +1271,8 @@ describe('wrong method', () => {
     ['/act-as', 'POST'],
     ['/export.csv', 'GET'],
     ['/health', 'GET'],
+    ['/favicon.svg', 'GET'],
+    ['/favicon.ico', 'GET'],
     ['/people/1', 'GET'],
     ['/people/999', 'GET'],
     ['/people/abc', 'GET'],
