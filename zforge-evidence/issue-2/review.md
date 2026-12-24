@@ -1,14 +1,15 @@
 # Review: issue-2
 
-Diff reviewed: `origin/main...HEAD` after `main` was merged into the branch (README, `docs/api.md`, `src/leave/days.ts`, `src/leave/holidays.ts`, `src/web/app.ts`, `src/web/html.ts`, `src/web/views.ts` and five test files).
+Diff reviewed: `origin/main...HEAD` (README, `docs/api.md`, `src/leave/days.ts`, `src/leave/holidays.ts`, `src/web/app.ts`, `src/web/html.ts`, `src/web/views.ts` and five test files), including commit d628b00, which made the holidays heading smaller.
 
-Method: a reading of the diff and of `docs/api.md` by the verify agent. `/code-review` (medium) ran in the earlier verify run on the same code and found nothing; it was not run again, as the merge and this stage changed no code. `/simplify` was not run; simplification was judged by reading.
+Method: a reading of the diff by the verify agent. `/code-review` (medium) ran in an earlier verify run, before commit d628b00, and found nothing; it was not run again for that commit (one CSS rule and one test). `/simplify` was not run; simplification was judged by reading.
 
 ## Findings
 
-1. Fixed: `docs/api.md`, which arrived with the merge from `main`, said that `days` does not consider holidays, and gave the cause of "The period has no working day" as a period with no Monday to Friday. Both were wrong with this change. Both lines were corrected in commit 9b374ca and pushed.
+1. Fixed: `docs/api.md`, which arrived with the merge from `main`, said that `days` does not consider holidays, and gave the cause of "The period has no working day" as a period with no Monday to Friday. Corrected in commit 9b374ca.
+2. Fixed: AI review finding f-holiday-heading-size (low): the holidays heading rendered larger than the page title. Commit d628b00 adds an `h2` size of 1.15rem, below the `h1` size of 1.4rem, with a test. The rule applies to all pages; the only `h2` seen in the diff is the holidays heading.
 
-No findings are open.
+No findings are open from this review.
 
 ## Spec compliance
 
@@ -21,7 +22,7 @@ No findings are open.
 
 ## Test results
 
-Run by the verify agent after the fix: `npm test` 121 of 121 passed, `npm run build` passed.
+Run by the verify agent on the current head: `npm test` 122 of 122 passed, `npm run build` passed.
 
 ## Limits (accepted in the spec, not findings)
 

@@ -52,9 +52,29 @@
     "at": "2026-12-24T01:32:22.511Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:36:26.901Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. AC1-6 met and tested; heading fix d628b00 covered by a test; npm test 122/122 and build pass; no open findings. Disclosed gaps: no 375px or heading browser check, test files not type-checked, security review was manual.",
+    "at": "2026-12-24T01:36:57.768Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:37:01.293Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Evidence complete; sandbox deploy only, no schema, data or dependency changes; reverting the pull request is a full rollback. The deploy checks only /health; holiday behaviour rests on the tests.",
-    "at": "2026-12-24T01:32:24.959Z"
+    "summary": "APPROVE. No migration or stored-data change; sandbox deploy with health check; revert restores old counts. Saved requests with a listed holiday will show fewer days, as the spec accepts. Stored test output predates d628b00 until the workflow reruns it.",
+    "at": "2026-12-24T01:37:02.059Z"
   }
 ]
