@@ -6,27 +6,24 @@ $ npm test
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-leave/zforge-trial-leave[39m
 
- [32m✓[39m test/migrate.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 63[2mms[22m[39m
- [32m✓[39m test/rules.test.ts [2m([22m[2m35 tests[22m[2m)[22m[32m 21[2mms[22m[39m
- [32m✓[39m test/app.test.ts [2m([22m[2m57 tests[22m[2m)[22m[33m 405[2mms[22m[39m
- [32m✓[39m test/store.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 19[2mms[22m[39m
- [32m✓[39m test/days.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 11[2mms[22m[39m
- [32m✓[39m test/server.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 4003[2mms[22m[39m
+ [32m✓[39m test/migrate.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 169[2mms[22m[39m
+ [32m✓[39m test/rules.test.ts [2m([22m[2m35 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m test/app.test.ts [2m([22m[2m57 tests[22m[2m)[22m[33m 394[2mms[22m[39m
+ [32m✓[39m test/store.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m test/days.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m test/server.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 3223[2mms[22m[39m
    [32m✓[39m server [2m(2)[22m
-     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 725[2mms[22m[39m
-     [33m[2m✓[22m[39m keeps requests over a stop with SIGINT[33m 408[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 490[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGINT[33m 314[2mms[22m[39m
    [32m✓[39m sandbox deploy [2m(10)[22m
-     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 542[2mms[22m[39m
-     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 546[2mms[22m[39m
-     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGTERM[33m 369[2mms[22m[39m
-     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGINT[33m 363[2mms[22m[39m
-     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGHUP[33m 364[2mms[22m[39m
-     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 528[2mms[22m[39m
+     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 642[2mms[22m[39m
+     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 440[2mms[22m[39m
+     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 434[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
 [2m      Tests [22m [1m[32m146 passed[39m[22m[90m (146)[39m
-[2m   Start at [22m 01:37:20
-[2m   Duration [22m 4.26s[2m (tests 90%, transform 5%, import 4%, worker 1%)[22m
+[2m   Start at [22m 01:47:29
+[2m   Duration [22m 3.44s[2m (tests 89%, transform 8%, import 3%, worker 1%)[22m
 
 
 [exit 0]
