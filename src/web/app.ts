@@ -146,6 +146,7 @@ const KNOWN_PATHS: [RegExp, string][] = [
   [/^\/act-as$/, 'POST'],
   [/^\/export\.csv$/, 'GET'],
   [/^\/health$/, 'GET'],
+  [/^\/favicon\.(svg|ico)$/, 'GET'],
   [PERSON_PAGE, 'GET'],
   [PAGE_DECISION, 'POST'],
   [/^\/api\/people$/, 'GET'],
