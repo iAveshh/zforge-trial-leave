@@ -1,0 +1,68 @@
+{
+  "round": 1,
+  "codeSig": "e09b9500cf22c9566caba007363e2388fa2618800218e66385871de9c8bab329",
+  "at": "2026-12-24T04:26:21.879Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "src/web/csv.ts",
+      "title": "Is it acceptable for leave.csv to carry sick leave by name, with download access unchanged?",
+      "body": "The export now puts each person's name next to the leave type, including `sick`, which is health information. What is sent: name, dates, days, type and status. Where: a downloaded `leave.csv`; this change stores nothing new on the server. How long: as long as whoever downloads it keeps the file. Who can read it: anyone who can reach the server can download it (the demo sign-in is not security), and anyone the file is passed to.\n\nThe spec names this under Risks and excludes changing who can download the file, and the pages and API already show the type. No recorded decision accepts it for the downloadable file.\n\nOptions: (a) accept it as it is, since payroll needs the type; (b) restrict who can download the export, in a separate ticket; (c) do not merge until the export is restricted.",
+      "status": "open",
+      "evidence": "src/web/csv.ts:15 adds `request.type` to each row. GET /export.csv, sent with no sign-in header or cookie, answered 200 with `\"Ben Okafor\",2027-02-01,2027-02-02,2,sick,pending`.",
+      "line": 15,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 5,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "e09b9500cf22c9566caba007363e2388fa2618800218e66385871de9c8bab329",
+      "at": "2026-12-24T04:26:21.879Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires header Name,First day,Last day,Days,Type,Status. GET /export.csv answered 200 with exactly that header row (src/web/csv.ts:18)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires the exact type word. After adding one request of each type, GET /export.csv rows held holiday, sick and other in the Type column; csv.ts:15 writes request.type as stored."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires other columns in order with unchanged values. Export rows matched the POST responses' name, dates, days (5, 2, 0.5) and status; the diff only inserts request.type before status."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires header only when nothing matches. GET /export.csv on the empty database and GET /export.csv?from=2028-01-01 with three requests stored both answered 200 with just the new header."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires README to name Type and its values. README.md:77 lists the columns Name, First day, Last day, Days, Type, Status and says Type is holiday, sick or other, matching csv.ts:18."
+    }
+  ]
+}
