@@ -114,6 +114,62 @@ describe('pages', () => {
     expect(response.status).toBe(400);
     expect(response.headers.get('set-cookie')).toBeNull();
   });
+
+  // Request 1: Ben, later, 2 days. Request 2: Asha, earlier, 10 days.
+  const addTwoToSort = () => {
+    store.addRequest({ personId: 2, startDate: '2027-02-01', endDate: '2027-02-02' });
+    store.addRequest({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-15' });
+  };
+  const namesListed = (html: string) => [...html.matchAll(/<tr>\n<td>([^<]*)<\/td>/g)].map((match) => match[1]);
+
+  it.each([
+    ['/', ['Asha Verma', 'Ben Okafor']],
+    ['/?other=1', ['Asha Verma', 'Ben Okafor']],
+    ['/?sort=start', ['Asha Verma', 'Ben Okafor']],
+    ['/?sort=name', ['Asha Verma', 'Ben Okafor']],
+    ['/?sort=days', ['Ben Okafor', 'Asha Verma']],
+  ])('lists the requests in order on %s', async (path, names) => {
+    addTwoToSort();
+    const response = await request(path);
+    expect(response.status).toBe(200);
+    expect(namesListed(await response.text())).toEqual(names);
+  });
+
+  it('orders by name rather than by start date', async () => {
+    store.addRequest({ personId: 2, startDate: '2027-01-04', endDate: '2027-01-04' });
+    store.addRequest({ personId: 1, startDate: '2027-02-01', endDate: '2027-02-01' });
+    expect(namesListed(await (await request('/?sort=name')).text())).toEqual(['Asha Verma', 'Ben Okafor']);
+    expect(namesListed(await (await request('/?sort=start')).text())).toEqual(['Ben Okafor', 'Asha Verma']);
+  });
+
+  it.each(['sort=status', 'sort=', 'sort', 'sort=Name', 'sort=name&sort=name', 'sort=days&sort=name'])(
+    'refuses %s, with or without requests',
+    async (query) => {
+      for (const add of [false, true]) {
+        if (add) addTwoToSort();
+        const response = await request(`/?${query}`);
+        expect(response.status).toBe(400);
+        expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+        expect(await response.text()).toBe('Unknown sort order');
+      }
+    },
+  );
+
+  it.each([
+    ['/', 'start'],
+    ['/?sort=name', 'name'],
+    ['/?sort=start', 'start'],
+    ['/?sort=days', 'days'],
+  ])('links the column titles and marks the order in use on %s', async (path, used) => {
+    addTwoToSort();
+    const html = await (await request(path)).text();
+    const cell = (key: string, title: string) =>
+      `<th${key === used ? ' aria-sort="ascending"' : ''}><a href="/?sort=${key}">${title}</a></th>`;
+    expect(html).toContain(
+      `<tr>${cell('name', 'Name')}${cell('start', 'Dates')}${cell('days', 'Days')}<th>Status</th></tr>`,
+    );
+    expect(html.match(/aria-sort/g)).toHaveLength(1);
+  });
 });
 
 describe('marking my own requests', () => {
@@ -153,7 +209,7 @@ describe('marking my own requests', () => {
   it('matches by person id, not by name', () => {
     const own = store.addRequest({ personId: 2, ...week });
     const namesake = { ...own, id: own.id + 1, personId: 7 };
-    const html = requestListPage([own, namesake], store.listPeople(), 2, 2);
+    const html = requestListPage([own, namesake], store.listPeople(), 2, 'start', 2);
     expect(html.match(/<tr class="mine">/g)).toHaveLength(1);
     expect(html.match(/<span class="you">/g)).toHaveLength(1);
   });
@@ -219,6 +275,90 @@ describe('API', () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: expect.any(String) });
     expect(store.listRequests()).toEqual([]);
+  });
+});
+
+describe('public holidays', () => {
+  const holidayWeek = { startDate: '2027-01-25', endDate: '2027-01-29' };
+  const closed = { startDate: '2027-01-01', endDate: '2027-01-03' };
+
+  it('reports the same count on the list page and from the API', async () => {
+    const posted = await postJson(JSON.stringify({ personId: 1, ...holidayWeek }));
+    expect(posted.status).toBe(201);
+    expect(await posted.json()).toMatchObject({ days: 4 });
+    expect(await (await request('/api/requests')).json()).toMatchObject([{ days: 4 }]);
+    expect(await (await request('/')).text()).toContain('<td>4</td>');
+  });
+
+  it('refuses a period with no working day on the form', async () => {
+    const response = await postForm('/requests', closed);
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain('The period has no working day');
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('refuses a period with no working day through the API', async () => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...closed }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: 'The period has no working day' });
+    expect(store.listRequests()).toEqual([]);
+  });
+});
+
+describe('coming holidays', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  // Only the date is faked, so the server and fetch keep their real timers.
+  const on = (now: string) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(now));
+  };
+
+  const newPage = async () => (await request('/requests/new')).text();
+  const formError = async () =>
+    (await postForm('/requests', { startDate: '2027-01-08', endDate: '2027-01-04' })).text();
+
+  it.each([
+    ['the new page', newPage],
+    ['the form shown with an error', formError],
+  ])('lists holidays from today on, in date order, on %s', async (_name, load) => {
+    on('2027-01-26T23:59:59Z');
+    const html = await load();
+    expect(html).toContain('Coming public holidays');
+    expect(html).not.toContain('2027-01-01');
+    expect(html).not.toContain('New Year');
+    const places = [
+      '<span class="date">2027-01-26</span> Republic Day',
+      '<span class="date">2027-03-26</span> Good Friday',
+      '<span class="date">2027-12-24</span> Christmas holiday',
+    ].map((text) => html.indexOf(text));
+    expect(places).not.toContain(-1);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+    expect(html.indexOf('</form>', html.indexOf('action="/requests"'))).toBeLessThan(places[0]!);
+  });
+
+  it('escapes the names', async () => {
+    on('2026-12-31T00:00:00Z');
+    expect(await newPage()).toContain('New Year&#39;s Day');
+  });
+
+  it('says when none is left', async () => {
+    on('2027-12-25T00:00:00Z');
+    const html = await newPage();
+    expect(html).toContain('No coming holidays are listed.');
+    expect(html).not.toContain('Christmas holiday');
+  });
+
+  it('lets a long name wrap on a narrow page', async () => {
+    expect(await newPage()).toContain('.holidays li { overflow-wrap: anywhere; }');
+  });
+
+  it('shows the holidays heading smaller than the page title', async () => {
+    const html = await newPage();
+    const size = (tag: string) => Number(new RegExp(`${tag} \\{ font-size: ([\\d.]+)rem; \\}`).exec(html)?.[1]);
+    expect(size('h2')).toBeLessThan(size('h1'));
   });
 });
 

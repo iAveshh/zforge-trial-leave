@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { LeaveStore, Person } from '../db/store.js';
 import { ValidationError } from '../leave/rules.js';
+import { isSortKey, sortRequests } from '../leave/sort.js';
 import { newRequestPage, requestListPage } from './views.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -39,6 +40,9 @@ function redirect(res: ServerResponse, location: string, headers: Record<string,
 /** A positive whole number written in digits, or NaN. */
 const toId = (text: string) => (/^[1-9]\d*$/.test(text) ? Number(text) : NaN);
 
+/** Today's ISO date in UTC. */
+const todayUtc = () => new Date().toISOString().slice(0, 10);
+
 /** The person named by the act_as cookie, if that person exists. This is a demo sign-in, not security. */
 function chosenPersonId(req: IncomingMessage, people: Person[]): number | undefined {
   const cookie = /(?:^|;\s*)act_as=(\d+)(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
@@ -55,11 +59,14 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
 
   switch (`${req.method} ${path}`) {
     case 'GET /': {
+      const [sort = 'start', ...repeated] = new URLSearchParams(query.join('?')).getAll('sort');
+      if (repeated.length > 0 || !isSortKey(sort)) return sendText(res, 400, 'Unknown sort order');
       const people = store.listPeople();
       const page = requestListPage(
-        store.listRequests(),
+        sortRequests(store.listRequests(), sort),
         people,
         currentPersonId(req, people),
+        sort,
         chosenPersonId(req, people),
       );
       return sendHtml(res, 200, page);
@@ -67,7 +74,7 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
 
     case 'GET /requests/new': {
       const people = store.listPeople();
-      return sendHtml(res, 200, newRequestPage(people, currentPersonId(req, people)));
+      return sendHtml(res, 200, newRequestPage(people, currentPersonId(req, people), todayUtc()));
     }
 
     case 'POST /requests': {
@@ -80,7 +87,7 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
       } catch (error) {
         if (!(error instanceof ValidationError)) throw error;
         const filled = { startDate, endDate, error: error.message };
-        return sendHtml(res, 400, newRequestPage(store.listPeople(), personId, filled));
+        return sendHtml(res, 400, newRequestPage(store.listPeople(), personId, todayUtc(), filled));
       }
       return redirect(res, '/');
     }
