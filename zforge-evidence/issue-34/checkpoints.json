@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:08:01.710Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Applied the non-blocking points: README migration example moves to 003, added acceptance criteria for the error order and the 375 pixel list page.",
+    "at": "2026-12-24T01:08:33.371Z"
+  }
+]
