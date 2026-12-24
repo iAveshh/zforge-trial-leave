@@ -50,7 +50,9 @@ function logRequest(req: IncomingMessage, res: ServerResponse, log: (line: strin
   const time = new Date().toISOString();
   const started = performance.now();
   res.once('close', () => {
-    log(`${time} ${method} ${path} ${res.statusCode} ${Math.round(performance.now() - started)}ms`);
+    // statusCode is 200 until something else is set, so it says nothing if no response was started.
+    const status = res.headersSent ? res.statusCode : '-';
+    log(`${time} ${method} ${path} ${status} ${Math.round(performance.now() - started)}ms`);
   });
 }
 

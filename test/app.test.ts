@@ -1,3 +1,4 @@
+import { request as httpRequest } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -246,6 +247,16 @@ describe('request log', () => {
     await postJson(`{"note": "${marker}`);
     await request(`/api/requests?personId=${marker}`, { headers: { cookie } });
     expect((await logged(5)).join('\n')).not.toContain(marker);
+  });
+
+  it('logs - as the status when the client leaves before an answer', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const client = httpRequest(`${base}/api/requests`, { method: 'POST', headers: { 'content-length': '100' } });
+    client.on('error', () => {});
+    server.once('request', () => client.destroy());
+    client.write('{"personId":');
+    await vi.waitFor(() => expect(errors).toHaveBeenCalled());
+    expect((await logged(1)).map(what)).toEqual(['POST /api/requests -']);
   });
 });
 
