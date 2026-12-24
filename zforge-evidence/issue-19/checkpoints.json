@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: single enforcement point, inclusive overlap rule and no race in one process. Added to the spec: earlier rules keep their own message, and the several-overlaps test inserts the later start first.",
     "at": "2026-12-24T00:43:33.171Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:50:47.988Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE of the revised spec (declined requests do not block). Notes for the approver: the exact value declined depends on issue 10 (listed as a risk); a future CHECK constraint would limit the other status used in tests. No change to the spec was needed.",
+    "at": "2026-12-24T00:51:02.239Z"
   }
 ]
