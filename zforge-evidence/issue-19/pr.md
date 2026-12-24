@@ -2,19 +2,29 @@
 
 ## Why
 
-A person can ask for leave twice for the same day.
+A person could ask for leave twice for the same day.
 
 ## What changed
 
-Planned: adding a request is refused when it shares a calendar day, weekends included, with a stored request of the same person. Declined requests do not block; every other status does. The message names the dates of the other request. The form and the API both follow the rule, and the README states it.
+Adding a request is now refused when it shares a calendar day, weekends included, with a stored request of the same person. Declined requests do not block; every other status does. The message names the dates of the other request, the earliest one if several overlap. The form and the API both follow the rule, and the README states it. There is no schema change.
 
 ## How verified
 
-Not built yet. The plan is to write tests first for the store, the form and the API, then run the tests and the build.
+The workflow ran npm test and npm run build: 122 tests passed and the build passed. The code was reviewed against the spec, and a security review was done by hand (the security review skill was not permitted in this run). No manual check in a browser was done. The typecheck script was not run.
+
+- AC1: test/store.test.ts "refuses %s of the same person" - passed
+- AC2: test/store.test.ts "refuses %s of the same person" and "names the overlapping request that starts first" - passed
+- AC3: test/store.test.ts "accepts days that only another person has asked for" - passed
+- AC4: test/store.test.ts "refuses a period that shares only weekend days" - passed
+- AC5: test/store.test.ts "accepts a period that %s another" - passed
+- AC6: test/app.test.ts "answers 400 to an overlapping request" - passed
+- AC7: test/app.test.ts "refuses an overlapping request on the form and keeps the typed dates" - passed
+- AC8: test/store.test.ts "accepts days of declined requests" - passed
+- AC9: test/store.test.ts "refuses days of a request with the status %s" and "names the request that is not declined when a declined one overlaps too" - passed
 
 ## Risk and rollback
 
-Requests that were accepted before are now refused when they overlap. The declined status comes from a separate change, so the exact value has to match. There is no schema or data change; reverting the pull request rolls it back.
+Requests that were accepted before are now refused when they overlap. The declined status comes from a separate change that is not on this branch; if it stores another spelling, declined requests would still block. The app has no real sign-in, so anyone can add a request for any person, and it now blocks those days for that person. A second process writing to the same database is not guarded against. Reverting the pull request rolls the change back.
 
 ## Out of scope
 

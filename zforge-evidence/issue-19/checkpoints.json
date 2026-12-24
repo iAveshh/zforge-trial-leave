@@ -37,5 +37,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: all nine criteria covered, dates and expected failures right, each task leaves the tree green. Suggested also running npm run typecheck, which CI runs; not added because a run may only use npm test, npm run build and npm ci. Plan unchanged.",
     "at": "2026-12-24T00:58:05.318Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:09:17.403Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all nine criteria implemented and tested, query bound with no await before insert, 122 tests and build passed. Non-blocking: declined spelling depends on issue 10; typecheck of tests was not run.",
+    "at": "2026-12-24T01:09:40.299Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:09:48.888Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete, 122 tests and build passed, no migration, dependency or irreversible step. Non-blocking: typecheck not run, security review manual, declined spelling depends on issue 10, no real sign-in.",
+    "at": "2026-12-24T01:10:10.060Z"
   }
 ]
