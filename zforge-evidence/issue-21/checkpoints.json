@@ -1,0 +1,86 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:41:24.399Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, nothing blocking: design sound (style hash, form-action with 303, HTML header coverage). Applied: hash stated as base64; hash test recomputes from the returned page and requires one style element; header tests cover the 400 page; AC5 is checked against the diff; AC6 marked as a browser check, not verified until done.",
+    "at": "2026-12-24T00:41:51.799Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:47:55.383Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: tests fail first then pass, code compiles, criteria 1-5 map to tasks, criterion 6 is a browser check reported as not verified, nothing contradicts the spec. No changes to the plan.",
+    "at": "2026-12-24T00:48:13.507Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:53:52.616Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-4 met and tested, 114 of 114 tests and the build pass, security review finds nothing. Criterion 6 (browser check) is not verified and is left to the AI or human reviewer. The reviewer could not run the diff itself for criterion 5.",
+    "at": "2026-12-24T00:54:14.597Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:35:42.555Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: on the tree with main merged, 114 of 114 tests and the build pass, criteria 1-5 are met, review and security review find nothing. Criterion 6 (browser check of forms and console) is not verified; a person must check it before merge.",
+    "at": "2026-12-24T01:36:00.402Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:54:55.646Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: at 0da598c 852 of 852 tests and the build pass, criteria 1-5 met, review and security review find nothing blocking. img-src 'self' departs from the approved spec (tab icon) and the approver should accept it knowingly. Criterion 6 (browser check) is not verified; a person checks it before merge.",
+    "at": "2026-12-24T04:55:17.821Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:59:31.557Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-5 met, 852 of 852 tests and the build pass on the current tree, review and security review find nothing blocking. Only README changed since the earlier review. img-src 'self' differs from the spec and a recorded decision accepts it. Criterion 6 (browser check) is not verified; a person checks it before merge.",
+    "at": "2026-12-24T05:00:02.565Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: nothing risky or irreversible; no data, schema, dependency or settings change, so a revert rolls it back. 852 of 852 tests and the build pass on the current tree. The deploy health check does not exercise the new headers, and criterion 6 (browser check) is still not verified.",
+    "at": "2026-12-24T05:00:04.626Z"
+  }
+]

@@ -9,6 +9,7 @@ import { isSortKey, sortRequests } from '../leave/sort.js';
 import { VERSION } from '../version.js';
 import { requestsCsv } from './csv.js';
 import { FAVICON_SVG } from './favicon.js';
+import { STYLES_SOURCE } from './html.js';
 import {
   calendarErrorPage,
   calendarPage,
@@ -40,12 +41,37 @@ async function readBody(req: IncomingMessage): Promise<string> {
 
 const readForm = async (req: IncomingMessage) => new URLSearchParams(await readBody(req));
 
-function send(res: ServerResponse, status: number, type: string, body: string): void {
-  res.writeHead(status, { 'content-type': `${type}; charset=utf-8` });
+/** No scripts or other resources, only the page's own styles and icon, and forms that post to this app. */
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'none'",
+  `style-src ${STYLES_SOURCE}`,
+  "img-src 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'none'",
+].join('; ');
+
+/** Sent with every HTML page, and only with those. */
+const HTML_HEADERS = {
+  'content-security-policy': CONTENT_SECURITY_POLICY,
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'same-origin',
+};
+
+function send(
+  res: ServerResponse,
+  status: number,
+  type: string,
+  body: string,
+  headers: Record<string, string> = {},
+): void {
+  res.writeHead(status, { 'content-type': `${type}; charset=utf-8`, ...headers });
   res.end(body);
 }
 
-const sendHtml = (res: ServerResponse, status: number, html: string) => send(res, status, 'text/html', html);
+const sendHtml = (res: ServerResponse, status: number, html: string) =>
+  send(res, status, 'text/html', html, HTML_HEADERS);
 const sendText = (res: ServerResponse, status: number, text: string) => send(res, status, 'text/plain', text);
 const sendJson = (res: ServerResponse, status: number, value: unknown) =>
   send(res, status, 'application/json', JSON.stringify(value));

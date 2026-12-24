@@ -1,0 +1,152 @@
+{
+  "round": 4,
+  "codeSig": "2aa7380feb7c4a6a1d10b16782f6e3da4317dbccbaa9d7172ec9661602b29685",
+  "at": "2026-12-24T05:01:37.719Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "d-img-src",
+      "severity": "decision",
+      "file": "src/web/app.ts",
+      "title": "Accept img-src 'self', which the approved spec's policy does not have?",
+      "body": "The approved spec gives the policy as default-src 'none', style-src, form-action, frame-ancestors and base-uri, and says the browser can no longer fetch a favicon because the app serves none. Main now serves a tab icon (/favicon.svg, linked from every page), so the change adds img-src 'self'. This lets a page load images from this app only; scripts stay blocked. pr.md states the difference. Options: (a) accept img-src 'self' and keep the tab icon; (b) keep the spec's stricter policy, in which case browsers block the icon. The spec text and its favicon risk line are out of date either way.",
+      "status": "open",
+      "evidence": "src/web/app.ts:44 \"img-src 'self',\"; GET / returned content-security-policy with img-src 'self'. spec.md: \"The browser can no longer fetch a favicon. The app serves none\"; src/web/html.ts:114 links /favicon.svg.",
+      "line": 44,
+      "raisedRound": 3
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "f-readme-scope",
+      "severity": "medium",
+      "file": "README.md",
+      "title": "README cleanup of earlier merge duplicates is outside this ticket",
+      "body": "The cleanup has been taken out. The README diff now only adds the Security headers section.",
+      "status": "fixed",
+      "evidence": "zforge-work/review/diff.patch: README.md has one hunk, @​@​ -86,6 +86,10 @​@​, adding '## Security headers' and its paragraph.",
+      "raisedRound": 3,
+      "closedRound": 4,
+      "closedBy": "fix"
+    },
+    {
+      "id": "criteria-unverified",
+      "severity": "high",
+      "file": "PR description",
+      "title": "Acceptance criteria without a verdict",
+      "status": "open",
+      "body": "The spec lists 6 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 6:\n\n- Criterion 6: Screenshots 1-4 (list, new request, calendar, person) are styled, and HTTP posts to /act-as and /requests returned 303 to /. The tools cannot submit a form in a browser, read its console or see the ta",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 5,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "0b386e624103e6e8ef3ab6a272d305f015072a69c350b8313a3c10c84a0fc67a",
+      "at": "2026-12-24T00:56:02.342Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "aa187bd67896b127b1b795e356d37ddc93a0578d4b506389b547347ec371ed2f",
+      "at": "2026-12-24T01:38:14.872Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "dd76b50a9652512e3517e1002fec08b5729e47dc46493231238d7c7d144809c1",
+      "at": "2026-12-24T04:57:08.568Z",
+      "open": [
+        "README.md\u0000README cleanup of earlier merge duplicates is outside this ticket",
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "README.md\u0000README cleanup of earlier merge duplicates is outside this ticket",
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 1,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 4,
+      "codeSig": "2aa7380feb7c4a6a1d10b16782f6e3da4317dbccbaa9d7172ec9661602b29685",
+      "at": "2026-12-24T05:01:37.719Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET / (200), GET /requests/new (200) and a rejected urlencoded POST /requests (400, end before start) each sent nosniff, DENY and same-origin; the 'are sent with' tests are in the passing run (852/852)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "The same three responses sent a CSP with default-src 'none', no script-src, no 'unsafe-inline' and no 'unsafe-eval' (src/web/app.ts:41-48)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "style-src is a single sha256 source built from STYLES (src/web/html.ts:98); the test recomputes it from the returned style element and passed; screenshots 1-4 show the styles applied."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "The three responses sent form-action 'self', frame-ancestors 'none' and base-uri 'none'."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "views.ts is not in the diff; html.ts adds only an import and STYLES_SOURCE, leaving page() and STYLES as they were; test/app.test.ts only adds lines; trusted npm test (852/852) and build exited 0."
+    },
+    {
+      "criterion": 6,
+      "verdict": "unverified",
+      "evidence": "Screenshots 1-4 (list, new request, calendar, person) are styled, and HTTP posts to /act-as and /requests returned 303 to /. The tools cannot submit a form in a browser, read its console or see the tab icon."
+    }
+  ]
+}

@@ -84,6 +84,10 @@ The status is `-` if the connection closed before a response was started. `GET /
 
 The query, headers, cookies and body are not logged. The path is logged as sent, so text typed into a URL appears in the log.
 
+## Security headers
+
+Every HTML page is sent with a Content-Security-Policy, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and `Referrer-Policy: same-origin`. The policy allows no scripts, only the style sheet in `src/web/html.ts`, by its hash, and only images of the app itself, which the browser tab icon needs. A page that needs a script, font or `style` attribute needs the policy in `src/web/app.ts` widened.
+
 ## Folders
 
 | Folder | Holds |
