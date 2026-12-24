@@ -1,0 +1,60 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-23T22:26:34.812Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE, no blockers. Added to the spec: 40rem breakpoint, grid overflow rules, heading built without locale date formatting, name order by localeCompare en, and acceptance criteria 12-14 for range-end links, repeated month values and the 400 page.",
+    "at": "2026-12-23T22:26:59.077Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:35:59.192Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all 14 acceptance criteria map to a task and a test; tasks stay green on reading. Minor note: the header link test does not check placement inside header; implementation puts it in nav. No change made.",
+    "at": "2026-12-24T00:36:40.931Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:47:48.333Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-9 and 11-14 are implemented and tested, the query is parameterised, names are escaped, the route only reads. Not blocking: the 375 pixel layout (criterion 10) was not viewed in a browser, and the security review was manual.",
+    "at": "2026-12-24T00:48:05.294Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:34:19.601Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: 145 tests and the build pass, SQL dates are bound, names are escaped, month input is validated, no blocking defect. Not blocking: criterion 10 (375 pixel layout) was not viewed and the security review was manual with no scanner.",
+    "at": "2026-12-24T01:34:40.536Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete and nothing is irreversible; the sandbox deploy uses a temporary database, and there is no migration, setting or new dependency. Rollback is a revert. The workflow test rerun on the merged head must pass before deploy; the health check does not exercise /calendar, which the tests cover.",
+    "at": "2026-12-24T01:34:44.371Z"
+  }
+]
