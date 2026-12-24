@@ -1280,20 +1280,20 @@ describe('coming holidays', () => {
 });
 
 describe('CSV export', () => {
-  const header = '\uFEFFName,First day,Last day,Days,Status\r\n';
+  const header = '\uFEFFName,First day,Last day,Days,Type,Status\r\n';
   // response.text() would drop the byte order mark, so read the bytes.
   const text = async (response: Response) =>
     new TextDecoder('utf-8', { ignoreBOM: true }).decode(await response.arrayBuffer());
 
   it('downloads all requests as leave.csv', async () => {
-    store.addRequest({ personId: 2, startDate: '2027-02-01', endDate: '2027-02-02' });
+    store.addRequest({ personId: 2, startDate: '2027-02-01', endDate: '2027-02-02', type: 'sick' });
     store.addRequest({ personId: 1, ...week });
     const response = await request('/export.csv');
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('text/csv; charset=utf-8');
     expect(response.headers.get('content-disposition')).toBe('attachment; filename="leave.csv"');
     expect(await text(response)).toBe(
-      `${header}"Asha Verma",2027-01-04,2027-01-08,5,pending\r\n"Ben Okafor",2027-02-01,2027-02-02,2,pending\r\n`,
+      `${header}"Asha Verma",2027-01-04,2027-01-08,5,holiday,pending\r\n"Ben Okafor",2027-02-01,2027-02-02,2,sick,pending\r\n`,
     );
   });
 

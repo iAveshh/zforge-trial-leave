@@ -12,8 +12,8 @@ export function requestsCsv(requests: LeaveRequest[]): string {
   const rows = requests.map((request) =>
     [
       nameField(request.personName),
-      ...[request.startDate, request.endDate, String(request.days), request.status].map(field),
+      ...[request.startDate, request.endDate, String(request.days), request.type, request.status].map(field),
     ].join(','),
   );
-  return `\uFEFF${['Name,First day,Last day,Days,Status', ...rows].join('\r\n')}\r\n`;
+  return `\uFEFF${['Name,First day,Last day,Days,Type,Status', ...rows].join('\r\n')}\r\n`;
 }
