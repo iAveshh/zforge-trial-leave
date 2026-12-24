@@ -15,6 +15,18 @@ describe('countLeaveDays', () => {
     expect(countLeaveDays('2027-12-30', '2028-01-04')).toBe(4);
   });
 
+  it('does not count a holiday on a weekday', () => {
+    expect(countLeaveDays('2027-01-25', '2027-01-29')).toBe(4);
+  });
+
+  it('is not changed by a holiday on a weekend', () => {
+    const weekend = [
+      { date: '2027-01-09', name: 'A Saturday' },
+      { date: '2027-01-10', name: 'A Sunday' },
+    ];
+    expect(countLeaveDays('2027-01-08', '2027-01-11', weekend)).toBe(2);
+  });
+
   describe('across a daylight-saving change', () => {
     const original = process.env.TZ;
     afterEach(() => {

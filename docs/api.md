@@ -11,17 +11,20 @@ Error bodies of the routes on this page come in two forms:
 | Status | Body | When |
 |---|---|---|
 | 400 | JSON `{"error": "..."}` | a route refuses the input; the messages are listed under each route |
-| 404 | plain text `Not found` | the server has no such method and path |
-| 413 | plain text `The request body is too large` | the body sent to a `POST` route is over 16384 bytes |
+| 404 | JSON `{"error": "..."}` | the path names something that does not exist, as under [GET /api/requests/&lt;id&gt;](#get-apirequestsid) |
+| 404 | under `/api/`, JSON `{"error": "Not found"}`; elsewhere, plain text `Not found` | the server has no such method and path |
+| 413 | plain text `The request body is too large` | the body sent to another `POST` route is over 16384 bytes |
+| 403, 404, 409, 415 | JSON `{"error": "..."}` | the decision route refuses the request; see [its errors](#post-apirequestsiddecision) |
+| 413 | JSON `{"error": "..."}` | the body sent to the decision route is over 16384 bytes |
 | 500 | plain text `Something went wrong` | an unexpected failure, such as a database error; the details go to the server log, not to the caller |
 
-A 404 covers an unknown path, a known path with another method (there is no 405) and a path with a trailing slash, such as `/api/people/`.
+The second 404 covers an unknown path, a known path with another method (there is no 405) and a path with a trailing slash, such as `/api/people/`.
 
 These are the errors the application sends for these routes; the HTML pages and form routes answer in their own way. Answers that Node's HTTP server gives by itself to malformed or too slow requests are not listed.
 
 ## The request object
 
-`GET /api/requests` and `POST /api/requests` answer with request objects.
+`GET /api/requests`, `GET /api/requests/<id>`, `POST /api/requests` and `POST /api/requests/<id>/decision` answer with request objects.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -30,9 +33,11 @@ These are the errors the application sends for these routes; the HTML pages and 
 | `personName` | string | name of the person |
 | `startDate` | string | first day, `YYYY-MM-DD` |
 | `endDate` | string | last day, `YYYY-MM-DD` |
-| `status` | string | `pending` for a new request |
+| `status` | string | `pending` for a new request, then `approved` or `declined` once a manager has answered it |
+| `dayPart` | string or `null` | `morning` or `afternoon` for half a day, `null` for whole days |
+| `note` | string or `null` | the note given with the request, `null` when there is none |
 | `createdAt` | string | time of creation in UTC, `YYYY-MM-DDTHH:MM:SSZ` |
-| `days` | number | days from Monday to Friday from start to end, both included; holidays are not considered |
+| `days` | number | `0.5` for half a day; otherwise the days from Monday to Friday from start to end, both included, without the public holidays listed in [`holidays.ts`](../src/leave/holidays.ts) |
 
 ## GET /api/people
 
@@ -47,6 +52,7 @@ The people, ordered by `id`.
 | `id` | number | id of the person |
 | `name` | string | name |
 | `role` | string | `employee` or `manager` |
+| `team` | string | name of the person's team |
 
 **Errors:**
 
@@ -64,12 +70,12 @@ Status `200`:
 
 ```json
 [
-  { "id": 1, "name": "Asha Verma", "role": "employee" },
-  { "id": 2, "name": "Ben Okafor", "role": "employee" },
-  { "id": 3, "name": "Carla Mendes", "role": "employee" },
-  { "id": 4, "name": "Dmitri Sokolov", "role": "employee" },
-  { "id": 5, "name": "Elin Haugen", "role": "employee" },
-  { "id": 6, "name": "Farid Haddad", "role": "manager" }
+  { "id": 1, "name": "Asha Verma", "role": "employee", "team": "Maple" },
+  { "id": 2, "name": "Ben Okafor", "role": "employee", "team": "Maple" },
+  { "id": 3, "name": "Carla Mendes", "role": "employee", "team": "Maple" },
+  { "id": 4, "name": "Dmitri Sokolov", "role": "employee", "team": "Cedar" },
+  { "id": 5, "name": "Elin Haugen", "role": "employee", "team": "Cedar" },
+  { "id": 6, "name": "Farid Haddad", "role": "manager", "team": "Cedar" }
 ]
 ```
 
@@ -83,7 +89,7 @@ All requests, or one person's, ordered by `startDate`, then `id`.
 |---|---|---|---|
 | `personId` | query | no | only this person's requests; digits, starting with 1 to 9 |
 
-**Response fields** (200): an array of [request objects](#the-request-object): `id`, `personId`, `personName`, `startDate`, `endDate`, `status`, `createdAt`, `days`.
+**Response fields** (200): an array of [request objects](#the-request-object): `id`, `personId`, `personName`, `startDate`, `endDate`, `dayPart`, `note`, `status`, `createdAt`, `days`.
 
 An id that no person has is not an error: the answer is 200 with `[]`.
 
@@ -110,11 +116,58 @@ Status `200` (after the request in the `POST` example below was added to a new d
     "personName": "Asha Verma",
     "startDate": "2027-01-04",
     "endDate": "2027-01-08",
+    "dayPart": null,
+    "note": "Moving house",
     "status": "pending",
     "createdAt": "2026-12-24T09:00:00Z",
     "days": 5
   }
 ]
+```
+
+## GET /api/requests/&lt;id&gt;
+
+One request.
+
+**Request fields:**
+
+| Field | Where | Required | Meaning |
+|---|---|---|---|
+| `id` | path | yes | id of the request; digits, starting with 1 to 9 |
+
+The id is read as sent, without percent-decoding. A query string is ignored.
+
+**Response fields** (200): one [request object](#the-request-object): `id`, `personId`, `personName`, `startDate`, `endDate`, `status`, `createdAt`, `days`.
+
+**Errors:**
+
+| Status | Message | Cause |
+|---|---|---|
+| 400 | `id must be a positive whole number` | the id is not written as digits starting with 1 to 9 |
+| 404 | `No request has the id <id>` | no request has that id; `<id>` is the id as sent |
+| 500 | `Something went wrong` | unexpected failure |
+
+A path with nothing after `/api/requests/`, or with a further `/`, is an unknown path.
+
+**Example**
+
+```
+curl http://127.0.0.1:3000/api/requests/1
+```
+
+Status `200` (after the request in the `POST` example below was added to a new database):
+
+```json
+{
+  "id": 1,
+  "personId": 1,
+  "personName": "Asha Verma",
+  "startDate": "2027-01-04",
+  "endDate": "2027-01-08",
+  "status": "pending",
+  "createdAt": "2026-12-24T09:00:00Z",
+  "days": 5
+}
 ```
 
 ## POST /api/requests
@@ -126,12 +179,14 @@ Adds a request.
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `personId` | number | yes | a positive whole number; the string `"1"` is refused |
-| `startDate` | string | yes | first day, a real date as `YYYY-MM-DD` |
+| `startDate` | string | yes | first day, a real date as `YYYY-MM-DD`, at most 730 days after today (UTC) |
 | `endDate` | string | yes | last day, a real date as `YYYY-MM-DD`, not before `startDate` |
+| `dayPart` | string or `null` | no | `morning` or `afternoon` for half a day, with `startDate` equal to `endDate`; missing or `null` means whole days |
+| `note` | string or `null` | no | one line of at most 200 characters (Unicode code points), counted after trimming; an empty or blank note is stored as `null` |
 
 The `Content-Type` header is not checked, and other fields in the object are ignored.
 
-**Response fields** (201): the new [request object](#the-request-object): `id`, `personId`, `personName`, `startDate`, `endDate`, `status`, `createdAt`, `days`.
+**Response fields** (201): the new [request object](#the-request-object): `id`, `personId`, `personName`, `startDate`, `endDate`, `dayPart`, `note`, `status`, `createdAt`, `days`.
 
 **Errors:**
 
@@ -145,16 +200,23 @@ The size of the body is checked first, then the causes of 400 in the order below
 | 400 | `Person must be a positive whole number` | `personId` is missing, is not a number, or is not a positive whole number |
 | 400 | `Start date must be a real date as YYYY-MM-DD` | `startDate` is missing, is not a string, or is not a real date in that form |
 | 400 | `End date must be a real date as YYYY-MM-DD` | `endDate` is missing, is not a string, or is not a real date in that form |
+| 400 | `Start date must be no later than <date> (730 days after today)` | `startDate` is more than 730 days after today (UTC); `<date>` is the latest accepted start date |
 | 400 | `End date must not be before the start date` | `endDate` is earlier than `startDate` |
 | 400 | `A request can cover at most 366 calendar days` | the period is longer, counting both ends |
-| 400 | `The period has no working day` | the period holds no day from Monday to Friday |
+| 400 | `Part of the day must be morning or afternoon` | `dayPart` is present and is not `morning`, `afternoon` or `null` |
+| 400 | `Half a day needs the same first and last day` | `dayPart` is `morning` or `afternoon` and `startDate` differs from `endDate` |
+| 400 | `The period has no working day` | the period holds no day from Monday to Friday that is not a listed public holiday |
+| 400 | `Note must be text` | `note` is neither a string nor `null` |
+| 400 | `Note must be a single line without control characters` | the trimmed `note` holds a control character, such as a line break, a tab or NUL |
+| 400 | `Note can be at most 200 characters` | the trimmed `note` is longer |
 | 400 | `No person has the id <personId>` | no person has that id; `<personId>` is the number sent |
+| 400 | `This person already has a request from <startDate> to <endDate> that shares a day with this one` | the period shares a calendar day, weekends included, with a request of the same person that is not declined; the dates are those of that request, the one that starts first if there are several |
 | 500 | `Something went wrong` | unexpected failure |
 
 **Example**
 
 ```
-curl -X POST http://127.0.0.1:3000/api/requests -d '{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08"}'
+curl -X POST http://127.0.0.1:3000/api/requests -d '{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08", "note": "Moving house"}'
 ```
 
 Status `201` (on a new database):
@@ -166,7 +228,65 @@ Status `201` (on a new database):
   "personName": "Asha Verma",
   "startDate": "2027-01-04",
   "endDate": "2027-01-08",
+  "dayPart": null,
+  "note": "Moving house",
   "status": "pending",
+  "createdAt": "2026-12-24T09:00:00Z",
+  "days": 5
+}
+```
+
+## POST /api/requests/&lt;id&gt;/decision
+
+A manager approves or declines a pending request. Nobody can answer their own request, and an answer cannot be changed.
+
+**Request fields:**
+
+| Field | Where | Required | Meaning |
+|---|---|---|---|
+| `id` | path | yes | id of the request |
+| `decision` | body | yes | `approved` or `declined` |
+| `actorId` | body | yes | id of the manager who answers; a number, the string `"6"` is refused |
+
+The body is a JSON object, and the `Content-Type` header must be `application/json` (parameters such as a charset are allowed). Other fields in the object are ignored.
+
+**Response fields** (200): the updated [request object](#the-request-object): `id`, `personId`, `personName`, `startDate`, `endDate`, `status`, `createdAt`, `days`.
+
+**Errors:**
+
+The causes are checked in the order below. Only the first failure is reported.
+
+| Status | Message | Cause |
+|---|---|---|
+| 413 | `The request body is too large` | the body is over 16384 bytes |
+| 415 | `The content type must be application/json` | the `Content-Type` header is missing or names another type |
+| 404 | `No such request` | `<id>` is not a positive whole number |
+| 400 | `The body must be JSON` | the body is not valid JSON; an empty body counts |
+| 400 | `The body must be a JSON object` | the JSON is not an object, for example an array, a number or `null` |
+| 400 | `The decision must be approved or declined` | `decision` is missing or is something else |
+| 400 | `actorId must be a positive whole number` | `actorId` is missing, is not a number, or is not a positive whole number |
+| 403 | `Only a manager can answer a request` | no person has the id `actorId`, or that person is not a manager |
+| 404 | `No such request` | no request has that id |
+| 403 | `You cannot answer your own request` | the request is the manager's own |
+| 409 | `The request is already answered` | the request is no longer `pending` |
+| 500 | `Something went wrong` | unexpected failure |
+
+**Example**
+
+```
+curl -X POST http://127.0.0.1:3000/api/requests/1/decision -H "Content-Type: application/json" -d '{"decision": "approved", "actorId": 6}'
+```
+
+Status `200` (after the request in the `POST /api/requests` example was added to a new database):
+
+```json
+{
+  "id": 1,
+  "personId": 1,
+  "personName": "Asha Verma",
+  "startDate": "2027-01-04",
+  "endDate": "2027-01-08",
+  "status": "approved",
   "createdAt": "2026-12-24T09:00:00Z",
   "days": 5
 }
@@ -183,6 +303,7 @@ Says that the server answers. It does not query the database.
 | Field | Type | Meaning |
 |---|---|---|
 | `ok` | boolean | always `true` |
+| `version` | string | the `version` field of the app's `package.json`, read when the server starts |
 
 **Errors:** none of its own.
 
@@ -195,5 +316,5 @@ curl http://127.0.0.1:3000/health
 Status `200`:
 
 ```json
-{ "ok": true }
+{ "ok": true, "version": "0.1.0" }
 ```

@@ -1,0 +1,67 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-23T22:27:48.637Z",
+    "advisorError": "advisor tool is not available in this harness run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. Applied: stated the order of the validation rules, noted that restoring a backup loses newer requests, noted the effect of renumbering the migration. For the plan: update the existing checkRequest test in test/rules.test.ts that expects exactly three fields, and test one broken-rule overlap.",
+    "at": "2026-12-23T22:28:14.986Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:36:42.734Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all acceptance criteria covered, rule order matches the spec, fail-then-pass and green-tree claims hold against the current code, no type errors found by reading (tests and tsc not run). No changes to the plan.",
+    "at": "2026-12-24T00:37:20.163Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:45:54.708Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: code, migration and README match the spec including rule order, acceptance criteria have tests, recorded test and build exit 0, security notes agree with the code read. Note for the human reviewer: the security scan was manual and no dependency audit ran; rollback and migration-number risks apply at merge.",
+    "at": "2026-12-24T00:46:15.838Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:35:29.523Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: code, migration, README and docs/api.md match the spec, criteria have tests, security notes agree with the code. The recorded test output predates the merge of main; tests and build passed again in this run and the workflow records them again. /code-review and /simplify were not rerun after the merge.",
+    "at": "2026-12-24T01:35:45.145Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:36:11.141Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete; the sandbox deploy runs locally on a temporary database, so nothing lasting or irreversible. Note for the approver: recorded test output predates the merge of main; /code-review, /simplify and the end-to-end run were not repeated after it; after the migration runs on a lasting database, keep the migration file when reverting.",
+    "at": "2026-12-24T01:36:12.092Z"
+  }
+]
