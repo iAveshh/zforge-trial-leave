@@ -5,8 +5,36 @@ const good = { personId: 1, startDate: '2027-01-04', endDate: '2027-01-08' };
 const today = new Date('2027-01-04T12:00:00Z');
 
 describe('checkRequest', () => {
-  it('returns the three fields and nothing else', () => {
-    expect(checkRequest({ ...good, extra: 'x' }, today)).toEqual(good);
+  it('returns the four fields and nothing else', () => {
+    expect(checkRequest({ ...good, note: 'Moving house', extra: 'x' }, today)).toEqual({ ...good, note: 'Moving house' });
+  });
+
+  it.each([
+    ['absent', undefined, null],
+    ['null', null, null],
+    ['empty', '', null],
+    ['only white space', '  \t\n ', null],
+    ['surrounded by white space', '  Moving house \n', 'Moving house'],
+    ['200 characters', 'a'.repeat(200), 'a'.repeat(200)],
+    ['200 emoji', '😀'.repeat(200), '😀'.repeat(200)],
+    ['200 characters after trimming', ` ${'a'.repeat(200)} `, 'a'.repeat(200)],
+  ])('takes a note that is %s', (_name, note, stored) => {
+    expect(checkRequest({ ...good, note }, today).note).toBe(stored);
+  });
+
+  it.each([
+    ['a number', 7, 'Note must be text'],
+    ['a boolean', false, 'Note must be text'],
+    ['an array', ['a'], 'Note must be text'],
+    ['an object', {}, 'Note must be text'],
+    ['201 characters', 'a'.repeat(201), 'Note can be at most 200 characters'],
+    ['201 emoji', '😀'.repeat(201), 'Note can be at most 200 characters'],
+    ['two lines', 'a\nb', 'Note must be a single line without control characters'],
+    ['a tab inside', 'a\tb', 'Note must be a single line without control characters'],
+    ['a NUL', 'a\u0000b', 'Note must be a single line without control characters'],
+    ['a C1 control character', 'a\u0085b', 'Note must be a single line without control characters'],
+  ])('refuses a note that is %s', (_name, note, message) => {
+    expect(() => checkRequest({ ...good, note }, today)).toThrow(new ValidationError(message));
   });
 
   it('accepts 366 calendar days', () => {
@@ -41,7 +69,7 @@ describe('checkRequest', () => {
     'accepts a start 730 days ahead and refuses 731 at %s',
     (time) => {
       const now = new Date(time);
-      expect(checkRequest(lastStart, now)).toEqual(lastStart);
+      expect(checkRequest(lastStart, now)).toEqual({ ...lastStart, note: null });
       expect(() => checkRequest(tooLate, now)).toThrow(ValidationError);
       expect(() => checkRequest(tooLate, now)).toThrow(limitMessage);
     },

@@ -138,7 +138,7 @@ describe('pages', () => {
     expect(response.status).toBe(200);
     const html = await response.text();
     expect(html).toContain('name="viewport"');
-    for (const id of ['person', 'startDate', 'endDate']) {
+    for (const id of ['person', 'startDate', 'endDate', 'note']) {
       expect(html).toContain(`<label for="${id}">`);
       expect(html).toContain(`id="${id}"`);
     }
@@ -203,6 +203,74 @@ describe('pages', () => {
       expect(html).not.toContain('<script>');
       expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     }
+  });
+
+  it('has an optional single-line note field without maxlength', async () => {
+    const html = await (await request('/requests/new')).text();
+    expect(html).toContain('<label for="note">Note (optional, at most 200 characters)</label>');
+    expect(html).toContain('<input type="text" id="note" name="note" value="" aria-describedby="note-hint">');
+    expect(html).not.toContain('maxlength');
+  });
+
+  it('says at the note field that others can see the note', async () => {
+    const html = await (await request('/requests/new')).text();
+    expect(html).toContain('<p id="note-hint">Everyone who can use this app can see the note.</p>');
+  });
+
+  it.each([
+    ['', null],
+    ['  Moving house  ', 'Moving house'],
+    ['😀'.repeat(200), '😀'.repeat(200)],
+  ])('saves the note %j from the form', async (note, stored) => {
+    const response = await postForm('/requests', { ...week, note });
+    expect(response.status).toBe(303);
+    expect(store.listRequests()).toMatchObject([{ note: stored }]);
+  });
+
+  it.each([
+    ['a'.repeat(201), 'Note can be at most 200 characters'],
+    ['a\u0000b', 'Note must be a single line without control characters'],
+  ])('refuses the note %j and keeps what was typed', async (note, error) => {
+    const response = await postForm('/requests', { ...week, note });
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).toContain(error);
+    for (const value of [week.startDate, week.endDate, note]) expect(html).toContain(`value="${value}"`);
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('keeps the note, escaped, when the dates are refused', async () => {
+    const note = '"><script>alert(1)</script>';
+    const response = await postForm('/requests', { startDate: '2027-01-08', endDate: '2027-01-04', note });
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('value="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;"');
+  });
+
+  const datesCell = '<td><span class="date">2027-01-04</span> to <span class="date">2027-01-08</span>';
+
+  it('shows a note under the dates, and nothing extra without one', async () => {
+    store.addRequest({ personId: 1, ...week, note: 'Moving house' });
+    store.addRequest({ personId: 2, ...week });
+    const html = await (await request('/')).text();
+    expect(html).toContain(`${datesCell}<div class="note">Moving house</div></td>`);
+    expect(html).toContain(`${datesCell}</td>`);
+    expect(html.match(/class="note"/g)).toHaveLength(1);
+    expect(html).toMatch(/\.note \{[^}]*overflow-wrap: anywhere/);
+  });
+
+  it('keeps a long note from widening its column', async () => {
+    const html = await (await request('/')).text();
+    // A zero width keeps the note out of the column sizes; the minimum then fills the cell.
+    expect(html).toMatch(/\.note \{[^}]*\bwidth: 0; min-width: 100%;/);
+  });
+
+  it('shows a note holding HTML as text', async () => {
+    store.addRequest({ personId: 1, ...week, note: '<script>alert(1)</script>' });
+    const html = await (await request('/')).text();
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('<div class="note">&lt;script&gt;alert(1)&lt;/script&gt;</div>');
   });
 
   it('remembers who to act as in a cookie', async () => {
@@ -538,6 +606,33 @@ describe('API', () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: taken });
     expect(store.listRequests()).toHaveLength(1);
+  });
+
+  it.each([
+    ['no note', undefined, null],
+    ['a null note', null, null],
+    ['an empty note', '', null],
+    ['a blank note', '   ', null],
+    ['a note with spaces around it', '  Moving house  ', 'Moving house'],
+    ['a note of 200 emoji', '😀'.repeat(200), '😀'.repeat(200)],
+    ['a note holding HTML', '<b>&</b>', '<b>&</b>'],
+  ])('adds and lists %s', async (_name, note, stored) => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...week, note }));
+    expect(response.status).toBe(201);
+    expect(await response.json()).toHaveProperty('note', stored);
+    expect(await (await request('/api/requests')).json()).toMatchObject([{ note: stored }]);
+  });
+
+  it.each([
+    ['a'.repeat(201), 'Note can be at most 200 characters'],
+    [7, 'Note must be text'],
+    ['a\nb', 'Note must be a single line without control characters'],
+    ['a\u0000b', 'Note must be a single line without control characters'],
+  ])('refuses the note %j and saves nothing', async (note, error) => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...week, note }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error });
+    expect(store.listRequests()).toEqual([]);
   });
 
   it.each([

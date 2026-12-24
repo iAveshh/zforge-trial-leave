@@ -14,13 +14,14 @@ export interface LeaveRequest {
   personName: string;
   startDate: string;
   endDate: string;
+  note: string | null;
   status: string;
   createdAt: string;
   days: number;
 }
 
 const SELECT_REQUESTS = `
-  SELECT r.id, r.person_id, p.name, r.start_date, r.end_date, r.status, r.created_at
+  SELECT r.id, r.person_id, p.name, r.start_date, r.end_date, r.note, r.status, r.created_at
   FROM leave_requests r JOIN people p ON p.id = r.person_id`;
 
 function toPerson(row: Record<string, SQLOutputValue>): Person {
@@ -36,6 +37,7 @@ function toRequest(row: Record<string, SQLOutputValue>): LeaveRequest {
     personName: String(row.name),
     startDate,
     endDate,
+    note: row.note === null ? null : String(row.note),
     status: String(row.status),
     createdAt: String(row.created_at),
     days: countLeaveDays(startDate, endDate),
@@ -63,7 +65,7 @@ export class LeaveStore {
   }
 
   addRequest(input: unknown): LeaveRequest {
-    const { personId, startDate, endDate } = checkRequest(input, this.now());
+    const { personId, startDate, endDate, note } = checkRequest(input, this.now());
     if (!this.getPerson(personId)) throw new ValidationError(`No person has the id ${personId}`);
     // Periods include both ends, so they share a calendar day when each starts no later than the other ends.
     const other = this.db
@@ -79,8 +81,8 @@ export class LeaveStore {
       );
     }
     const { lastInsertRowid } = this.db
-      .prepare('INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (?, ?, ?)')
-      .run(personId, startDate, endDate);
+      .prepare('INSERT INTO leave_requests (person_id, start_date, end_date, note) VALUES (?, ?, ?, ?)')
+      .run(personId, startDate, endDate, note);
     return this.getRequest(Number(lastInsertRowid))!;
   }
 

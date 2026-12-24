@@ -70,10 +70,11 @@ export function requestListPage(
     isManager && request.status === 'pending' && request.personId !== currentPersonId;
   const rows = requests
     .map((request) => {
+      const note = request.note === null ? '' : `<div class="note">${escapeHtml(request.note)}</div>`;
       const mine = request.personId === chosenId;
       return `<tr${mine ? ' class="mine"' : ''}>
 <td>${escapeHtml(request.personName)}${mine ? ' <span class="you">you</span>' : ''}</td>
-<td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span></td>
+<td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span>${note}</td>
 <td>${escapeHtml(request.days)}</td>
 <td>${escapeHtml(request.status)}${canAnswer(request) ? decisionForm(request) : ''}</td>
 <td><span class="date">${escapeHtml(request.createdAt.slice(0, 10))}</span></td>
@@ -115,7 +116,7 @@ export function newRequestPage(
   people: Person[],
   currentPersonId: number,
   today: string,
-  form: { startDate: string; endDate: string; error?: string } = { startDate: '', endDate: '' },
+  form: { startDate: string; endDate: string; note: string; error?: string } = { startDate: '', endDate: '', note: '' },
 ): string {
   const name = people.find((person) => person.id === currentPersonId)?.name ?? '';
   const error = form.error ? `<p class="error" role="alert">${escapeHtml(form.error)}</p>\n` : '';
@@ -128,6 +129,11 @@ export function newRequestPage(
 <div class="field">
 <label for="endDate">Last day</label>
 <input type="date" id="endDate" name="endDate" value="${escapeHtml(form.endDate)}" required>
+</div>
+<div class="field">
+<label for="note">Note (optional, at most 200 characters)</label>
+<input type="text" id="note" name="note" value="${escapeHtml(form.note)}" aria-describedby="note-hint">
+<p id="note-hint">Everyone who can use this app can see the note.</p>
 </div>
 <button type="submit">Send request</button>
 </form>

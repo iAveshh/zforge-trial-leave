@@ -28,6 +28,7 @@ const STYLES = `
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.3rem; border-bottom: 1px solid #d9e0e6; }
   td:first-child { overflow-wrap: anywhere; }
+  .note { width: 0; min-width: 100%; overflow-wrap: anywhere; }
   .date { white-space: nowrap; }
   .months { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
   .calendar { list-style: none; margin: 0; padding: 0; }
