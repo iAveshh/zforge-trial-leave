@@ -29,6 +29,11 @@ const STYLES = `
   .holidays li { overflow-wrap: anywhere; }
   tr.mine { background: #e8f1fb; }
   .you { white-space: nowrap; font-size: 0.85em; font-weight: 600; }
+  @media (max-width: 30rem) {
+    table { font-size: 0.75rem; }
+    th, td { padding: 0.4rem 0.25rem; }
+    th:first-child::after { content: ''; display: block; width: 4.5em; }
+  }
 `;
 
 /** A whole page. The title and the people are escaped here; the body must already be safe HTML. */

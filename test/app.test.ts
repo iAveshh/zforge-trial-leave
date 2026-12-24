@@ -68,6 +68,27 @@ describe('pages', () => {
     expect(main).not.toContain('href="/requests/new"');
   });
 
+  it('shows in the last column the UTC date each request was made, without the time', async () => {
+    db.prepare(
+      'INSERT INTO leave_requests (person_id, start_date, end_date, created_at) VALUES (?, ?, ?, ?)',
+    ).run(2, week.startDate, week.endDate, '2026-11-30T23:59:58Z');
+    const html = await (await request('/')).text();
+    expect(html).toContain('<th>Asked on</th></tr>');
+    expect(html).toContain('<td>pending</td>\n<td><span class="date">2026-11-30</span></td>\n</tr>');
+    expect(html).not.toContain('23:59');
+  });
+
+  it('makes the table fit a narrow screen without cutting text', async () => {
+    store.addRequest({ personId: 2, ...week });
+    const html = await (await request('/')).text();
+    const narrow = /@media \(max-width: 30rem\) \{([\s\S]*?)\n  \}/.exec(html)?.[1] ?? '';
+    expect(narrow).toContain('table { font-size: 0.75rem; }');
+    expect(narrow).toContain('th, td { padding: 0.4rem 0.25rem; }');
+    expect(narrow).toContain("th:first-child::after { content: ''; display: block; width: 4.5em; }");
+    expect(html).toContain('.date { white-space: nowrap; }');
+    expect(html).not.toMatch(/overflow(-x|-y)?: *(hidden|clip|auto|scroll)|text-overflow/);
+  });
+
   it('shows a form with a label on every field', async () => {
     const response = await request('/requests/new');
     expect(response.status).toBe(200);
@@ -185,7 +206,7 @@ describe('pages', () => {
     const cell = (key: string, title: string) =>
       `<th${key === used ? ' aria-sort="ascending"' : ''}><a href="/?sort=${key}">${title}</a></th>`;
     expect(html).toContain(
-      `<tr>${cell('name', 'Name')}${cell('start', 'Dates')}${cell('days', 'Days')}<th>Status</th></tr>`,
+      `<tr>${cell('name', 'Name')}${cell('start', 'Dates')}${cell('days', 'Days')}<th>Status</th>`,
     );
     expect(html.match(/aria-sort/g)).toHaveLength(1);
   });
