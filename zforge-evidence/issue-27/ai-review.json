@@ -1,10 +1,11 @@
 {
-  "round": 3,
-  "codeSig": "5df2572d539049aeb52dab29d898207e09ddbea148c9ad79ca4a23081d605919",
-  "at": "2026-12-24T01:38:10.976Z",
+  "round": 4,
+  "codeSig": "1228b6ee5539a319dff8759f0a7d982ec5cd0a795d4bade33c70ece8277d2647",
+  "at": "2026-12-24T02:09:21.887Z",
   "depth": "balanced",
   "restarts": 0,
-  "findings": [
+  "findings": [],
+  "bodyOnly": [
     {
       "id": "f-1",
       "severity": "decision",
@@ -13,29 +14,35 @@
       "body": "Stored: each person's team, next to their name. Where: column people.team in the SQLite file (DATABASE_FILE, default data/leave.db). Kept: as long as the person's row; the app has no deletion. Read by: anyone who can reach the server, through GET /api/people (every person) and GET / (people with a request); there is no real sign-in. The server listens on 127.0.0.1 by default and the README says the people are made up. The ticket asks for this output, but the spec's non-goals do not settle the privacy trade-off.\n\nOptions: (a) accept it as it is, for a demo with made-up people; (b) require access control before the app holds real people, as separate work.",
       "status": "open",
       "evidence": "db/migrations/002_add_team.sql:2 adds `team TEXT NOT NULL ...` to people; GET /api/people returned 200 with {\"id\":1,\"name\":\"Asha Verma\",\"role\":\"employee\",\"team\":\"Maple\"} without any sign-in.",
-      "line": 2,
       "raisedRound": 1
-    }
-  ],
-  "bodyOnly": [
+    },
     {
       "id": "f-2",
       "severity": "low",
       "file": "README.md",
       "title": "The migration example in the README uses number 002, which is now taken",
-      "body": "The example now uses number 003.",
-      "status": "fixed",
-      "evidence": "README.md:68: \"with the next free three-digit number, for example `003_add_reason.sql`\"; db/migrations/ holds 001_first.sql and 002_add_team.sql.",
-      "raisedRound": 1,
-      "closedRound": 2,
-      "closedBy": "fix"
+      "body": "On README.md (not a file this change touches):\n\nThis is a problem again after the merge with the default branch: the example now names number 003, which is taken by 003_day_part.sql, and 004 is this change's own migration. Someone who copies the example gets two files with one number, and the server does not start. The pull request description also lists this as open.",
+      "status": "open",
+      "suggestion": "1. Add a file to `db/migrations/` named `NNN_name.sql`, with the next free three-digit number, for example `005_add_reason.sql`. Name it with letters, digits, `_` and `-`.",
+      "evidence": "README.md:93: \"with the next free three-digit number, for example `003_add_reason.sql`\"; db/migrations/ holds 001_first.sql, 002_add_note.sql, 003_day_part.sql and 004_add_team.sql.",
+      "raisedRound": 1
+    },
+    {
+      "id": "f-3",
+      "severity": "low",
+      "file": "PR description",
+      "title": "A test still says five columns fit 375 px, but the merged table has six",
+      "body": "In test/app.test.ts the test added by this change is named for five columns and only checks that a media query is present. After the merge the table has six columns, and the earlier test 'makes the table fit a narrow screen without cutting text' already checks the narrow-screen rules. The name overstates what is verified. Remove the test, or rename it so that it does not claim a fit. The spec's 375 px requirement was not checked by this review either: the screenshot is at desktop width.",
+      "status": "open",
+      "evidence": "test/app.test.ts:153: \"it('makes the table smaller on a narrow screen so five columns fit 375 px'\" with only expect(html).toContain('@​media (max-width: 30rem)'); src/web/views.ts:98 has six headings.",
+      "raisedRound": 4
     }
   ],
   "e2e": {
     "passed": 3,
     "failed": 0
   },
-  "green": true,
+  "green": false,
   "history": [
     {
       "round": 1,
@@ -77,38 +84,54 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 4,
+      "codeSig": "1228b6ee5539a319dff8759f0a7d982ec5cd0a795d4bade33c70ece8277d2647",
+      "at": "2026-12-24T02:09:21.887Z",
+      "open": [
+        "README.md\u0000The migration example in the README uses number 002, which is now taken",
+        "PR description\u0000A test still says five columns fit 375 px, but the merged table has six"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 2,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "New database at app start (app.log: 001 and 002 applied); GET /api/people 200: ids 1-3 Maple, 4-6 Cedar. Stored in people.team (002_add_team.sql:2,4). test/store.test.ts:16 in a passing file."
+      "evidence": "Requires one team each, 1-3 Maple, 4-6 Cedar, stored in people. app.log: 001 to 004 applied; GET /api/people 200 shows that split; 004_add_team.sql:2,4; test/store.test.ts:17 in a passing file."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "002_add_team.sql only adds a column and updates team. test/migrate.test.ts:127 upgrades a 001-only database with a request and compares people, requests and teams; file passed (20 tests). Not reachable over HTTP."
+      "evidence": "Requires a 001-only database with a request to upgrade intact. test/migrate.test.ts:158 compares people, requests and teams after upgrade; its file passed (22 tests). 004 only adds a column and updates team."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "002_add_team.sql:2 declares team NOT NULL with CHECK (team &lt;> ''). test/store.test.ts:29 inserts null and '' and expects both refused; file passed (9 tests). Not reachable over HTTP."
+      "evidence": "Requires NULL and '' refused. 004_add_team.sql:2 has NOT NULL and CHECK (team &lt;> ''); test/store.test.ts:33-36 inserts both and expects refusal; file passed (47 tests)."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "GET /api/people returned 200 with id, name, role and team for all six people. test/app.test.ts:147; file passed (39 tests)."
+      "evidence": "Requires team beside unchanged id, name, role. GET /api/people returned 200 with exactly those four fields for all six people."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "After two POST /api/requests (201), GET / showed headers Name, Team, Dates, Days, Status, with Ben Okafor/Maple and Dmitri Sokolov/Cedar; review-e2e-1.png shows the same. views.ts:5,10 looks up each row by personId."
+      "evidence": "After two POST /api/requests (201), GET /?sort=name and GET /?personId=4 returned 200 with Team directly after Name and Maple or Cedar on each row; GET / screenshot review-e2e-1.png shows the same."
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "views.ts:10 passes the team through escapeHtml, which escapes & &lt; > \" ' (html.ts:3-9). test/app.test.ts:60 sets a &lt;script> team and expects escaped text; file passed (39 tests). No HTTP route sets a team."
+      "evidence": "Requires HTML in a team shown as text. src/web/views.ts:85 passes the team through escapeHtml (html.ts:4-11); test/app.test.ts:145 checks a &lt;script> team; file passed (253 tests). No route sets a team."
     }
   ]
 }
