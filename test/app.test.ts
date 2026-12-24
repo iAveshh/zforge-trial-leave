@@ -154,6 +154,33 @@ describe('API', () => {
   });
 });
 
+describe('public holidays', () => {
+  const holidayWeek = { startDate: '2027-01-25', endDate: '2027-01-29' };
+  const closed = { startDate: '2027-01-01', endDate: '2027-01-03' };
+
+  it('reports the same count on the list page and from the API', async () => {
+    const posted = await postJson(JSON.stringify({ personId: 1, ...holidayWeek }));
+    expect(posted.status).toBe(201);
+    expect(await posted.json()).toMatchObject({ days: 4 });
+    expect(await (await request('/api/requests')).json()).toMatchObject([{ days: 4 }]);
+    expect(await (await request('/')).text()).toContain('<td>4</td>');
+  });
+
+  it('refuses a period with no working day on the form', async () => {
+    const response = await postForm('/requests', closed);
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain('The period has no working day');
+    expect(store.listRequests()).toEqual([]);
+  });
+
+  it('refuses a period with no working day through the API', async () => {
+    const response = await postJson(JSON.stringify({ personId: 1, ...closed }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: 'The period has no working day' });
+    expect(store.listRequests()).toEqual([]);
+  });
+});
+
 describe('the rest', () => {
   it('answers the health check', async () => {
     const response = await request('/health');
