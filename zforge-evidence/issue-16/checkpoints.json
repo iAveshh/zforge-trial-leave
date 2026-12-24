@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE. Tightened the spec: names differing only in letter case count as equal; AC7 now covers different letter case, plain text without echo, and empty list. Request-id tie-break stays a design detail; no visible mark of the current column, noted in the spec.",
     "at": "2026-12-24T00:42:22.863Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:50:01.929Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all 7 criteria and the README point covered, expected orders and failing-test predictions checked by reading the code (tests not run). No changes to the plan.",
+    "at": "2026-12-24T00:50:24.297Z"
   }
 ]
