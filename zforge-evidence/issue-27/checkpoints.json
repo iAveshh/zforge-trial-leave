@@ -65,16 +65,29 @@
     "at": "2026-12-24T01:36:44.774Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:06:42.525Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, none blocking: no correctness or security defect found in the merged change; 486 of 486 tests and the build pass on 00c9b81 (run by the verifying agent). Open: README migration example still names 003 (should be 005); 375 px layout with six columns not viewed; deploy and recorded test output predate the merge; a database that applied 002_add_team.sql before the merge will not work. PR #70 is already merged.",
+    "at": "2026-12-24T02:07:13.686Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T01:36:46.797Z",
+    "at": "2026-12-24T02:07:16.875Z",
     "advisorError": "No advisor tool is available in this harness run"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: the evidence is complete once the workflow reruns tests on the current head. The migration only adds a column and updates three rows; a rollback must keep that file. Before merge, check that migration 002 is still free on main. The 375 px layout was not seen in a browser.",
-    "at": "2026-12-24T01:36:47.475Z"
+    "summary": "CONCERNS, none blocking: the sandbox deploy uses a temporary database on localhost and is neither risky nor irreversible. Recorded test output predates the merge (486 of 486 on 00c9b81 is stated in review.md); 375 px layout not viewed; README migration example still names 003. A persistent database that applied 002_add_team.sql before the merge must be restored or recreated; a real upgrade is rolled back by keeping 004_add_team.sql or restoring a backup.",
+    "at": "2026-12-24T02:07:34.035Z"
   }
 ]

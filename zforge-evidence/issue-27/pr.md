@@ -6,15 +6,14 @@ All people are in one list, and nothing says which team a person belongs to.
 
 ## What changed
 
-- A new migration, 002_add_team.sql, adds a required team to each person. Asha Verma, Ben Okafor and Carla Mendes are in Maple; Dmitri Sokolov, Elin Haugen and Farid Haddad are in Cedar. Both teams are made up.
+- A new migration, 004_add_team.sql, adds a required team to each person. Asha Verma, Ben Okafor and Carla Mendes are in Maple; Dmitri Sokolov, Elin Haugen and Farid Haddad are in Cedar. Both teams are made up.
 - GET /api/people returns each person's team.
-- The request list has a Team column after Name. On narrow screens the table uses smaller text and less padding.
-- The README says that each person belongs to a team, and its migration example now uses number 003.
-- The API description in docs/api.md lists the team field and shows it in the example.
+- The request list has a Team column after Name.
+- The README and docs/api.md describe the team field.
 
 ## How verified
 
-npm test and npm run build were run after the last change: both passed, 112 of 112 tests.
+npm test and npm run build were run on the merged code (commit 00c9b81): both passed, 486 of 486 tests.
 
 - AC1: test/store.test.ts "puts three people in Maple and three in Cedar" - passed
 - AC2: test/migrate.test.ts "gives the people of a database with only 001 their teams and keeps its request" - passed
@@ -23,17 +22,17 @@ npm test and npm run build were run after the last change: both passed, 112 of 1
 - AC5: test/app.test.ts "shows the team of each request next to the name" - passed
 - AC6: test/app.test.ts "shows a team holding HTML as text" - passed
 
-The AI review's end to end check, made before the merge from the default branch, saw the teams from GET /api/people and the Team column on the list page at desktop width.
+The code and security reviews were done by reading the change and found no correctness or security defect. No automated scanner or dependency audit was run.
 
-The code was reviewed with no correctness findings. The security review was done by reading the diff and found no defect; the security-review skill was not permitted, and no automated scanner or dependency audit was run.
+Not verified: the list page, now six columns wide, was not viewed at 375 px after the merge. The sandbox deploy on record ran before the merge.
 
-Not verified: the list page was not viewed at 375 px width. That it does not scroll sideways there was judged from the CSS, and the test for it only checks that the narrow-screen style is served.
+Open: the README's migration example still names number 003, which is taken. It should be 005.
 
 ## Risk and rollback
 
 Each named person's team is visible to anyone who can reach the server, through GET /api/people and the list page, and the app has no real sign-in. The recorded answer on the pull request is to accept this for a demo with made-up people.
 
-The migration changes the database schema. The server does not start if an applied migration file is missing, so roll back by reverting the code and keeping 002_add_team.sql, or restore the database from before the upgrade. Before merge, check that number 002 is still free on the default branch and renumber the file if it is not. A person added later without a team lands in Maple; nothing in the app adds people today.
+The migration changes the database schema. The server does not start if an applied migration file is missing, so roll back by reverting the code and keeping 004_add_team.sql, or restore the database from before the upgrade. A database that ran this branch before the merge has 002_add_team.sql recorded and needs to be restored or recreated. A person added later without a team lands in Maple; nothing in the app adds people today.
 
 ## Out of scope
 
