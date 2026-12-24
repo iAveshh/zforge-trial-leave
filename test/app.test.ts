@@ -47,7 +47,7 @@ const tooLate = { startDate: '2029-01-04', endDate: '2029-01-05' };
 const tooLateMessage = 'Start date must be no later than 2029-01-03 (730 days after today)';
 
 // The header also links to the form, so look only inside <main>.
-const mainOf = (html: string) => /<main>([\s\S]*)<\/main>/.exec(html)?.[1] ?? '';
+const mainOf = (html: string) => /<main\b[^>]*>([\s\S]*)<\/main>/.exec(html)?.[1] ?? '';
 const taken = 'This person already has a request from 2027-01-04 to 2027-01-08 that shares a day with this one';
 
 const filterOptions = (html: string) => /<select id="filter-person" name="personId">(.*?)<\/select>/s.exec(html)?.[1];
@@ -1387,6 +1387,31 @@ describe('decision buttons', () => {
 
   it('lets the buttons wrap inside the table', async () => {
     expect(await list(6)).toContain('form.decide { display: flex; flex-wrap: wrap;');
+  });
+});
+
+describe('skip link', () => {
+  const link = '<a class="skip" href="#content">Skip to content</a>';
+
+  it.each([
+    ['the list', () => request('/'), 200],
+    ['the filter error', () => request('/?personId=abc'), 400],
+    ['a page past the last', () => request('/?page=2'), 200],
+    ['the new request form', () => request('/requests/new'), 200],
+    ['the new request form with an error', () => postForm('/requests', { startDate: '2027-01-08', endDate: '2027-01-04' }), 400],
+    ['the calendar', () => request('/calendar'), 200],
+    ['the calendar error', () => request('/calendar?month=bad'), 400],
+    ['a person', () => request('/people/2'), 200],
+    ['person not found', () => request('/people/99'), 404],
+  ] as const)('is the first link of %s and leads to main', async (_name, load, status) => {
+    const response = await load();
+    expect(response.status).toBe(status);
+    const html = await response.text();
+    expect(/<a\b[^>]*>[^<]*<\/a>/.exec(html)?.[0]).toBe(link);
+    expect(html).toContain(`<body>\n${link}\n<header>`);
+    expect(html.match(/\sid="content"/g)).toHaveLength(1);
+    expect(html).toContain('<main id="content" tabindex="-1">');
+    expect(html.match(/<main\b/g)).toHaveLength(1);
   });
 });
 

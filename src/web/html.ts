@@ -76,6 +76,7 @@ export function page(title: string, body: string, people: Person[], currentPerso
 <style>${STYLES}</style>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <header>
 <nav><a href="/">Requests</a> <a href="/requests/new">New request</a> <a href="/calendar">Calendar</a></nav>
 <form class="picker" method="post" action="/act-as">
@@ -84,7 +85,7 @@ export function page(title: string, body: string, people: Person[], currentPerso
 <button type="submit">Switch</button>
 </form>
 </header>
-<main>
+<main id="content" tabindex="-1">
 <h1>${escapeHtml(title)}</h1>
 ${body}
 </main>
