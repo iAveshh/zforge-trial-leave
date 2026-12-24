@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "Reviewer: CONCERNS, nothing blocking. Applied: status '-' decided by res.headersSent in the close listener (abandoned post case); log and routing use the same path cut at '?', so /health#x is logged; noted absolute-form targets, pipelined limit and tests waiting for the line. Left for the spec gate: unknown paths logged as sent; stderr error output unfiltered.",
     "at": "2026-12-24T00:42:05.032Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:47:20.765Z",
+    "advisorError": "advisor tool not available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer APPROVE: all 7 criteria covered, red/green steps sound, the close event fires before the catch handler so an aborted post logs '-'. Two minor non-blocking notes (Node may write a bare 400 to a half-closed socket; JSON posts in the marker test carry no cookie, which other requests cover). Plan unchanged.",
+    "at": "2026-12-24T00:48:02.386Z"
   }
 ]
