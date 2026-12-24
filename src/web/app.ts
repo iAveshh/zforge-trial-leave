@@ -1,7 +1,8 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { LeaveStore } from '../db/store.js';
+import { currentMonth, daysOfMonth, namesAway, parseMonth } from '../leave/calendar.js';
 import { ValidationError } from '../leave/rules.js';
-import { newRequestPage, requestListPage } from './views.js';
+import { calendarErrorPage, calendarPage, newRequestPage, requestListPage } from './views.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
 
@@ -46,12 +47,25 @@ function currentPersonId(req: IncomingMessage, store: LeaveStore): number {
   return (people.find((person) => person.id === Number(cookie)) ?? people[0]!).id;
 }
 
-async function handle(store: LeaveStore, req: IncomingMessage, res: ServerResponse): Promise<void> {
+async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, res: ServerResponse): Promise<void> {
   const [path = '', ...query] = (req.url ?? '').split('?');
 
   switch (`${req.method} ${path}`) {
     case 'GET /':
       return sendHtml(res, 200, requestListPage(store.listRequests(), store.listPeople(), currentPersonId(req, store)));
+
+    case 'GET /calendar': {
+      // get() returns the first value when month is given more than once.
+      const wanted = new URLSearchParams(query.join('?')).get('month');
+      const month = wanted === null ? currentMonth(now()) : parseMonth(wanted);
+      const people = store.listPeople();
+      const personId = currentPersonId(req, store);
+      if (!month) return sendHtml(res, 400, calendarErrorPage(currentMonth(now()), people, personId));
+      const days = daysOfMonth(month);
+      const requests = store.listRequestsBetween(days[0]!.date, days.at(-1)!.date);
+      const filled = days.map((day) => ({ ...day, names: namesAway(day, requests) }));
+      return sendHtml(res, 200, calendarPage(month, filled, people, personId));
+    }
 
     case 'GET /requests/new':
       return sendHtml(res, 200, newRequestPage(store.listPeople(), currentPersonId(req, store)));
@@ -113,9 +127,9 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
   }
 }
 
-export function createApp(store: LeaveStore): Server {
+export function createApp(store: LeaveStore, now: () => Date = () => new Date()): Server {
   return createServer((req, res) => {
-    handle(store, req, res).catch((error: unknown) => {
+    handle(store, now, req, res).catch((error: unknown) => {
       if (error instanceof BodyTooLarge) return sendText(res, 413, 'The request body is too large');
       console.error(error);
       if (res.headersSent) res.destroy();

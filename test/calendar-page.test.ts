@@ -1,0 +1,121 @@
+import type { AddressInfo } from 'node:net';
+import type { DatabaseSync } from 'node:sqlite';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { openDatabase } from '../src/db/open.js';
+import { LeaveStore } from '../src/db/store.js';
+import { createApp } from '../src/web/app.js';
+import { migrations } from './helpers.js';
+
+let db: DatabaseSync;
+let store: LeaveStore;
+let server: ReturnType<typeof createApp>;
+let base: string;
+
+beforeEach(async () => {
+  db = openDatabase(':memory:', migrations).db;
+  store = new LeaveStore(db);
+  server = createApp(store, () => new Date('2027-03-31T23:30:00Z'));
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+
+afterEach(async () => {
+  server.closeAllConnections();
+  await new Promise((resolve) => server.close(resolve));
+  db.close();
+});
+
+async function get(path: string) {
+  const response = await fetch(base + path);
+  return { status: response.status, type: response.headers.get('content-type'), html: await response.text() };
+}
+
+/** The day items of a calendar page: label, names and whether it is marked as a weekend. */
+const daysIn = (html: string) =>
+  html
+    .split('<li class="day')
+    .slice(1)
+    .map((item) => ({
+      weekend: item.slice(0, item.indexOf('"')).includes('weekend'),
+      label: /<span class="day-label">([^<]*)<\/span>/.exec(item)?.[1],
+      names: [...item.matchAll(/<li>(.*?)<\/li>/g)].map((match) => match[1]),
+    }));
+
+describe('calendar page', () => {
+  it('shows the current month in UTC', async () => {
+    const { status, type, html } = await get('/calendar');
+    expect(status).toBe(200);
+    expect(type).toBe('text/html; charset=utf-8');
+    expect(html).toContain('<h1>March 2027</h1>');
+  });
+
+  it('lists every day of the asked month in order', async () => {
+    const { status, html } = await get('/calendar?month=2027-01');
+    expect(status).toBe(200);
+    expect(html).toContain('<h1>January 2027</h1>');
+    const days = daysIn(html);
+    expect(days.map((day) => Number(day.label?.split(' ')[1]))).toEqual(Array.from({ length: 31 }, (_, i) => i + 1));
+    expect(days[0]?.label).toBe('Fri 1');
+    expect(days[30]?.label).toBe('Sun 31');
+    expect(html).toContain('<li class="day starts-5">');
+  });
+
+  it('names who is away on weekdays and nobody at weekends', async () => {
+    store.addRequest({ personId: 2, startDate: '2026-12-31', endDate: '2027-01-04' });
+    store.addRequest({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-04' });
+    const days = daysIn((await get('/calendar?month=2027-01')).html);
+    expect(days.filter((day) => day.names.length > 0).map((day) => [day.label, day.names])).toEqual([
+      ['Fri 1', ['Ben Okafor']],
+      ['Mon 4', ['Asha Verma', 'Ben Okafor']],
+    ]);
+    expect(days.filter((day) => day.weekend).map((day) => day.label?.slice(0, 3))).toEqual(
+      ['Sat', 'Sun', 'Sat', 'Sun', 'Sat', 'Sun', 'Sat', 'Sun', 'Sat', 'Sun'],
+    );
+  });
+
+  it('links to the previous and next month across a year end', async () => {
+    expect((await get('/calendar?month=2026-12')).html).toContain('<a href="/calendar?month=2027-01">Next month</a>');
+    expect((await get('/calendar?month=2027-01')).html).toContain(
+      '<a href="/calendar?month=2026-12">Previous month</a>',
+    );
+  });
+
+  it('has no link past the ends of the range', async () => {
+    const first = (await get('/calendar?month=0000-01')).html;
+    expect(first).toContain('<h1>January 0000</h1>');
+    expect(first).not.toContain('Previous month');
+    expect(first).toContain('Next month');
+    const last = (await get('/calendar?month=9999-12')).html;
+    expect(last).toContain('<h1>December 9999</h1>');
+    expect(last).not.toContain('Next month');
+    expect(last).toContain('Previous month');
+  });
+
+  it('shows a name holding HTML as text', async () => {
+    db.prepare("INSERT INTO people (id, name, role) VALUES (7, ?, 'employee')").run('<img src=x>');
+    store.addRequest({ personId: 7, startDate: '2027-01-04', endDate: '2027-01-04' });
+    const { html } = await get('/calendar?month=2027-01');
+    expect(html).not.toContain('<img');
+    expect(daysIn(html)[3]?.names).toEqual(['&lt;img src=x&gt;']);
+  });
+
+  it.each(['2027-13', '2027-00', '2027-1', 'january', '2027-01-01', ''])('refuses month %j', async (value) => {
+    const { status, type, html } = await get(`/calendar?month=${value}`);
+    expect(status).toBe(400);
+    expect(type).toBe('text/html; charset=utf-8');
+    expect(html).toContain('Month must be a real month as YYYY-MM, for example 2027-01');
+    expect(html).toContain('<a href="/calendar?month=2027-03">');
+  });
+
+  it('does not repeat the refused value', async () => {
+    const { html } = await get('/calendar?month=zzqq');
+    expect(html).not.toContain('zzqq');
+  });
+
+  it('lets the first month decide', async () => {
+    const good = await get('/calendar?month=2027-01&month=bad');
+    expect(good.status).toBe(200);
+    expect(good.html).toContain('<h1>January 2027</h1>');
+    expect((await get('/calendar?month=bad&month=2027-01')).status).toBe(400);
+  });
+});

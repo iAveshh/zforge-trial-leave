@@ -1,4 +1,5 @@
 import type { LeaveRequest, Person } from '../db/store.js';
+import { type Day, formatMonth, type Month, nextMonth, previousMonth } from '../leave/calendar.js';
 import { escapeHtml, page } from './html.js';
 
 export function requestListPage(requests: LeaveRequest[], people: Person[], currentPersonId: number): string {
@@ -44,4 +45,44 @@ export function newRequestPage(
 <button type="submit">Send request</button>
 </form>`;
   return page('New request', body, people, currentPersonId);
+}
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function monthLink(month: Month | undefined, text: string): string {
+  return month ? `<a href="/calendar?month=${formatMonth(month)}">${text}</a>` : '';
+}
+
+function dayItem(day: Day & { names: string[] }, index: number): string {
+  const classes = ['day'];
+  if (day.weekday === 0 || day.weekday === 6) classes.push('weekend');
+  // The column of the first day in a week that starts on Monday: 1 to 7.
+  if (index === 0) classes.push(`starts-${((day.weekday + 6) % 7) + 1}`);
+  const names = day.names.map((name) => `<li>${escapeHtml(name)}</li>`).join('');
+  const list = names ? `<ul class="names">${names}</ul>` : '';
+  return `<li class="${classes.join(' ')}"><span class="day-label">${WEEKDAY_NAMES[day.weekday]} ${day.day}</span>${list}</li>`;
+}
+
+export function calendarPage(
+  month: Month,
+  days: (Day & { names: string[] })[],
+  people: Person[],
+  currentPersonId: number,
+): string {
+  const title = `${MONTH_NAMES[month.month - 1]} ${formatMonth(month).slice(0, 4)}`;
+  const body = `<p class="months">${monthLink(previousMonth(month), 'Previous month')} ${monthLink(nextMonth(month), 'Next month')}</p>
+<ol class="calendar">
+${days.map(dayItem).join('\n')}
+</ol>`;
+  return page(title, body, people, currentPersonId);
+}
+
+export function calendarErrorPage(current: Month, people: Person[], currentPersonId: number): string {
+  const body = `<p class="error" role="alert">Month must be a real month as YYYY-MM, for example 2027-01</p>
+<p>${monthLink(current, 'Show the current month')}</p>`;
+  return page('Calendar', body, people, currentPersonId);
 }
