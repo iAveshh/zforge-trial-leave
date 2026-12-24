@@ -39,16 +39,29 @@
     "at": "2026-12-24T03:38:50.598Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:11:33.743Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the merged code matches the spec, the docs carry no leftover conflict text, and the only open item (neutral label for cancelled) is cosmetic and disclosed. The security review was manual. The reviewer relied on the reported test run (826 passed, build passed) and could not run git diff.",
+    "at": "2026-12-24T04:12:10.794Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T03:38:59.805Z",
+    "at": "2026-12-24T04:12:12.928Z",
     "advisorError": "No advisor tool is available in this harness"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: the sandbox deploy uses a temporary database and there is no migration, so nothing is irreversible. Rollback is a revert; cancelled rows in a persistent database would then block dates and show on the calendar again.",
-    "at": "2026-12-24T03:39:00.406Z"
+    "summary": "CONCERNS, not STOP: deploy risk is low, no new migration. The stored test-output.txt and test-result.json (590 tests) predate the merge of main, so the workflow's rerun must pass on the current head; deploy.json records the older commit 0230935 and does not show a deploy of the merged code. A cancellation cannot be undone, and after a revert cancelled rows would block overlapping requests and show on the calendar.",
+    "at": "2026-12-24T04:12:13.808Z"
   }
 ]
