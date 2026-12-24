@@ -1,6 +1,6 @@
 // Dates are ISO calendar dates (YYYY-MM-DD), read and counted in UTC only.
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const DAY_MS =24 * 60 * 60 * 1000;
 
 export function isIsoDate(s: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;

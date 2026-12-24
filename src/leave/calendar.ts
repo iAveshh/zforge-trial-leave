@@ -1,6 +1,7 @@
 // The leave as iCalendar (RFC 5545) text. Dates are read and counted in UTC only.
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { DAY_MS } from './days.js';
+
 /** Its next day does not fit in a four-digit year. */
 const LAST_DATE = '9999-12-31';
 
