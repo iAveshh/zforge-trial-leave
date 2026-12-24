@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:54:11.625Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. Ticket criteria covered, fits the code, testable. Minor notes: no numbered links while a typed page number works; test page 2 with no requests. Added that case to the Tests paragraph.",
+    "at": "2026-12-24T00:54:26.220Z"
+  }
+]
