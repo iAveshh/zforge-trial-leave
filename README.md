@@ -48,7 +48,7 @@ Set them as environment variables.
 | `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08"}` |
 | `GET /health` | `{"ok": true}` |
 
-A request counts Monday to Friday, both ends included. It needs at least one such day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC.
+A request counts Monday to Friday, both ends included. It needs at least one such day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC. It is refused if it shares a calendar day, weekends included, with another request of the same person that is not declined.
 
 ## Folders
 
