@@ -48,6 +48,8 @@ Set them as environment variables.
 | `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08"}` |
 | `GET /health` | `{"ok": true}` |
 
+An unmatched request under `/api/` (an unknown path or an unsupported method) gets status 404 with `{"error":"Not found"}`; any other unmatched request gets a plain-text `Not found`.
+
 A request counts Monday to Friday, both ends included. It needs at least one such day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC.
 
 ## Folders
