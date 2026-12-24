@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:03:40.448Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Minor points applied: stated the rule for a half day on a later-added holiday (AC4 narrowed), widened AC2 to declined-only and other-year cases, added AC12 (order, escaped name link) and AC13 (400 page, no echo).",
+    "at": "2026-12-24T04:04:06.534Z"
+  }
+]
