@@ -24,5 +24,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: tests fail first then pass, code compiles, criteria 1-5 map to tasks, criterion 6 is a browser check reported as not verified, nothing contradicts the spec. No changes to the plan.",
     "at": "2026-12-24T00:48:13.507Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:53:52.616Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-4 met and tested, 114 of 114 tests and the build pass, security review finds nothing. Criterion 6 (browser check) is not verified and is left to the AI or human reviewer. The reviewer could not run the diff itself for criterion 5.",
+    "at": "2026-12-24T00:54:14.597Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:54:23.109Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete and consistent; the deploy is a local sandbox with a temporary database, no persistent data or migration, and rollback is a revert. Criterion 6 (browser check) is not verified and should be checked before merge.",
+    "at": "2026-12-24T00:54:43.952Z"
   }
 ]

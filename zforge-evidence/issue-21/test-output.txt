@@ -6,23 +6,23 @@ $ npm test
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-leave/zforge-trial-leave[39m
 
- [32m✓[39m test/migrate.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 27[2mms[22m[39m
- [32m✓[39m test/store.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 18[2mms[22m[39m
- [32m✓[39m test/app.test.ts [2m([22m[2m45 tests[22m[2m)[22m[32m 250[2mms[22m[39m
+ [32m✓[39m test/migrate.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m test/store.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m test/app.test.ts [2m([22m[2m45 tests[22m[2m)[22m[32m 198[2mms[22m[39m
  [32m✓[39m test/rules.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m test/days.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m test/server.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 2748[2mms[22m[39m
+ [32m✓[39m test/days.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/server.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 2870[2mms[22m[39m
    [32m✓[39m server [2m(2)[22m
-     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 495[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 477[2mms[22m[39m
    [32m✓[39m sandbox deploy [2m(10)[22m
-     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 416[2mms[22m[39m
-     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 428[2mms[22m[39m
-     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 410[2mms[22m[39m
+     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 426[2mms[22m[39m
+     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 433[2mms[22m[39m
+     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 418[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
 [2m      Tests [22m [1m[32m114 passed[39m[22m[90m (114)[39m
-[2m   Start at [22m 00:53:04
-[2m   Duration [22m 2.89s[2m (tests 94%, import 3%, transform 2%, worker 1%)[22m
+[2m   Start at [22m 00:54:56
+[2m   Duration [22m 3.00s[2m (tests 96%, import 3%, transform 1%, worker 1%)[22m
 
 
 [exit 0]

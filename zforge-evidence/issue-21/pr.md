@@ -2,19 +2,28 @@
 
 ## Why
 
-The pages can be framed by another site, the browser may guess content types, and nothing limits what a page may load or run.
+The pages could be framed by another site, the browser could guess content types, and nothing limited what a page may load or run.
 
 ## What changed
 
-Planned: every HTML response gets a Content-Security-Policy that allows only the app's own style sheet (by hash) and no scripts, plus nosniff, frame denial and a same-origin referrer policy. The page markup stays as it is. JSON, plain-text and redirect responses are unchanged.
+Every HTML response now has a Content-Security-Policy, X-Content-Type-Options nosniff, X-Frame-Options DENY and a same-origin Referrer-Policy. The policy allows no scripts, only the app's own style sheet (by its SHA-256 hash) and forms that post to the app. The page markup is unchanged. JSON, plain-text and redirect responses get no new headers. The README describes the headers.
 
 ## How verified
 
-Not built yet. Plan: tests for the headers on the list page, the form page and the form error page; a test that the style hash matches the page; the existing tests; and a browser check that the pages look the same and the forms submit.
+npm test (114 of 114 passed) and npm run build passed. A code review found nothing. The security review was done by hand, as the security review command was not available. No browser check was done.
+
+- AC1: test/app.test.ts "security headers > are sent with" (the list page, the form page and the rejected request) - passed
+- AC2: test/app.test.ts "security headers > allow only its own styles and no script on" - passed
+- AC3: test/app.test.ts "security headers > allow only its own styles and no script on" (hash recomputed from the returned page) - passed
+- AC4: test/app.test.ts "security headers > allow only its own styles and no script on" - passed
+- AC5: manual check of the diff (views.ts and page() output unchanged, test changes are additions only) and the existing tests in npm test - passed
+- AC6: browser check of page appearance, policy violations and both forms - not verified
+
+To check AC6, open the list and new-request pages and confirm the styles apply with no style violation in the console (a blocked favicon request is expected). Then switch person, send a valid request, and send one with the last day before the first.
 
 ## Risk and rollback
 
-A wrong style hash would show the pages unstyled; a test guards against it. Rollback is a revert of the commit, with no data involved.
+A wrong style hash would show the pages unstyled; a test guards against it. A later page that adds a script, image, font or style attribute will have it blocked until the policy is widened. Rollback is a revert of the commits, with no data involved.
 
 ## Out of scope
 
