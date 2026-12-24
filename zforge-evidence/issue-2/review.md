@@ -1,12 +1,14 @@
 # Review: issue-2
 
-Diff reviewed: `origin/main...HEAD` (README, `src/leave/days.ts`, `src/leave/holidays.ts`, `src/web/app.ts`, `src/web/html.ts`, `src/web/views.ts` and five test files).
+Diff reviewed: `origin/main...HEAD` after `main` was merged into the branch (README, `docs/api.md`, `src/leave/days.ts`, `src/leave/holidays.ts`, `src/web/app.ts`, `src/web/html.ts`, `src/web/views.ts` and five test files).
 
-Method: `/code-review` (medium) plus a reading of the diff and the touched files by the verify agent. `/simplify` was not run; simplification was judged by reading, and nothing was changed.
+Method: a reading of the diff and of `docs/api.md` by the verify agent. `/code-review` (medium) ran in the earlier verify run on the same code and found nothing; it was not run again, as the merge and this stage changed no code. `/simplify` was not run; simplification was judged by reading.
 
 ## Findings
 
-None. No code was changed in this stage.
+1. Fixed: `docs/api.md`, which arrived with the merge from `main`, said that `days` does not consider holidays, and gave the cause of "The period has no working day" as a period with no Monday to Friday. Both were wrong with this change. Both lines were corrected in commit 9b374ca and pushed.
+
+No findings are open.
 
 ## Spec compliance
 
@@ -19,7 +21,7 @@ None. No code was changed in this stage.
 
 ## Test results
 
-Recorded by the workflow: `npm test` 121 of 121 passed, `npm run build` exit 0.
+Run by the verify agent after the fix: `npm test` 121 of 121 passed, `npm run build` passed.
 
 ## Limits (accepted in the spec, not findings)
 

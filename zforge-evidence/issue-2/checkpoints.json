@@ -39,9 +39,22 @@
     "at": "2026-12-24T00:54:34.012Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:31:57.295Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. AC1-6 covered; docs/api.md corrected after the merge of main; npm test 121/121 and build pass; no open findings. Disclosed gaps: no 375px browser check, test files not type-checked, security review was manual.",
+    "at": "2026-12-24T01:32:22.511Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE. Evidence complete; sandbox deploy only, no schema, data or dependency changes; reverting restores old counts. Saved requests with a listed holiday show fewer days, as the spec intends.",
-    "at": "2026-12-24T00:54:37.212Z"
+    "summary": "APPROVE. Evidence complete; sandbox deploy only, no schema, data or dependency changes; reverting the pull request is a full rollback. The deploy checks only /health; holiday behaviour rests on the tests.",
+    "at": "2026-12-24T01:32:24.959Z"
   }
 ]
