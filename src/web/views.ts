@@ -81,7 +81,7 @@ export function requestListPage(
       const note = request.note === null ? '' : `<div class="note">${escapeHtml(request.note)}</div>`;
       const mine = request.personId === chosenId;
       return `<tr${mine ? ' class="mine"' : ''}>
-<td>${escapeHtml(request.personName)}${mine ? ' <span class="you">you</span>' : ''}</td>
+<td><a href="/people/${escapeHtml(request.personId)}">${escapeHtml(request.personName)}</a>${mine ? ' <span class="you">you</span>' : ''}</td>
 <td>${escapeHtml(teams.get(request.personId) ?? '')}</td>
 <td>${period(request)}${note}</td>
 <td>${escapeHtml(request.days)}</td>
@@ -111,6 +111,39 @@ ${rows}
 export function filterErrorPage(message: string, people: Person[], currentPersonId: number): string {
   const body = `<p class="error" role="alert">${escapeHtml(message)}</p>\n${filterForm(people)}`;
   return page('Leave requests', body, people, currentPersonId);
+}
+
+/** One person's leave. The requests come oldest first, as the store lists them, and are shown newest first. */
+export function personPage(
+  person: Person,
+  requests: LeaveRequest[],
+  people: Person[],
+  currentPersonId: number,
+): string {
+  const rows = [...requests]
+    .reverse()
+    .map(
+      (request) => `<tr>
+<td>${period(request)}</td>
+<td>${escapeHtml(request.days)}</td>
+<td>${escapeHtml(request.status)}</td>
+</tr>`,
+    )
+    .join('\n');
+  const list =
+    requests.length === 0
+      ? '<p>No leave requests yet.</p>'
+      : `<table>
+<thead><tr><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
+<tbody>
+${rows}
+</tbody>
+</table>`;
+  return page(person.name, `<p>Role: ${escapeHtml(person.role)}</p>\n${list}`, people, currentPersonId);
+}
+
+export function personNotFoundPage(people: Person[], currentPersonId: number): string {
+  return page('Person not found', '<p><a href="/">Back to the list</a></p>', people, currentPersonId);
 }
 
 function comingHolidays(today: string): string {
