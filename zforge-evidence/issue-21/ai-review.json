@@ -1,0 +1,75 @@
+{
+  "round": 1,
+  "codeSig": "0b386e624103e6e8ef3ab6a272d305f015072a69c350b8313a3c10c84a0fc67a",
+  "at": "2026-12-24T00:56:02.342Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "criteria-unverified",
+      "severity": "high",
+      "file": "PR description",
+      "title": "Acceptance criteria without a verdict",
+      "status": "open",
+      "body": "The spec lists 6 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 6:\n\n- Criterion 6: Screenshots of / and /requests/new show styled pages; form POSTs sent over HTTP returned 303 to /. The review tools cannot click a form in the browser or read its console: a person must submit both fo",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 5,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "0b386e624103e6e8ef3ab6a272d305f015072a69c350b8313a3c10c84a0fc67a",
+      "at": "2026-12-24T00:56:02.342Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET / (200), GET /requests/new (200) and a rejected POST /requests (400) each returned nosniff, DENY and referrer-policy same-origin; test 'are sent with' in test/app.test.ts, npm test 114/114 passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "All three responses sent a CSP with default-src 'none', no script-src, no 'unsafe-inline' or 'unsafe-eval' (src/web/app.ts:26-32)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "style-src is only 'sha256-SkKQ...' (src/web/html.ts:32); test recomputes it from the returned &lt;style> and passed; screenshots 1-3 show the styles applied in the browser."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "All three responses had form-action 'self', frame-ancestors 'none' and base-uri 'none'."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "views.ts is not in the changed files; html.ts adds only an import and STYLES_SOURCE; test/app.test.ts only adds lines; npm test 114/114 passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "unverified",
+      "evidence": "Screenshots of / and /requests/new show styled pages; form POSTs sent over HTTP returned 303 to /. The review tools cannot click a form in the browser or read its console: a person must submit both forms in a browser."
+    }
+  ]
+}
