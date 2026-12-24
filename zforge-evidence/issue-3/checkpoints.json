@@ -24,5 +24,24 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: all 14 acceptance criteria map to a task and a test; tasks stay green on reading. Minor note: the header link test does not check placement inside header; implementation puts it in nav. No change made.",
     "at": "2026-12-24T00:36:40.931Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:47:48.333Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-9 and 11-14 are implemented and tested, the query is parameterised, names are escaped, the route only reads. Not blocking: the 375 pixel layout (criterion 10) was not viewed in a browser, and the security review was manual.",
+    "at": "2026-12-24T00:48:05.294Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the evidence is present and nothing in the deploy is irreversible; the sandbox deploy uses a temporary database with no real hosting, and there is no migration or new setting. The workflow test rerun after commit 9cc2f04 must pass before deploy. The health check does not exercise /calendar, which the tests cover.",
+    "at": "2026-12-24T00:48:14.199Z"
   }
 ]
