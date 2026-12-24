@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE, no blocking risk. Added criteria for the repeated parameter, ignored parameters, the error pages and the non-echo, and a differing cookie person. For the plan: assert on each select and on table rows separately; update the README route table.",
     "at": "2026-12-24T00:46:20.832Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:54:56.348Z",
+    "advisorError": "no advisor tool is available in this harness run"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE; all 10 acceptance criteria mapped, each failing test fails for the stated reason. Note (not blocking): build does not type-check test files; no change to the plan.",
+    "at": "2026-12-24T00:55:26.104Z"
   }
 ]
