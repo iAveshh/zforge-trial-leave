@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE, no blockers. Added to the spec: 40rem breakpoint, grid overflow rules, heading built without locale date formatting, name order by localeCompare en, and acceptance criteria 12-14 for range-end links, repeated month values and the 400 page.",
     "at": "2026-12-23T22:26:59.077Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:35:59.192Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all 14 acceptance criteria map to a task and a test; tasks stay green on reading. Minor note: the header link test does not check placement inside header; implementation puts it in nav. No change made.",
+    "at": "2026-12-24T00:36:40.931Z"
   }
 ]
