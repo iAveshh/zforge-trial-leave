@@ -18,5 +18,18 @@
     "summary": "",
     "at": "2026-12-24T02:16:50.480Z",
     "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:31:41.842Z",
+    "advisorError": "no advisor tool is available in this harness run"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all six acceptance criteria covered, each task leaves the tree green, no wrong snippet found (static review). No change to the plan; the reviewer's note on npm ci needs none, npm ci is an allowed command.",
+    "at": "2026-12-24T03:32:10.071Z"
   }
 ]
