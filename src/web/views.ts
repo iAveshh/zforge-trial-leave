@@ -3,10 +3,20 @@ import type { SortKey } from '../leave/sort.js';
 import { holidaysFrom } from '../leave/holidays.js';
 import { escapeHtml, page } from './html.js';
 
+export const PAGE_SIZE = 50;
+
 /** The address of the list, with the parts that differ from the default. */
 function listLink(sort: SortKey, filtered?: Person): string {
   return `/?sort=${sort}${filtered ? `&amp;personId=${filtered.id}` : ''}`;
 }
+
+function pageLink(to: number, text: string, { sort, filtered }: ListView): string {
+  const kept = `${sort === 'start' ? '' : `&amp;sort=${sort}`}${filtered ? `&amp;personId=${filtered.id}` : ''}`;
+  return `<a href="/?page=${to}${kept}">${text}</a>`;
+}
+
+const pagingNav = (links: string[]) =>
+  links.length === 0 ? '' : `\n<nav aria-label="Pages">${links.join(' ')}</nav>`;
 
 function filterForm(people: Person[], sort: SortKey = 'start', filteredId?: number): string {
   const options = people
@@ -23,19 +33,26 @@ ${kept}<label for="filter-person">Show requests of</label>
 </form>`;
 }
 
-/** What the list page shows: the order, the person whose rows are marked, and the person it is limited to. */
+/** What the list page shows: the order, the person whose rows are marked, and the person it is limited to, and the page. */
 export interface ListView {
   sort: SortKey;
   chosenId?: number | undefined;
   filtered?: Person | undefined;
+  pageNumber?: number;
+  lastPage?: number;
 }
 
 export function requestListPage(
   requests: LeaveRequest[],
   people: Person[],
   currentPersonId: number,
-  { sort, chosenId, filtered }: ListView,
+  view: ListView,
 ): string {
+  const { sort, chosenId, filtered, pageNumber = 1, lastPage = 1 } = view;
+  if (pageNumber > lastPage) {
+    const back = pagingNav([pageLink(lastPage, 'Back to the last page', view)]);
+    return page('Leave requests', `<p>There are no requests on this page.</p>${back}`, people, currentPersonId);
+  }
   const column = (key: SortKey, title: string) =>
     `<th${key === sort ? ' aria-sort="ascending"' : ''}><a href="${listLink(key, filtered)}">${title}</a></th>`;
   const rows = requests
@@ -60,7 +77,11 @@ export function requestListPage(
 ${rows}
 </tbody>
 </table>`;
-  return page('Leave requests', `${filterForm(people, sort, filtered?.id)}\n${body}`, people, currentPersonId);
+  const links: string[] = [];
+  if (pageNumber > 1) links.push(pageLink(pageNumber - 1, 'Previous page', view));
+  if (pageNumber < lastPage) links.push(pageLink(pageNumber + 1, 'Next page', view));
+  const content = `${filterForm(people, sort, filtered?.id)}\n${body}${pagingNav(links)}`;
+  return page('Leave requests', content, people, currentPersonId);
 }
 
 /** The list page for a filter that cannot be applied: the message and the form, no list. */

@@ -52,6 +52,31 @@ const taken = 'This person already has a request from 2027-01-04 to 2027-01-08 t
 
 const filterOptions = (html: string) => /<select id="filter-person" name="personId">(.*?)<\/select>/s.exec(html)?.[1];
 
+/** The date of the Monday that is `weeks` weeks after 2027-01-04. */
+const monday = (weeks: number) => new Date(Date.UTC(2027, 0, 4 + 7 * weeks)).toISOString().slice(0, 10);
+
+/** Adds one request on each of the first `count` Mondays, latest first, so that id order is not date order. */
+function addRequests(count: number) {
+  for (let i = count - 1; i >= 0; i--) store.addRequest({ personId: 1, startDate: monday(i), endDate: monday(i) });
+}
+
+const mondays = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => monday(from + i));
+
+const rows = (html: string) =>
+  [...html.matchAll(/<tr>\n<td>(.*?)<\/td>\n<td><span class="date">(.*?)<\/span>/g)].map((match) => ({
+    name: match[1],
+    start: match[2],
+  }));
+
+const pageLinks = (html: string) =>
+  [...html.matchAll(/<a href="\/\?page=(\d+)">(.*?)<\/a>/g)].map((match) => `${match[2]} ${match[1]}`);
+
+const listPage = async (path: string) => {
+  const response = await request(path);
+  expect(response.status).toBe(200);
+  return response.text();
+};
+
 describe('pages', () => {
   it('lists requests with name, dates, days and status', async () => {
     store.addRequest({ personId: 2, ...week });
@@ -425,6 +450,18 @@ describe('the list filtered by person', () => {
     expect(response.status).toBe(400);
     expect(await response.text()).not.toContain('zzz');
   });
+
+  it.each(['0', '-1', 'abc', '1.5', '', '01', '+1', '%201', '1e3'])('answers 400 to page %j', async (value) => {
+    const response = await request(`/?page=${value}`);
+    expect(response.status).toBe(400);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(await response.text()).toBe('page must be a positive whole number');
+  });
+
+  it('takes the first page value and ignores other parameters', async () => {
+    expect((await request('/?page=1&page=abc&other=x')).status).toBe(200);
+    expect((await request('/?page=abc&page=1')).status).toBe(400);
+  });
 });
 
 describe('API', () => {
@@ -439,6 +476,13 @@ describe('API', () => {
     const two = store.addRequest({ personId: 2, ...week });
     expect(await (await request('/api/requests')).json()).toEqual([one, two]);
     expect(await (await request('/api/requests?personId=2')).json()).toEqual([two]);
+  });
+
+  it('lists more than 50 requests, all or for one person', async () => {
+    for (let i = 0; i < 51; i++) store.addRequest({ personId: 1, startDate: monday(i), endDate: monday(i) });
+    for (const path of ['/api/requests', '/api/requests?personId=1']) {
+      expect(await (await request(path)).json()).toHaveLength(51);
+    }
   });
 
   it.each(['abc', '', '-1'])('refuses to list for personId %j', async (personId) => {
@@ -737,5 +781,72 @@ describe('request log', () => {
 describe('escapeHtml', () => {
   it('escapes the five special characters', () => {
     expect(escapeHtml(`&<>"'`)).toBe('&amp;&lt;&gt;&quot;&#39;');
+  });
+});
+
+describe('paging', () => {
+  it('says there are no requests, without links', async () => {
+    const html = await listPage('/');
+    expect(html).toContain('No leave requests yet.');
+    expect(html).not.toContain('<nav aria-label="Pages">');
+  });
+
+  it('shows 50 requests on one page, without links', async () => {
+    addRequests(50);
+    const html = await listPage('/');
+    expect(rows(html).map((row) => row.start)).toEqual(mondays(0, 50));
+    expect(html).not.toContain('<nav aria-label="Pages">');
+  });
+
+  it('keeps the order and the person in the page links', async () => {
+    addRequests(51);
+    const html = await (await request('/?sort=days&page=2')).text();
+    expect(html).toContain('<a href="/?page=1&amp;sort=days">Previous page</a>');
+    const personId = store.listRequests()[0]!.personId;
+    const none = await (await request(`/?personId=${personId}&page=9`)).text();
+    expect(none).toMatch(new RegExp(`<a href="/\\?page=\\d+&amp;personId=${personId}">Back to the last page</a>`));
+  });
+
+  it('puts the 51st request on page 2', async () => {
+    addRequests(51);
+    const first = await listPage('/');
+    expect(rows(first).map((row) => row.start)).toEqual(mondays(0, 50));
+    expect(pageLinks(first)).toEqual(['Next page 2']);
+    expect(await listPage('/?page=1')).toBe(first);
+    const second = await listPage('/?page=2');
+    expect(rows(second).map((row) => row.start)).toEqual(mondays(50, 51));
+    expect(pageLinks(second)).toEqual(['Previous page 1']);
+  });
+
+  it('links both ways from a middle page and shows every request once', async () => {
+    addRequests(101);
+    const pages = [await listPage('/?page=1'), await listPage('/?page=2'), await listPage('/?page=3')];
+    expect(pages.flatMap((html) => rows(html).map((row) => row.start))).toEqual(mondays(0, 101));
+    expect(pages.map(pageLinks)).toEqual([['Next page 2'], ['Previous page 1', 'Next page 3'], ['Previous page 2']]);
+    expect(pages[1]).toContain('<nav aria-label="Pages">');
+  });
+
+  it('keeps id order for one start date across a page boundary', async () => {
+    addRequests(49);
+    const sameDay = { startDate: monday(49), endDate: monday(49) };
+    store.addRequest({ personId: 2, ...sameDay });
+    store.addRequest({ personId: 3, ...sameDay });
+    expect(rows(await listPage('/'))[49]).toEqual({ name: store.getPerson(2)!.name, start: monday(49) });
+    expect(rows(await listPage('/?page=2'))).toEqual([{ name: store.getPerson(3)!.name, start: monday(49) }]);
+  });
+
+  it.each([
+    [0, '2', 1],
+    [3, '2', 1],
+    [51, '3', 2],
+    [51, '9'.repeat(30), 2],
+    [51, '9'.repeat(400), 2],
+  ])('with %i requests, shows page %s as empty with a link back', async (count, value, lastPage) => {
+    addRequests(count);
+    const html = await listPage(`/?page=${value}`);
+    expect(html).toContain('There are no requests on this page.');
+    expect(html).not.toContain('No leave requests yet.');
+    expect(html).not.toContain('<table>');
+    expect(pageLinks(html)).toEqual([`Back to the last page ${lastPage}`]);
   });
 });

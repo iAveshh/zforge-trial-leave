@@ -3,7 +3,7 @@ import type { LeaveStore, Person } from '../db/store.js';
 import { ValidationError } from '../leave/rules.js';
 import { isSortKey, sortRequests } from '../leave/sort.js';
 import { VERSION } from '../version.js';
-import { filterErrorPage, newRequestPage, requestListPage } from './views.js';
+import { filterErrorPage, newRequestPage, PAGE_SIZE, requestListPage } from './views.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
 
@@ -90,6 +90,9 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
       const params = new URLSearchParams(query);
       const [sort = 'start', ...repeated] = params.getAll('sort');
       if (repeated.length > 0 || !isSortKey(sort)) return sendText(res, 400, 'Unknown sort order');
+      const wantedPage = params.get('page');
+      const pageNumber = wantedPage === null ? 1 : toId(wantedPage);
+      if (Number.isNaN(pageNumber)) return sendText(res, 400, 'page must be a positive whole number');
       const people = store.listPeople();
       const actingAs = currentPersonId(req, people);
       // An empty value is the form's "Everybody".
@@ -103,8 +106,11 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
         return sendHtml(res, 404, filterErrorPage(`No person has the id ${wanted}`, people, actingAs));
       }
       const requests = sortRequests(store.listRequests({ personId }), sort);
+      const lastPage = Math.max(1, Math.ceil(requests.length / PAGE_SIZE));
+      const shown = requests.slice((pageNumber - 1) * PAGE_SIZE, pageNumber * PAGE_SIZE);
       const chosenId = chosenPersonId(req, people);
-      return sendHtml(res, 200, requestListPage(requests, people, actingAs, { sort, chosenId, filtered }));
+      const view = { sort, chosenId, filtered, pageNumber, lastPage };
+      return sendHtml(res, 200, requestListPage(shown, people, actingAs, view));
     }
 
     case 'GET /requests/new': {
