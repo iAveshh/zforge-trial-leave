@@ -1,0 +1,56 @@
+{
+  "round": 1,
+  "codeSig": "9762a67c50fc53d9690aba9dca66166f3c5897c06360c01d73c8612a90d43fd6",
+  "at": "2026-12-24T03:51:02.254Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 3,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "9762a67c50fc53d9690aba9dca66166f3c5897c06360c01d73c8612a90d43fd6",
+      "at": "2026-12-24T03:51:02.254Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Needs 90 days accepted. POST /api/requests 2027-01-01 to 2027-03-31 returned 201; src/leave/rules.ts:81 refuses only calendarDays > 90. Test 'accepts 90 calendar days'; trusted run 536 passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "91 days (2027-01-01 to 2027-04-01): POST /api/requests and form POST /requests both returned 400; GET /api/requests afterwards returned []. Both paths call store.addRequest, which calls checkRequest (src/db/store.ts:73)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Both refusals had status 400; the API body was {\"error\":\"A request can cover at most 90 calendar days\"} and the form's alert paragraph held the same message."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "checkRequest is called only when adding (src/db/store.ts:73), not by any read path. Test 'still shows everywhere' (test/app.test.ts) inserts a 181-day row and checks all six places; trusted run passed. The API cannot create such a row in the running app."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "README.md:57 says 'covers at most 90 calendar days'; docs/api.md:205 gives 'A request can cover at most 90 calendar days'. No 366 remains in either file."
+    }
+  ]
+}

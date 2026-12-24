@@ -1,0 +1,54 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:06:28.089Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: claims about current behaviour confirmed by reading the code, no sort link or filter form missed, criteria testable. Added to Design: extend the test so the Dates and Days links are checked for personId too.",
+    "at": "2026-12-24T02:06:48.857Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:14:03.357Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: every acceptance criterion has a test, the expected red/green results match the code, filterErrorPage has only the two callers updated. Not run: the change itself, so post-change results are from reading the code. No changes to the plan.",
+    "at": "2026-12-24T02:14:42.301Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:32:17.723Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change is complete and safe for human review; all six criteria have tests, sort is validated before it reaches the page, security.md states what was not scanned. Reviewer relied on the reported rerun of tests and build after e286655. Approver note: if the filter was lost after act-as or answering a request, this change does not cover it.",
+    "at": "2026-12-24T03:32:34.142Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:32:40.776Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete, nothing risky or irreversible; the sandbox deploy uses a temporary database and rollback is reverting the PR. Notes: no browser check, security-review skill, scanner or dependency audit; the health check does not exercise the changed error pages, only tests do.",
+    "at": "2026-12-24T03:33:01.143Z"
+  }
+]

@@ -1,0 +1,101 @@
+{
+  "round": 2,
+  "codeSig": "5c9467c1cd2ce4a5d6625dbb6dae9bcaa3f27f490d056a92bc8d117200a5c610",
+  "at": "2026-12-24T03:40:36.806Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "src/web/views.ts",
+      "title": "Keep the half of the day in the Approve and Decline button names, which the spec does not name?",
+      "body": "The accessible names of the list's Approve and Decline buttons now end in \", morning\" or \", afternoon\" for half-day requests. The spec does not ask for this: its Design says only the conflict query changes, and the plan says the list does not change. The PR description does disclose it. The reason for it is that one person's two pending halves of a day would otherwise have identical button names.\n\nOptions: (a) accept the addition as part of this change (no code change); (b) remove it and handle it in a separate ticket, leaving the two pairs of buttons with identical names until then.",
+      "status": "open",
+      "evidence": "src/web/views.ts:54 `const half = request.dayPart === null ? '' : `, ${request.dayPart}`;`. GET / as the manager (Cookie act_as=6) returned aria-label=\"Approve Asha Verma, 2027-01-04 to 2027-01-04, morning\" and \"... afternoon\".",
+      "line": 54,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 9,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "5c9467c1cd2ce4a5d6625dbb6dae9bcaa3f27f490d056a92bc8d117200a5c610",
+      "at": "2026-12-24T03:34:32.766Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "5c9467c1cd2ce4a5d6625dbb6dae9bcaa3f27f490d056a92bc8d117200a5c610",
+      "at": "2026-12-24T03:40:36.806Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "POST /api/requests person 1, 2027-01-13: morning 201 (id 1), then afternoon 201 (id 6), each stored with days 0.5."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "POST /api/requests person 2, 2027-01-13: afternoon 201 (id 2), then morning 201 (id 7)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Person 1: repeated morning and repeated afternoon each 400 with the overlap message and no new row on GET /. Form repeat of an afternoon also 400."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Person 3: morning of 01-11 and afternoon of 01-15 inside the week 01-11..15, and morning of the whole day 01-18, each 400 with the overlap message."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Person 4 with a morning on 01-13: week 01-11..15 and whole day 01-13 each 400. Afternoon cases pass in test/store.test.ts 'refuses whole days over a %s request'."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Person 1 with both halves on 01-13: morning, afternoon, whole day and week 01-11..15 each 400. The exception is in the WHERE clause, src/db/store.ts:81."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "01-15..19 over person 3's week 400; after declining person 4's morning (200) it was added again (201); several people hold 01-13. Trusted run: 557 tests passed."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Form as person 5: morning 303, afternoon 303, afternoon again 400 with the message. API: second half 201, same half 400."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "README.md:57 and docs/api.md:213 state that a morning and an afternoon of the same day do not overlap; test/docs.test.ts passed in the trusted run."
+    }
+  ]
+}

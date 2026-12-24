@@ -1,0 +1,67 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:06:24.134Z",
+    "advisorError": "no advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, design sound. Applied all: PRAGMA busy_timeout in script and openDatabase (timeout option absent on Node 22.13), pragma before migrations, readOnly source with hot-journal consequence stated, restore moves database and journals keeping names, new acceptance criterion 9 for the script waiting on an exclusive lock.",
+    "at": "2026-12-24T02:06:58.191Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:14:33.728Z",
+    "advisorError": "no advisor tool is available in this session"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: CONCERNS. The design and code meet criteria 1 to 9. 1) The symlink test would pass before the script exists: fixed, it now asserts the 'already exists' message. 2) The plan does not run the type check of test/, which CI runs: not changed, because the run allows no such command; the plan keeps the note to keep test code strictly typed. Minor: on a very slow runner the lock tests could pass without exercising the wait; accepted.",
+    "at": "2026-12-24T02:15:41.073Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:35:40.651Z",
+    "advisorError": "no advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. Each of the nine criteria has an implementation and a test; scope matches the spec. Points for the human: the workflow reruns the tests after the two final fixes, test/ is type-checked only by CI, and backup files follow the umask.",
+    "at": "2026-12-24T03:36:11.698Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:56:34.919Z",
+    "advisorError": "no advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE. All nine criteria have an implementation and a test; mode 0600 follows the owner's decision and is documented. For the human: spec.md still says umask, test/ is type-checked only by CI, Windows and a manual backup and restore are not verified.",
+    "at": "2026-12-24T03:56:59.142Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:57:01.131Z",
+    "advisorError": "no advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE, provided the workflow's test and build rerun passes on the final commit. Sandbox deploy with a temporary database, no migration, schema or dependency change, nothing irreversible; it does not run the backup script, which only the tests cover.",
+    "at": "2026-12-24T03:57:01.771Z"
+  }
+]

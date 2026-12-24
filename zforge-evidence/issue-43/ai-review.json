@@ -1,0 +1,61 @@
+{
+  "round": 1,
+  "codeSig": "c5ba2f4497cb62076f74eca75e81696be6978376cbfb015ecdc42b2e9a2dafba",
+  "at": "2026-12-24T03:35:44.828Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "c5ba2f4497cb62076f74eca75e81696be6978376cbfb015ecdc42b2e9a2dafba",
+      "at": "2026-12-24T03:35:44.828Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /calendar for 2027-01, -03, -12 (200) shows New Year's Day on 1 Jan, Republic Day on 26 Jan, Good Friday on 26 Mar, Christmas holiday on 24 Dec. These are all four entries in src/leave/holidays.ts."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "With pending, approved and declined requests covering 26 Jan, GET /calendar?month=2027-01 lists no people on Tue 26; a pending request covering 1 Jan puts nobody on Fri 1. src/leave/calendar.ts:55."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Same response: Mon 25 and Wed 27 list Asha Verma, Ben Okafor and Carla Mendes; Mon 4 lists Dmitri Sokolov (request 31 Dec to 4 Jan), with weekend days 2 and 3 Jan empty."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "review-e2e-1.png (7 columns): only 1 and 26 Jan have a double border. Stacked layout judged from CSS: .day.holiday { border: 3px double } (src/web/html.ts:40) outranks .day border-bottom; .weekend sets no border."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "No listed holiday is on a weekend. views.ts:225-231 adds weekend and holiday classes and shows the name instead of people; calendar.ts:55 returns nobody. Test 'keeps both markings on a weekend holiday and escapes its name'; test file passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "GET /calendar?month=2027-02 (200) has no holiday class or holiday-name; in 2027-01, -03 and -12 only the listed days carry them. review-e2e-2.png shows no double border."
+    }
+  ]
+}
