@@ -24,5 +24,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: the plan meets all six acceptance criteria and keeps tests and build green after each task. Minor, non-blocking: the 375 px test only checks the CSS rule is served; look at the list page at 375 px during verify if a browser is available. Plan unchanged.",
     "at": "2026-12-24T00:59:00.459Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:09:18.090Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all six acceptance criteria are met and tested, the recorded run shows 112 of 112 tests and a clean build, the migration only adds a column and updates three rows, and there are no security findings. Not verified: the 375 px layout in a browser. Before merge, check that migration number 002 is still free on main.",
+    "at": "2026-12-24T01:09:32.585Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:09:41.769Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the verified evidence is complete. The deploy is a local sandbox with a temporary database, so nothing irreversible happens. Before merge, check that migration 002 is still free on main; after it is applied, a rollback must keep that file. The 375 px layout was not seen in a browser.",
+    "at": "2026-12-24T01:09:53.808Z"
   }
 ]
