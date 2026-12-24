@@ -1,0 +1,144 @@
+{
+  "round": 3,
+  "codeSig": "b28919d18033ac222eeb9f2d3b7063834024d44a3465e7422ca826e5f6a42757",
+  "at": "2026-12-24T03:38:10.640Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-sick-visibility",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should `sick` be hidden from other people once there is a real sign-in?",
+      "body": "Open question of the spec (zforge-evidence/issue-34/spec.md), not yet answered. This change stores the leave type, including `sick` (health information), in the `type` column of `leave_requests` in the SQLite database. It is kept with the request with no expiry, and anyone who can reach the server can read it on the list page and in GET /api/requests. The spec leaves who can see requests out of scope. Options: (a) under a real sign-in, show `sick` only to the person and their manager, and show others a neutral value; (b) hide the type of every request from others; (c) keep it visible to everyone. None of these asks for a code change in this pull request.",
+      "status": "open",
+      "evidence": "src/web/views.ts:10 `&lt;td>${escapeHtml(request.type)}&lt;/td>`; GET /api/requests returned \"type\":\"sick\" with no credentials.",
+      "raisedRound": 1
+    },
+    {
+      "id": "f-typecheck-not-run",
+      "severity": "low",
+      "file": "PR description",
+      "title": "The description does not say that the type check of the tests, which CI runs, was not run",
+      "body": "CI runs `npm run typecheck`, which covers test/ as well as src/. The trusted run and the build cover only `npm test` and `npm run build`, and the build compiles src/ only. This change edits four test files and adds one, so their types were not checked in this run. \"How verified\" does not say so. This is not a claim that the type check fails; it was not run in this review either.",
+      "suggestion": "Add to \"How verified\": `npm run typecheck` (which checks the tests and runs in CI) was not run; check the CI result before merging.",
+      "status": "accepted",
+      "evidence": ".github/workflows/ci.yml:21 `- run: npm run typecheck`; package.json:10 `\"build\": \"tsc -p tsconfig.build.json\"`; test-result.json command `npm test && npm run build`; plan.md: \"There is no type check of the tests in a run\".",
+      "closedAt": "2026-12-24T01:49:40.350Z",
+      "raisedRound": 1,
+      "closedRound": 1,
+      "closedBy": "reply"
+    }
+  ],
+  "e2e": {
+    "passed": 12,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "b28919d18033ac222eeb9f2d3b7063834024d44a3465e7422ca826e5f6a42757",
+      "at": "2026-12-24T01:48:48.517Z",
+      "open": [
+        "PR description\u0000The description does not say that the type check of the tests, which CI runs, was not run"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "b28919d18033ac222eeb9f2d3b7063834024d44a3465e7422ca826e5f6a42757",
+      "at": "2026-12-24T01:50:59.697Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "b28919d18033ac222eeb9f2d3b7063834024d44a3465e7422ca826e5f6a42757",
+      "at": "2026-12-24T03:38:10.640Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Old rows become holiday, else unchanged: 002_add_leave_type.sql only adds the column with DEFAULT 'holiday'; test/migrate.test.ts:139 test compares whole rows; migrate tests passed (20) in test-output.txt."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "POST /api/requests with sick, other and holiday each answered 201 with that type; GET /api/requests returned the same for ids 1, 2 and 3."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "POST /api/requests without type answered 201 with \"type\":\"holiday\" (id 4)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "POSTs with null, \"\", \"Sick\" and 7 each answered 400 {\"error\":\"Type must be holiday, sick or other\"}; GET /api/requests afterwards returned []."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "GET /requests/new has label for=\"type\" and a select with holiday (selected), sick, other; review-e2e-2.png shows holiday chosen."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Form POST /requests with type=sick answered 303 and was stored as sick (id 5); without type answered 303 and was stored as holiday (id 6)."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Form POST with type=vacation answered 400 with the type error and dates 2027-03-01 and 2027-03-02 kept; GET /api/requests holds no such request."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Form POST with end before start and type=other answered 400 with the date error and option value=\"other\" selected."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "review-e2e-1.png: a Type column between Name and Dates shows sick, other and holiday for the stored requests."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "docs/api.md has the response field, the optional request field and the new error (line 154) between the working-day and person errors; test/docs.test.ts 2 passed; README.md:48 names the optional type and its values."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "POST with type x and endDate x answered 400 with the end date error; type x with personId 99 answered 400 with the type error."
+    },
+    {
+      "criterion": 12,
+      "verdict": "met",
+      "evidence": "Judged from CSS and markup, as the criterion allows (no 375px browser here): table width 100%, 14px below 30rem (html.ts:28), names wrap anywhere, only single dates are nowrap, so five columns fit."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "round": 1,
+  "codeSig": "fb41abb6a2c8d9bf10e2749e7c50fec189db1d2ccba8e4efadd97c0c4e1f6c1d",
+  "at": "2026-12-24T02:04:40.660Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "fb41abb6a2c8d9bf10e2749e7c50fec189db1d2ccba8e4efadd97c0c4e1f6c1d",
+      "at": "2026-12-24T02:04:40.660Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "After POST /api/requests (201) for 2027-01-04 to 2027-01-08, GET / (200) showed '4 Jan 2027 to 8 Jan 2027' as visible text, with no weekday."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "After POST /api/requests (201) with both days 2027-01-04, the GET / dates cell held one time element '4 Jan 2027' and no 'to' (src/web/views.ts:15)."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "GET / with two stored valid requests: ISO dates appear only in datetime attributes, never in the dates column's visible text."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "GET / showed every date as &lt;time class=\"date\" datetime=\"2027-01-04\"> or datetime=\"2027-01-08\", matching the stored values (src/web/views.ts:10)."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "src/web/dates.ts:9-11 reads UTC only; test/dates.test.ts 'gives the stored day in %s' checks New_York and Auckland offsets; trusted run: dates.test.ts 23 passed, exit 0."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "dates.ts:8 returns non-ISO values unchanged, views.ts:9 escapes them; tests 'returns %j unchanged' and 'shows a stored value that is not a date as escaped text' passed in the trusted run (not reachable over HTTP)."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "POST /api/requests (201) and GET /api/requests (200) returned startDate and endDate as YYYY-MM-DD, including both fields for the single day."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "POST /requests (400, urlencoded, 2027-01-08 to 2027-01-04) redrew the form with input type=\"date\" and value=\"2027-01-08\" and value=\"2027-01-04\"."
+    }
+  ]
+}

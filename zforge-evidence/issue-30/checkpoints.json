@@ -1,0 +1,60 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:51:26.393Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: answers the ticket, criteria testable. Applied the one optional wording fix in criterion 2.",
+    "at": "2026-12-24T00:51:37.224Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:58:45.836Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. All three acceptance criteria covered, paths and code match the current files, first new test fails before the change. No blocking problem; plan unchanged. The reviewer read the code and ran no commands.",
+    "at": "2026-12-24T00:58:58.785Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:05:33.333Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change matches spec and plan; all three acceptance criteria are tested inside main; tests 106/106 and build exit 0; static markup, no security issue. Security check was manual only (/security-review denied); reviewer could not run git diff and checked file contents against the plan.",
+    "at": "2026-12-24T01:05:48.757Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:30:30.967Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change matches spec and plan; all three acceptance criteria tested inside main; tests 106/106 and build pass in this run; static markup, no security issue. Security check was manual only (/security-review denied); reviewer could not run commands.",
+    "at": "2026-12-24T01:30:58.754Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete and consistent; static text change with no data, API, dependency or access change; the sandbox deploy is local with a temporary database, nothing irreversible, revert rolls back. Security review was manual only.",
+    "at": "2026-12-24T01:31:04.606Z"
+  }
+]

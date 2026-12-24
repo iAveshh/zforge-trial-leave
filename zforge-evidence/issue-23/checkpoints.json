@@ -1,0 +1,54 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:03:36.901Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, all applied: the unknown label may wrap so a long value cannot widen the table; every existing bare-word status assertion is to be updated; AC5 now states the buttons follow the label in the same cell.",
+    "at": "2026-12-24T02:04:03.387Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:11:47.495Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. All five criteria covered, new tests fail first, existing tests stay green, build compiles src only (checked by reading; nothing was run). No changes made to the plan.",
+    "at": "2026-12-24T02:12:20.310Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:32:05.585Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all five criteria implemented and tested, 544 tests and build pass, class comes from a fixed list and the word is escaped. Noted, not blocking: not rendered in a browser, a short unknown status might split mid-word on a narrow screen, security review was manual.",
+    "at": "2026-12-24T03:32:23.610Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:32:29.306Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete and consistent; no migration, stored data, dependency or route change, and a revert rolls it back. Noted, not blocking: page not rendered, security review manual, health check only shows the app starts.",
+    "at": "2026-12-24T03:32:49.515Z"
+  }
+]

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:07:30.222Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, no blockers. Applied: AC4 given a concrete fixture (August 2027, three names of at most 20 characters per weekday); print lifts the 40rem width cap on main and footer and starts from concrete cell sizes; AC6 names the invalid-month page. Paper result still needs a print preview.",
+    "at": "2026-12-24T02:07:58.601Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:30:42.411Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: tests fail then pass, cascade and criteria coverage hold, :has scoping acceptable. Added: PR description must state that browsers without :has keep the width cap and may spill.",
+    "at": "2026-12-24T03:31:17.558Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:39:40.583Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: CSS-only print change matches spec and plan, 537 tests and build pass, review and security notes agree with the code. Criterion 4 (one printed sheet) is not verified and needs a print preview of August 2027 by a person before merge.",
+    "at": "2026-12-24T03:40:09.230Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:40:16.313Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: CSS-only change with no data, schema, route or dependency changes; reverting the commits rolls it back. Evidence is complete. The printed one-sheet result (criterion 4) still needs a person's print preview.",
+    "at": "2026-12-24T03:40:18.165Z"
+  }
+]
