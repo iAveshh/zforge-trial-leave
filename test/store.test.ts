@@ -19,6 +19,14 @@ describe('LeaveStore', () => {
     expect(store.getPerson(99)).toBeUndefined();
   });
 
+  it('reads the allowance the database holds', () => {
+    const { db } = openDatabase(':memory:', migrations);
+    db.exec('UPDATE people SET allowance_days = 10 WHERE id = 2');
+    const store = new LeaveStore(db);
+    expect(store.getPerson(2)?.allowanceDays).toBe(10);
+    expect(store.listPeople().map((person) => person.allowanceDays)).toEqual([25, 10, 25, 25, 25, 25]);
+  });
+
   it('adds a pending request with its leave days', () => {
     const store = newStore();
     const added = store.addRequest({ personId: 2, startDate: '2027-01-08', endDate: '2027-01-11' });

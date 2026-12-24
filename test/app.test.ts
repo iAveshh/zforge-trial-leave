@@ -122,6 +122,13 @@ describe('API', () => {
     expect(await response.json()).toEqual(store.listPeople());
   });
 
+  it('gives each person an allowance of 25 days', async () => {
+    const response = await request('/api/people');
+    expect(response.status).toBe(200);
+    const people = (await response.json()) as { allowanceDays: unknown }[];
+    expect(people.map((person) => person.allowanceDays)).toEqual([25, 25, 25, 25, 25, 25]);
+  });
+
   it('lists requests, all or for one person', async () => {
     const one = store.addRequest({ personId: 1, ...week });
     const two = store.addRequest({ personId: 2, ...week });
