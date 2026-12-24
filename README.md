@@ -56,7 +56,7 @@ Set them as environment variables.
 
 A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 366 calendar days. It can start at most 730 days after today (UTC). It is refused if it shares a calendar day, weekends included, with another request of the same person that is not declined. Dates are `YYYY-MM-DD`, handled in UTC.
 
-An unmatched request under `/api/` (an unknown path or an unsupported method) gets status 404 with `{"error":"Not found"}`; any other unmatched request gets a plain-text `Not found`.
+A known path asked with a method it does not serve gets status 405 with an `Allow` header naming the methods it does serve, and `{"error":"Method not allowed"}` under `/api/` or a plain-text `Method not allowed` elsewhere. `HEAD` and `OPTIONS` are the exception: they still get 404. An unknown path gets status 404, with `{"error":"Not found"}` under `/api/` and a plain-text `Not found` elsewhere.
 
 A request for one day can be for half of it: `dayPart` is `morning` or `afternoon` (on the form, "Part of the day"), and the request counts 0.5 days. The first and last day must be the same. Without `dayPart`, or with `null`, a request is for whole days. Every request the API returns carries `dayPart`.
 
