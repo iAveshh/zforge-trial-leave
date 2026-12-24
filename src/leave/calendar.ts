@@ -1,6 +1,7 @@
 // Months of the calendar, in UTC only, for the years 0000 to 9999.
 
 import { isWeekend } from './days.js';
+import type { DayPart } from './rules.js';
 
 export interface Month {
   year: number;
@@ -48,18 +49,29 @@ export interface Absence {
   startDate: string;
   endDate: string;
   status: string;
+  /** null for whole days. */
+  dayPart: DayPart | null;
 }
 
-/** The people away on a day, once each, in alphabetical order. Nobody at a weekend. Declined requests do not count. */
+/**
+ * The people away on a day, once each, in alphabetical order of name. Nobody at a weekend. Declined requests do not
+ * count. A person away for one half only gets ", morning" or ", afternoon" after the name.
+ */
 export function namesAway(day: Day, requests: Absence[]): string[] {
   if (isWeekend(day.weekday)) return [];
-  const people = new Map<number, string>();
+  const people = new Map<number, { name: string; parts: Set<DayPart | null> }>();
   for (const request of requests) {
-    if (request.status !== 'declined' && request.startDate <= day.date && day.date <= request.endDate) {
-      people.set(request.personId, request.personName);
-    }
+    if (request.status === 'declined' || request.startDate > day.date || day.date > request.endDate) continue;
+    const person = people.get(request.personId) ?? { name: request.personName, parts: new Set<DayPart | null>() };
+    person.parts.add(request.dayPart);
+    people.set(request.personId, person);
   }
-  return [...people.values()].sort((a, b) => a.localeCompare(b, 'en'));
+  return [...people.values()]
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+    .map(({ name, parts }) => {
+      const [part] = parts;
+      return parts.size === 1 && part ? `${name}, ${part}` : name;
+    });
 }
 
 export function daysOfMonth(month: Month): Day[] {

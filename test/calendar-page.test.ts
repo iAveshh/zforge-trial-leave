@@ -107,6 +107,17 @@ describe('calendar page', () => {
     expect((await get('/')).html).toContain('<td>declined</td>');
   });
 
+  it('marks a half day, with a name holding HTML still shown as text', async () => {
+    db.prepare("INSERT INTO people (id, name, role) VALUES (7, ?, 'employee')").run('<img src=x>');
+    store.addRequest({ personId: 7, startDate: '2027-01-04', endDate: '2027-01-04', dayPart: 'morning' });
+    store.addRequest({ personId: 1, startDate: '2027-01-05', endDate: '2027-01-05', dayPart: 'afternoon' });
+    const { html } = await get('/calendar?month=2027-01');
+    expect(html).not.toContain('<img');
+    const days = daysIn(html);
+    expect(days[3]?.names).toEqual(['&lt;img src=x&gt;, morning']);
+    expect(days[4]?.names).toEqual(['Asha Verma, afternoon']);
+  });
+
   it.each(['2027-13', '2027-00', '2027-1', 'january', '2027-01-01', ''])('refuses month %j', async (value) => {
     const { status, type, html } = await get(`/calendar?month=${value}`);
     expect(status).toBe(400);
