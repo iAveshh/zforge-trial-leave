@@ -1,6 +1,6 @@
 # Leave planner
 
-A small team leave planner: people ask for leave, everyone sees the list of requests. It serves HTML pages and a JSON API from one Node process and keeps its data in SQLite.
+A small team leave planner: people ask for leave, everyone sees the list of requests, and managers answer them. Each person belongs to one team. It serves HTML pages and a JSON API from one Node process and keeps its data in SQLite.
 
 **The sign-in is a demo, not security.** The picker in the header sets who you act as, and anyone who can reach the server can act as anyone. The people in it are made up.
 
@@ -40,18 +40,41 @@ Set them as environment variables.
 
 | Route | What it does |
 |---|---|
-| `GET /` | list of requests |
+| `GET /?sort=&personId=&page=` | list of requests, 50 per page, all or one person's, ordered by `start` (the default), `name` or `days`, ascending; any other order gets 400 |
+| `GET /calendar?month=` | who is away, one month as `YYYY-MM`; without `month`, the current month in UTC |
 | `GET /people/<id>` | one person's name, role and requests, newest start date first |
 | `GET /requests/new`, `POST /requests` | form for a new request |
 | `POST /act-as` | choose who you act as (form field `personId`) |
-| `GET /api/people` | the people |
+| `POST /requests/<id>/decision` | a manager approves or declines (form field `decision`; the actor is the person acted as) |
+| `GET /api/people` | the people, each with their team |
 | `GET /api/requests?personId=` | requests, all or one person's |
-| `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08"}` |
-| `GET /health` | `{"ok": true}` |
+| `GET /api/requests/<id>` | one request; 404 if there is none, 400 if the id is not a positive whole number |
+| `GET /export.csv?from=&to=` | download requests as `leave.csv`; see below |
+| `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08", "note": "Moving house"}`; `note` is optional, one line of at most 200 characters, and so is `dayPart` |
+| `POST /api/requests/<id>/decision` | the same as JSON: `{"decision": "approved", "actorId": 6}`, sent as `application/json` |
+| `GET /health` | `{"ok": true, "version": "0.1.0"}`, with the version from `package.json` |
 
-A request counts Monday to Friday, both ends included. It needs at least one such day and covers at most 366 calendar days. Dates are `YYYY-MM-DD`, handled in UTC.
+A request counts Monday to Friday, both ends included, but not the public holidays listed in `src/leave/holidays.ts`. It needs at least one counted day and covers at most 366 calendar days. It can start at most 730 days after today (UTC). It is refused if it shares a calendar day, weekends included, with another request of the same person that is not declined. Dates are `YYYY-MM-DD`, handled in UTC.
+
+An unmatched request under `/api/` (an unknown path or an unsupported method) gets status 404 with `{"error":"Not found"}`; any other unmatched request gets a plain-text `Not found`.
+
+A request for one day can be for half of it: `dayPart` is `morning` or `afternoon` (on the form, "Part of the day"), and the request counts 0.5 days. The first and last day must be the same. Without `dayPart`, or with `null`, a request is for whole days. Every request the API returns carries `dayPart`.
+
+Managers answer requests: a pending request becomes approved or declined. Nobody can answer their own request, and an answer cannot be changed.
 
 The JSON routes, with their fields, examples and errors, are described in [docs/api.md](docs/api.md).
+
+The export holds all requests, or those with at least one day in the period. `from` and `to` are optional `YYYY-MM-DD` dates: leave a parameter out rather than empty. A date that is not real, or a `to` before `from`, is answered with 400. Two things may be unexpected: a name that starts with `=`, `+`, `-`, `@`, a tab or a line break gets a `'` in front, so that a spreadsheet does not run it as a formula; and Days counts the whole request, also when the period cuts it.
+
+## Request log
+
+The server writes one line to standard output for each request: the time it arrived (UTC), method, path, status and duration.
+
+    2027-01-04T09:00:00.000Z GET /api/requests 200 3ms
+
+The status is `-` if the connection closed before a response was started. `GET /health` is not logged.
+
+The query, headers, cookies and body are not logged. The path is logged as sent, so text typed into a URL appears in the log.
 
 ## Folders
 
@@ -68,7 +91,7 @@ The JSON routes, with their fields, examples and errors, are described in [docs/
 
 ## Add a migration
 
-1. Add a file to `db/migrations/` named `NNN_name.sql`, with the next free three-digit number, for example `002_add_reason.sql`. Name it with letters, digits, `_` and `-`.
+1. Add a file to `db/migrations/` named `NNN_name.sql`, with the next free three-digit number, for example `003_add_reason.sql`. Name it with letters, digits, `_` and `-`.
 2. Restart the server. It applies new files in number order and records them in the `schema_migrations` table.
 
 Each file runs in one transaction, so do not write `BEGIN` or `COMMIT` in it. Never rename or delete a file that has been applied, and do not edit one: the edit would not run again. The server does not start if two files share a number, a name does not fit the pattern, or an applied file is missing.

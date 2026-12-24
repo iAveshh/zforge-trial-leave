@@ -1,0 +1,141 @@
+{
+  "round": 3,
+  "codeSig": "bd3a295851d94c7d45c0800403ab6f02319000e0d8252d18ffa5474a2e311b3d",
+  "at": "2026-12-24T01:39:21.552Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "f-1",
+      "severity": "low",
+      "file": "src/web/html.ts",
+      "title": "Long notes squeeze the Name column, so names break mid-word on the list page",
+      "body": "F​ixed. The note no longer counts towards the column widths, and names stay whole with two 200-emoji notes and a long unbroken word in the list. This was checked at desktop width; 375 pixels cannot be tried with the review tools.",
+      "status": "fixed",
+      "evidence": "src/web/html.ts:27 `.note { width: 0; min-width: 100%; overflow-wrap: anywhere; }`. zforge-work/e2e/review-e2e-1.png shows every name on one line. test/app.test.ts 'keeps a long note from widening its column' is in the passing suite.",
+      "line": 27,
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should the form tell people that others can see the note?",
+      "body": "Open question from the spec (zforge-evidence/issue-11/spec.md). The change stores free text that may be personal, for example about health, in the `note` column of `leave_requests` in SQLite. It is kept indefinitely, as editing and deleting are out of scope. Anyone who can reach the server can read it on the list page and through GET /api/requests; the sign-in is a demo. The spec's non-goals rule out hiding the note, but do not settle whether to warn the person typing it.\n\nOptions: (a) ship without a hint, as the spec has it; (b) add a short hint at the field, such as \"Everyone who can use this app can see the note\".",
+      "status": "fixed",
+      "evidence": "spec.md, Open questions: \"Should the form tell people that others can see the note? This spec adds no such hint.\" src/web/views.ts:46 label: \"Note (optional, at most 200 characters)\".",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
+    }
+  ],
+  "e2e": {
+    "passed": 10,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "f5c696dc1b3b37789be9993e70161ff5553740523e9742e14ff60cd4f3028621",
+      "at": "2026-12-24T00:59:44.282Z",
+      "open": [
+        "src/web/html.ts\u0000Long notes squeeze the Name column, so names break mid-word on the list page"
+      ],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "c0b169b6410e77dec55a32cb80b9661b57c33ce81102d5d00179de03b08ccf73",
+      "at": "2026-12-24T01:04:40.329Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "bd3a295851d94c7d45c0800403ab6f02319000e0d8252d18ffa5474a2e311b3d",
+      "at": "2026-12-24T01:39:21.552Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /requests/new 200: labelled input type=text name=note without required (views.ts:46-47). Form POST without a note: 303, listed with note null."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "200 emoji: POST /api/requests 201 and form POST /requests 303; both listed in full. rules.ts:21 counts code points."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Form POST with 201 characters: 400, 'Note can be at most 200 characters', dates 2027-02-01/05 and note refilled; absent from the later GET /api/requests."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "POST /api/requests with 201 characters: 400 {\"error\":\"Note can be at most 200 characters\"}; absent from the later GET /api/requests."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "POST /api/requests 201 responses and GET /api/requests carry note on every request, as text or null (store.ts:24,40)."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "API note absent, null, empty and white space only: all returned null. A padded script note came back trimmed. Form without note stored null."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "POST /api/requests with note 7: 400 {\"error\":\"Note must be text\"}; nothing saved per the later GET /api/requests."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "GET / shows notes in div.note under the dates; .note has overflow-wrap: anywhere (html.ts:27). review-e2e-3.png: a long unbroken word wraps at desktop width."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "GET / shows &lt;script&gt;alert(1)&lt;/script&gt;; a refused form refills value=\"&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;\"."
+    },
+    {
+      "criterion": 10,
+      "verdict": "met",
+      "evidence": "002_add_note.sql adds a nullable column; test/migrate.test.ts 'keeps requests from before the note column and gives them a null note' is in the passing trusted run (146 tests)."
+    },
+    {
+      "criterion": 11,
+      "verdict": "met",
+      "evidence": "API notes 'a\\nb' and 'a\\u0000b' and form note a%00b: 400 'Note must be a single line without control characters'; nothing saved."
+    }
+  ]
+}
