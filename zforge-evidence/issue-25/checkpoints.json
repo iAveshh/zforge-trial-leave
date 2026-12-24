@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:51:57.551Z",
+    "advisorError": "no advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, both applied to the spec: SQLite converts values such as '10' and 25.0 before the CHECK, so AC6 and the tests now name 2.5 and non-numeric text; the migration-number risk now covers a database that already ran the old file name. Design, SQL, rollback and criteria coverage held.",
+    "at": "2026-12-24T00:52:23.229Z"
+  }
+]
