@@ -7,6 +7,7 @@ const request = (fields: Partial<CalendarRequest> = {}): CalendarRequest => ({
   startDate: '2027-01-04',
   endDate: '2027-01-08',
   createdAt: '2026-12-24T09:05:06Z',
+  dayPart: null,
   ...fields,
 });
 
@@ -50,6 +51,12 @@ describe('toCalendar', () => {
   ])('ends the day after the last day across %s', (_name, endDate, expected) => {
     const body = toCalendar([request({ startDate: endDate, endDate })]);
     expect(body).toContain(`\r\nDTEND;VALUE=DATE:${expected}\r\n`);
+  });
+
+  it.each(['morning', 'afternoon'] as const)('adds the %s to the title of an all-day event for half a day', (dayPart) => {
+    const body = toCalendar([request({ endDate: '2027-01-04', dayPart })]);
+    expect(body).toContain('\r\nDTSTART;VALUE=DATE:20270104\r\nDTEND;VALUE=DATE:20270105\r\n');
+    expect(body).toContain(`\r\nSUMMARY:Asha Verma\\, ${dayPart}\r\n`);
   });
 
   it('gives a duration to an event ending on the last date there is', () => {

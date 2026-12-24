@@ -379,7 +379,7 @@ Every pending and approved leave request, of all people, as an iCalendar (RFC 55
 | `DTSTART;VALUE=DATE` | first day of leave |
 | `DTEND;VALUE=DATE` | the day after the last day of leave (not included, as iCalendar has it) |
 | `DURATION` | instead of `DTEND` when the last day is `9999-12-31`: the number of calendar days |
-| `SUMMARY` | name of the person, with `\`, `;`, `,` and line breaks escaped; other control characters except tab are left out |
+| `SUMMARY` | name of the person, followed for half a day by `, morning` or `, afternoon` (the event is still all-day), with `\`, `;`, `,` and line breaks escaped; other control characters except tab are left out |
 
 **Errors:**
 

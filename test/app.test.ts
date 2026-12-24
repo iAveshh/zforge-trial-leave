@@ -1400,6 +1400,11 @@ describe('calendar feed', () => {
     expect(body).not.toContain('STATUS');
   });
 
+  it('says in the title which half of a day is taken', async () => {
+    const { personName } = store.addRequest({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-04', dayPart: 'morning' });
+    expect(await read()).toContain(`\r\nSUMMARY:${personName}\\, morning\r\n`);
+  });
+
   it('ignores a query string', async () => {
     store.addRequest({ personId: 1, ...week });
     store.addRequest({ personId: 2, ...week });

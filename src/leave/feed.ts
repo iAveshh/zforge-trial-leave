@@ -1,6 +1,7 @@
 // The leave as iCalendar (RFC 5545) text. Dates are read and counted in UTC only.
 
 import { DAY_MS } from './days.js';
+import type { DayPart } from './rules.js';
 
 /** Its next day does not fit in a four-digit year. */
 const LAST_DATE = '9999-12-31';
@@ -11,6 +12,7 @@ export interface CalendarRequest {
   startDate: string;
   endDate: string;
   createdAt: string;
+  dayPart: DayPart | null;
 }
 
 /** An ISO date or time without its separators, as iCalendar writes it. */
@@ -31,13 +33,15 @@ function escapeText(text: string): string {
 }
 
 function toEvent(request: CalendarRequest): string[] {
+  // Half a day is still an all-day event; the title says which half, as the calendar page does.
+  const title = request.dayPart === null ? request.personName : `${request.personName}, ${request.dayPart}`;
   return [
     'BEGIN:VEVENT',
     `UID:leave-${request.id}@leave-planner`,
     `DTSTAMP:${compact(request.createdAt)}`,
     `DTSTART;VALUE=DATE:${compact(request.startDate)}`,
     eventEnd(request.startDate, request.endDate),
-    `SUMMARY:${escapeText(request.personName)}`,
+    `SUMMARY:${escapeText(title)}`,
     'END:VEVENT',
   ];
 }
