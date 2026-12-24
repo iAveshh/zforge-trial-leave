@@ -16,7 +16,7 @@ const STYLES = `
   header { border-bottom: 1px solid #d9e0e6; }
   h1 { font-size: 1.4rem; }
   a { color: #0b5cad; }
-  nav { display: flex; gap: 1rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 1rem; }
   form.picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
   input, select, button { font: inherit; max-width: 100%; padding: 0.35rem 0.5rem; }
   .field { display: flex; flex-direction: column; margin-bottom: 0.75rem; }
@@ -64,7 +64,7 @@ export function page(title: string, body: string, people: Person[], currentPerso
 </head>
 <body>
 <header>
-<nav><a href="/">Requests</a> <a href="/requests/new">New request</a></nav>
+<nav><a href="/">Requests</a> <a href="/requests/new">New request</a> <a href="/calendar">Calendar</a></nav>
 <form class="picker" method="post" action="/act-as">
 <label for="person">Acting as</label>
 <select id="person" name="personId">${options}</select>

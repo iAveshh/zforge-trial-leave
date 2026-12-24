@@ -126,6 +126,20 @@ describe('calendar page', () => {
     }
   });
 
+  it('is linked from the header of every page, in a header that can wrap', async () => {
+    for (const path of ['/', '/requests/new', '/calendar', '/calendar?month=bad']) {
+      const { html } = await get(path);
+      expect(html).toContain('<a href="/calendar">Calendar</a>');
+      expect(html).toContain('nav { display: flex; flex-wrap: wrap; gap: 1rem; }');
+    }
+    const failed = await fetch(`${base}/requests`, {
+      method: 'POST',
+      body: new URLSearchParams({ startDate: 'x', endDate: 'x' }),
+    });
+    expect(failed.status).toBe(400);
+    expect(await failed.text()).toContain('<a href="/calendar">Calendar</a>');
+  });
+
   it('lets the first month decide', async () => {
     const good = await get('/calendar?month=2027-01&month=bad');
     expect(good.status).toBe(200);
