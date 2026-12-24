@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { LeaveRequest, LeaveStore, Person } from '../db/store.js';
 import { currentMonth, daysOfMonth, namesAway, parseMonth } from '../leave/calendar.js';
+import { toCalendar } from '../leave/feed.js';
 import { holidayName } from '../leave/holidays.js';
 import { leaveReport, parseYear } from '../leave/report.js';
 import { checkPeriod, DecisionError, ValidationError } from '../leave/rules.js';
@@ -175,6 +176,7 @@ const KNOWN_PATHS: [RegExp, string][] = [
   [/^\/requests$/, 'POST'],
   [/^\/act-as$/, 'POST'],
   [/^\/export\.csv$/, 'GET'],
+  [/^\/leave\.ics$/, 'GET'],
   [/^\/health$/, 'GET'],
   [/^\/favicon\.(svg|ico)$/, 'GET'],
   [PERSON_PAGE, 'GET'],
@@ -345,6 +347,12 @@ async function handle(
         if (!(error instanceof ValidationError)) throw error;
         return sendJson(res, 400, { error: error.message });
       }
+    }
+
+    case 'GET /leave.ics': {
+      // Leave that was refused or withdrawn is not time away.
+      const requests = store.listRequests().filter(({ status }) => status !== 'declined' && status !== 'cancelled');
+      return send(res, 200, 'text/calendar', toCalendar(requests));
     }
 
     case 'GET /export.csv': {

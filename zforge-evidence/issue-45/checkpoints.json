@@ -1,0 +1,93 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:09:19.777Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE, nothing blocking. Added: DTSTAMP equals creation time in AC2, control-character removal in AC5, UID reuse after database recreation as a risk. Noted: an empty calendar with no requests is not strictly RFC 5545 conformant (stated under Assumptions).",
+    "at": "2026-12-24T01:09:42.304Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:34:33.261Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, non-blocking: all nine criteria covered, expected strings match the implementation, order leaves the tree green. One defect: the query-string route test would pass before the route existed. Fixed by also asserting two events in the answer.",
+    "at": "2026-12-24T01:34:56.085Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:42:55.468Z",
+    "advisorError": "no advisor tool on this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-9 are met, the name is escaped and folded correctly, no blocking problem. Its one nit, a missing space in days.ts, was fixed afterwards with tests and build passing. Disclosed limits: the feed was not tried in a calendar program, an empty feed has no component, the security review was manual.",
+    "at": "2026-12-24T01:43:30.162Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:55:48.634Z",
+    "advisorError": "no advisor tool on this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS: no code or security blocker, can go on to AI review and ai-fix, but not complete for final approval: owner decision d-1 (leave declined and cancelled requests out of the feed) is not yet applied. Half days show as whole days and need an owner choice. The stale pr.md is being rewritten.",
+    "at": "2026-12-24T04:56:09.832Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T05:28:03.664Z",
+    "advisorError": "no advisor tool on this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS: safe for human review, not complete for merge. The owner's d-2 answer (add morning or afternoon to the title of a half day) is not applied in spec, code, docs or tests; this is disclosed in review.md and pr.md. The d-1 filter, escaping, folding and end dates match the spec and are tested. No calendar program was tried.",
+    "at": "2026-12-24T05:28:34.135Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T05:48:08.703Z",
+    "advisorError": "no advisor tool on this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: matches the spec including decisions d-1 and d-2; 913 tests and the build pass; no blocking review or security finding. Limits disclosed: no calendar program tried, empty feed has no component, security review was manual.",
+    "at": "2026-12-24T05:48:42.742Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T05:48:45.344Z",
+    "advisorError": "no advisor tool on this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: one read-only route, no migration or new dependency, revert removes it. Once deployed, anyone who can reach the server can fetch names and leave dates, and copies taken by calendar programs cannot be recalled (accepted by the spec). The recorded test output predates the half-day fix until the workflow records it again.",
+    "at": "2026-12-24T05:48:45.961Z"
+  }
+]

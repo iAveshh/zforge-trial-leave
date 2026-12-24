@@ -56,6 +56,7 @@ Set them as environment variables.
 | `POST /api/requests/<id>/decision` | the same as JSON: `{"decision": "approved", "actorId": 6}`, sent as `application/json` |
 | `POST /api/requests/<id>/cancel` | the same as JSON: `{"actorId": 1}`, sent as `application/json` |
 | `GET /health` | `{"ok": true, "version": "0.1.0", "schema": 7}`, with the version from `package.json` and the number of the newest migration that ran on the database |
+| `GET /leave.ics` | every pending and approved request as an iCalendar file |
 | `GET /favicon.svg` | the icon of the browser tab, as SVG |
 | `GET /favicon.ico` | redirects (303) to `/favicon.svg` |
 
@@ -69,7 +70,7 @@ Managers answer requests: a pending request becomes approved or declined. Nobody
 
 A person can cancel their own pending request, with the Cancel button in the list or through the API. It stays in the list and the export with the status `cancelled`, no longer blocks its days and leaves the calendar. Approved and declined requests cannot be cancelled, a cancelled request cannot be answered, and a cancellation cannot be undone.
 
-The JSON routes, with their fields, examples and errors, are described in [docs/api.md](docs/api.md).
+The JSON routes and the calendar feed, with their fields, examples and errors, are described in [docs/api.md](docs/api.md).
 
 The export holds all requests, or those with at least one day in the period. Its columns are `Name`, `First day`, `Last day`, `Days`, `Type` and `Status`; `Type` is `holiday`, `sick` or `other`. `from` and `to` are optional `YYYY-MM-DD` dates: leave a parameter out rather than empty. A date that is not real, or a `to` before `from`, is answered with 400. Two things may be unexpected: a name that starts with `=`, `+`, `-`, `@`, a tab or a line break gets a `'` in front, so that a spreadsheet does not run it as a formula; and Days counts the whole request, also when the period cuts it.
 

@@ -1365,6 +1365,63 @@ describe('CSV export', () => {
   });
 });
 
+describe('calendar feed', () => {
+  const read = async (path = '/leave.ics') => (await request(path)).text();
+
+  it('serves the requests of everyone as a calendar', async () => {
+    const one = store.addRequest({ personId: 1, ...week });
+    const two = store.addRequest({ personId: 2, ...week });
+    const response = await request('/leave.ics');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('text/calendar; charset=utf-8');
+    const body = await response.text();
+    expect(body.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
+    expect(body.endsWith('END:VCALENDAR\r\n')).toBe(true);
+    expect(body.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/);
+    expect(body.match(/^BEGIN:VEVENT\r$/gm)).toHaveLength(2);
+    for (const { id, personName, createdAt } of [one, two]) {
+      expect(body).toContain(`UID:leave-${id}@leave-planner\r\nDTSTAMP:${createdAt.replace(/[-:]/g, '')}\r\n`);
+      expect(body).toContain(`SUMMARY:${personName}\r\n`);
+    }
+    expect(await read()).toBe(body);
+  });
+
+  it('keeps pending and approved requests and leaves out declined and cancelled ones', async () => {
+    // Persons 2 to 5 have the manager 6.
+    const [pending, approved, declined, cancelled] = [2, 3, 4, 5].map((personId) => store.addRequest({ personId, ...week }));
+    store.answerRequest(approved!.id, 'approved', 6);
+    store.answerRequest(declined!.id, 'declined', 6);
+    store.cancelRequest(cancelled!.id, 5);
+    const body = await read();
+    expect(body.match(/^UID:.*$/gm)?.map((line) => line.trim())).toEqual([
+      `UID:leave-${pending!.id}@leave-planner`,
+      `UID:leave-${approved!.id}@leave-planner`,
+    ]);
+    expect(body).not.toContain('STATUS');
+  });
+
+  it('says in the title which half of a day is taken', async () => {
+    const { personName } = store.addRequest({ personId: 1, startDate: '2027-01-04', endDate: '2027-01-04', dayPart: 'morning' });
+    expect(await read()).toContain(`\r\nSUMMARY:${personName}\\, morning\r\n`);
+  });
+
+  it('ignores a query string', async () => {
+    store.addRequest({ personId: 1, ...week });
+    store.addRequest({ personId: 2, ...week });
+    const filtered = await read('/leave.ics?personId=2');
+    expect(filtered.match(/^BEGIN:VEVENT\r$/gm)).toHaveLength(2);
+    expect(filtered).toBe(await read());
+  });
+
+  it('serves a calendar without events when there are no requests', async () => {
+    const response = await request('/leave.ics');
+    expect(response.status).toBe(200);
+    const body = await response.text();
+    expect(body).toContain('BEGIN:VCALENDAR');
+    expect(body).not.toContain('VEVENT');
+  });
+});
+
 describe('the rest', () => {
   it('answers the health check', async () => {
     const response = await request('/health');
@@ -1458,6 +1515,7 @@ describe('wrong method', () => {
     ['/requests', 'POST'],
     ['/act-as', 'POST'],
     ['/export.csv', 'GET'],
+    ['/leave.ics', 'GET'],
     ['/health', 'GET'],
     ['/favicon.svg', 'GET'],
     ['/favicon.ico', 'GET'],
