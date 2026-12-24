@@ -1,7 +1,7 @@
 {
-  "round": 3,
-  "codeSig": "dd76b50a9652512e3517e1002fec08b5729e47dc46493231238d7c7d144809c1",
-  "at": "2026-12-24T04:57:08.568Z",
+  "round": 4,
+  "codeSig": "2aa7380feb7c4a6a1d10b16782f6e3da4317dbccbaa9d7172ec9661602b29685",
+  "at": "2026-12-24T05:01:37.719Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [
@@ -23,10 +23,12 @@
       "severity": "medium",
       "file": "README.md",
       "title": "README cleanup of earlier merge duplicates is outside this ticket",
-      "body": "Besides the security headers note the spec asks for, the diff removes duplicated and out-of-date lines from the route table and the request rules (calendar row, cancel and health rows, the 366-day rules paragraph). The ticket and spec do not ask for this. The remaining text matches src/leave/rules.ts for the 90, 730 and 7 day limits, and pr.md discloses the cleanup, so nothing is wrong in the result. Either move the cleanup to its own change, or a person dismisses this finding to keep it here.",
-      "status": "open",
-      "evidence": "diff.patch README.md hunks @​@​ -41 and @​@​ -54; spec.md Design: \"The README gets a short note on the headers.\" pr.md: \"duplicated out-of-date lines from earlier merges are removed from it.\"",
-      "raisedRound": 3
+      "body": "The cleanup has been taken out. The README diff now only adds the Security headers section.",
+      "status": "fixed",
+      "evidence": "zforge-work/review/diff.patch: README.md has one hunk, @​@​ -86,6 +86,10 @​@​, adding '## Security headers' and its paragraph.",
+      "raisedRound": 3,
+      "closedRound": 4,
+      "closedBy": "fix"
     },
     {
       "id": "criteria-unverified",
@@ -34,7 +36,7 @@
       "file": "PR description",
       "title": "Acceptance criteria without a verdict",
       "status": "open",
-      "body": "The spec lists 6 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 6:\n\n- Criterion 6: Screenshots of list, new-request, calendar and person pages are styled; HTTP posts to /act-as and /requests returned 303 to /. The tools cannot submit a form in a browser, read its console or see the",
+      "body": "The spec lists 6 acceptance criteria. A criterion the reviewer could not check keeps the change from green until a person decides: a person checks it and adds the label zforge:ai-review-override to accept the review, or makes it checkable and comments /zforge to run the reviewer again. The reviewer could not check criterion 6:\n\n- Criterion 6: Screenshots 1-4 (list, new request, calendar, person) are styled, and HTTP posts to /act-as and /requests returned 303 to /. The tools cannot submit a form in a browser, read its console or see the ta",
       "raisedRound": 1
     }
   ],
@@ -96,23 +98,40 @@
         "low": 0,
         "decision": 1
       }
+    },
+    {
+      "round": 4,
+      "codeSig": "2aa7380feb7c4a6a1d10b16782f6e3da4317dbccbaa9d7172ec9661602b29685",
+      "at": "2026-12-24T05:01:37.719Z",
+      "open": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "serious": [
+        "PR description\u0000Acceptance criteria without a verdict"
+      ],
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "GET / (200), GET /requests/new (200), rejected POST /requests (400) each sent nosniff, DENY, same-origin; 'are sent with' tests (test/app.test.ts:952) in a run of 852/852 passed."
+      "evidence": "GET / (200), GET /requests/new (200) and a rejected urlencoded POST /requests (400, end before start) each sent nosniff, DENY and same-origin; the 'are sent with' tests are in the passing run (852/852)."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Same three responses: CSP with default-src 'none', no script-src, no 'unsafe-inline' or 'unsafe-eval' (src/web/app.ts:41-48)."
+      "evidence": "The same three responses sent a CSP with default-src 'none', no script-src, no 'unsafe-inline' and no 'unsafe-eval' (src/web/app.ts:41-48)."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "style-src is one sha256 source (src/web/html.ts:98); test/app.test.ts:930 recomputes it from the returned style element and the run passed; screenshots 1-5 show styles applied."
+      "evidence": "style-src is a single sha256 source built from STYLES (src/web/html.ts:98); the test recomputes it from the returned style element and passed; screenshots 1-4 show the styles applied."
     },
     {
       "criterion": 4,
@@ -122,12 +141,12 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "views.ts is not changed; html.ts diff adds only an import and STYLES_SOURCE; test/app.test.ts diff only adds lines; npm test 852/852 and build exit 0."
+      "evidence": "views.ts is not in the diff; html.ts adds only an import and STYLES_SOURCE, leaving page() and STYLES as they were; test/app.test.ts only adds lines; trusted npm test (852/852) and build exited 0."
     },
     {
       "criterion": 6,
       "verdict": "unverified",
-      "evidence": "Screenshots of list, new-request, calendar and person pages are styled; HTTP posts to /act-as and /requests returned 303 to /. The tools cannot submit a form in a browser, read its console or see the tab icon."
+      "evidence": "Screenshots 1-4 (list, new request, calendar, person) are styled, and HTTP posts to /act-as and /requests returned 303 to /. The tools cannot submit a form in a browser, read its console or see the tab icon."
     }
   ]
 }

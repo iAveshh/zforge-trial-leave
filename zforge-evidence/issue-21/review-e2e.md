@@ -1,10 +1,8 @@
-# End to end, issue-21
+# End to end checks, issue-21
 
-- AC1: pass. GET /, GET /requests/new and a rejected POST /requests (400) sent nosniff, DENY and same-origin. GET /calendar?month=bad (400) did too.
-- AC2: pass. Same responses: default-src 'none', no script-src, no unsafe-inline or unsafe-eval.
-- AC3: pass. One sha256 style-src source; pages styled in review-e2e-1.png to review-e2e-5.png; the hash test passed in zforge's run.
-- AC4: pass. form-action 'self', frame-ancestors 'none', base-uri 'none' present.
-- AC5: pass. Checked from the diff and the trusted test run (852/852); not an app check.
-- AC6: not verified. Screenshots: list empty (review-e2e-1.png), new request (review-e2e-2.png), list with a request (review-e2e-3.png), calendar (review-e2e-4.png), person (review-e2e-5.png) are styled. HTTP posts to /act-as and /requests returned 303 to /. No browser form submit, console or tab icon check was possible.
-
-Also: /favicon.svg and /api/people carried none of the four headers.
+1. Pass. `GET /` (200), `GET /requests/new` (200) and a URL-encoded `POST /requests` with the end before the start (400) sent `nosniff`, `DENY` and `same-origin`.
+2. Pass. The same responses had `default-src 'none'`, no `script-src`, no `'unsafe-inline'` and no `'unsafe-eval'`.
+3. Pass. `style-src` held one SHA-256 source; the pages are styled in review-e2e-1.png to review-e2e-4.png. The hash match itself is covered by the passing test.
+4. Pass. `form-action 'self'`, `frame-ancestors 'none'` and `base-uri 'none'` were present.
+5. Pass. Checked from the diff and the trusted test run (852 of 852), not from the running app.
+6. Not verified. The list, new-request, calendar and person pages are styled (review-e2e-1.png to review-e2e-4.png). `POST /act-as` and a valid `POST /requests` returned 303 to `/`, and the request appeared in `GET /api/requests`. These were HTTP posts, not browser form submissions; the console and the tab icon could not be checked.
