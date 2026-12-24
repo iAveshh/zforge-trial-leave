@@ -1,4 +1,5 @@
 import type { Person } from '../db/store.js';
+import { VERSION } from '../version.js';
 
 export function escapeHtml(value: string | number): string {
   return String(value)
@@ -12,8 +13,9 @@ export function escapeHtml(value: string | number): string {
 const STYLES = `
   * { box-sizing: border-box; }
   body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1f2933; background: #fff; }
-  header, main { max-width: 40rem; margin: 0 auto; padding: 0.75rem; }
+  header, main, footer { max-width: 40rem; margin: 0 auto; padding: 0.75rem; }
   header { border-bottom: 1px solid #d9e0e6; }
+  footer { border-top: 1px solid #d9e0e6; }
   h1 { font-size: 1.4rem; }
   a { color: #0b5cad; }
   nav { display: flex; gap: 1rem; }
@@ -56,6 +58,7 @@ export function page(title: string, body: string, people: Person[], currentPerso
 <h1>${escapeHtml(title)}</h1>
 ${body}
 </main>
+<footer>Version ${escapeHtml(VERSION)}</footer>
 </body>
 </html>
 `;

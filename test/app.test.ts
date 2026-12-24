@@ -111,6 +111,16 @@ describe('pages', () => {
     expect(html).toContain('<option value="6" selected>');
   });
 
+  it.each([
+    ['the request list', () => request('/'), 200],
+    ['the new request form', () => request('/requests/new'), 200],
+    ['the form with an error', () => postForm('/requests', { startDate: '2027-01-08', endDate: '2027-01-04' }), 400],
+  ] as const)('ends %s with the version footer', async (_name, load, status) => {
+    const response = await load();
+    expect(response.status).toBe(status);
+    expect(await response.text()).toContain(`</main>\n<footer>Version ${version}</footer>\n</body>`);
+  });
+
   it.each(['99', 'abc', '', '1.5'])('refuses to act as %j', async (personId) => {
     const response = await postForm('/act-as', { personId });
     expect(response.status).toBe(400);

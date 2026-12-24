@@ -71,6 +71,8 @@ describe('copied app', { timeout: 60_000 }, () => {
     const health = await fetch(`${server.url}/health`);
     expect(health.status).toBe(200);
     expect(await health.json()).toEqual({ ok: true, version: '9.9.9-<copy>' });
+    const page = await (await fetch(`${server.url}/`)).text();
+    expect(page).toContain('<footer>Version 9.9.9-&lt;copy&gt;</footer>');
     await server.stop('SIGTERM');
   });
 
