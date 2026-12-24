@@ -52,16 +52,29 @@
     "at": "2026-12-24T04:56:09.832Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T05:28:03.664Z",
+    "advisorError": "no advisor tool on this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS: safe for human review, not complete for merge. The owner's d-2 answer (add morning or afternoon to the title of a half day) is not applied in spec, code, docs or tests; this is disclosed in review.md and pr.md. The d-1 filter, escaping, folding and end dates match the spec and are tested. No calendar program was tried.",
+    "at": "2026-12-24T05:28:34.135Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T04:56:18.207Z",
+    "at": "2026-12-24T05:28:36.358Z",
     "advisorError": "no advisor tool on this harness"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS: do not merge or deploy this code as it is. Owner decision d-1 is not applied, so declined and cancelled requests appear as real leave; applying it changes the code, which then needs verification and this check again. No schema or data change and a revert removes the route, but copies already fetched by calendar programs would remain.",
-    "at": "2026-12-24T04:56:38.212Z"
+    "summary": "APPROVE for the sandbox deploy: it runs on 127.0.0.1 with a temporary database that is deleted, and the change has no schema, migration or dependency change. The deploy only checks /health, not the feed. Not ready to merge: the owner's d-2 answer on half-day titles is not applied, and applying it needs verification and this check again.",
+    "at": "2026-12-24T05:28:37.374Z"
   }
 ]
