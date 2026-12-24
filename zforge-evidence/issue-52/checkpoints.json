@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: design sound, criteria testable; planner expected to use the index without a query change (reasoning, not measured). Changed: the test now rejects any TEMP B-TREE step, not only the full ORDER BY sort.",
     "at": "2026-12-24T02:09:28.190Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:31:16.966Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all four criteria are covered and tests fail before and pass after on reading the code (nothing was run). No changes made to the plan.",
+    "at": "2026-12-24T03:31:43.240Z"
   }
 ]
