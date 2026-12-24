@@ -55,6 +55,16 @@ export class LeaveStore {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
+  /** The number of the newest migration recorded in the database, or 0 when none is. */
+  schemaVersion(): number {
+    // The first migration creates the table.
+    const table = this.db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'schema_migrations'").get();
+    if (table === undefined) return 0;
+    // A name starts with its three-digit number. MAX of no rows is NULL, which Number() reads as 0.
+    const row = this.db.prepare('SELECT MAX(CAST(substr(name, 1, 3) AS INTEGER)) AS newest FROM schema_migrations').get()!;
+    return Number(row.newest);
+  }
+
   listPeople(): Person[] {
     return this.db.prepare('SELECT id, name, role, team FROM people ORDER BY id').all().map(toPerson);
   }
