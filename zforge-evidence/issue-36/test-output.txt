@@ -6,44 +6,46 @@ $ npm test
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-leave/zforge-trial-leave[39m
 
- [32m✓[39m test/open.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 2065[2mms[22m[39m
+ [32m✓[39m test/open.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 2058[2mms[22m[39m
    [32m✓[39m openDatabase while another process reads [2m(2)[22m
-     [33m[2m✓[22m[39m lets a write wait for the reader[33m 1036[2mms[22m[39m
-     [33m[2m✓[22m[39m lets a migration at startup wait for the reader[33m 1027[2mms[22m[39m
- [32m✓[39m test/backup.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 2070[2mms[22m[39m
+     [33m[2m✓[22m[39m lets a write wait for the reader[33m 1032[2mms[22m[39m
+     [33m[2m✓[22m[39m lets a migration at startup wait for the reader[33m 1024[2mms[22m[39m
+ [32m✓[39m test/backup.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 2096[2mms[22m[39m
    [32m✓[39m backup script [2m(15)[22m
-     [33m[2m✓[22m[39m waits while another process holds an exclusive lock[33m 1581[2mms[22m[39m
- [32m✓[39m test/calendar-page.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 188[2mms[22m[39m
- [32m✓[39m test/store.test.ts [2m([22m[2m89 tests[22m[2m)[22m[32m 149[2mms[22m[39m
- [32m✓[39m test/migrate.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 56[2mms[22m[39m
- [32m✓[39m test/calendar.test.ts [2m([22m[2m32 tests[22m[2m)[22m[32m 24[2mms[22m[39m
- [32m✓[39m test/rules.test.ts [2m([22m[2m85 tests[22m[2m)[22m[32m 21[2mms[22m[39m
- [32m✓[39m test/csv.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 7[2mms[22m[39m
- [32m✓[39m test/days.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 9[2mms[22m[39m
- [32m✓[39m test/holidays.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m test/dates.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m test/sort.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m test/docs.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
- [32m✓[39m test/app.test.ts [2m([22m[2m457 tests[22m[2m)[22m[33m 1659[2mms[22m[39m
- [32m✓[39m test/server.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 4271[2mms[22m[39m
+     [33m[2m✓[22m[39m waits while another process holds an exclusive lock[33m 1589[2mms[22m[39m
+ [32m✓[39m test/calendar-page.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 236[2mms[22m[39m
+ [32m✓[39m test/store.test.ts [2m([22m[2m89 tests[22m[2m)[22m[32m 114[2mms[22m[39m
+ [32m✓[39m test/migrate.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m test/calendar.test.ts [2m([22m[2m32 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m test/rules.test.ts [2m([22m[2m85 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m test/days.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/csv.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/holidays.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/dates.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/sort.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m test/app.test.ts [2m([22m[2m457 tests[22m[2m)[22m[33m 1633[2mms[22m[39m
+ [32m✓[39m test/docs.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/server.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 4475[2mms[22m[39m
+   [32m✓[39m copied app [2m(4)[22m
+     [33m[2m✓[22m[39m shows the version of its own package.json from any working directory[33m 307[2mms[22m[39m
    [32m✓[39m server [2m(2)[22m
-     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 334[2mms[22m[39m
-     [33m[2m✓[22m[39m keeps requests over a stop with SIGINT[33m 325[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 333[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGINT[33m 338[2mms[22m[39m
    [32m✓[39m sandbox deploy [2m(10)[22m
-     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 424[2mms[22m[39m
-     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 558[2mms[22m[39m
-     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGTERM[33m 362[2mms[22m[39m
-     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGINT[33m 360[2mms[22m[39m
-     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGHUP[33m 310[2mms[22m[39m
-     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 536[2mms[22m[39m
+     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 435[2mms[22m[39m
+     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 679[2mms[22m[39m
+     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGTERM[33m 412[2mms[22m[39m
+     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGINT[33m 413[2mms[22m[39m
+     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGHUP[33m 360[2mms[22m[39m
+     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 413[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m15 passed[39m[22m[90m (15)[39m
 [2m      Tests [22m [1m[32m831 passed[39m[22m[90m (831)[39m
-[2m   Start at [22m 04:23:32
-[2m   Duration [22m 4.40s[2m (tests 94%, import 4%, transform 2%)[22m
+[2m   Start at [22m 04:25:08
+[2m   Duration [22m 4.60s[2m (tests 97%, import 2%)[22m
 
-[2m    Isolate [22m [33m15 workers spawned[39m[2m · ~92ms startup each (spawn + environment, per file)[22m
-[2m            [22m [2mat least ~369ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+[2m    Isolate [22m [33m15 workers spawned[39m[2m · ~91ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~364ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
 
 
 [exit 0]

@@ -24,5 +24,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: all five criteria covered, expected test values correct, each task leaves the tree green, only allowed commands used. Noted limit: npm run build does not type-check test files. No plan changes.",
     "at": "2026-12-24T04:14:35.736Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:24:28.421Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all five criteria met, 831 of 831 tests and the build passed, no open review or security defects. For the approver: Status moves a column, and the download shows who is on sick leave. No browser, spreadsheet or payroll import check.",
+    "at": "2026-12-24T04:24:51.892Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:24:54.350Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: verified evidence is complete, nothing irreversible in the deploy, no migration or stored-data change, revert rolls back. Status moves a column, so check payroll's import before or at deploy; downloaded files show sick leave and cannot be recalled.",
+    "at": "2026-12-24T04:24:55.106Z"
   }
 ]
