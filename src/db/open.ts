@@ -8,6 +8,8 @@ export function openDatabase(file: string, migrations: string): { db: DatabaseSy
   mkdirSync(dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   try {
+    // A backup holds a read lock while it copies: a write waits for it instead of failing.
+    db.exec('PRAGMA busy_timeout = 5000');
     return { db, applied: migrate(db, migrations) };
   } catch (error) {
     db.close();

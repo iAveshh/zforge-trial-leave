@@ -1,0 +1,73 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:41:11.839Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, all addressed: decision API now requires application/json (415) against cross-site forged posts; added acceptance criteria 13-18 for untested behaviour; stated the order of 413, 415, path 404 and body 400.",
+    "at": "2026-12-24T00:41:42.231Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:48:48.854Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. Minor points: CI type-checks tests (the empty form fields case is now typed in the plan); the 375 px layout is checked only through the CSS rule; two identical requests get the same button names.",
+    "at": "2026-12-24T00:49:34.849Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:58:43.325Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: 161 tests and the build pass, decision rules match the spec, security.md claims hold against the code. Not blocking: the 375 px layout is not viewed in a browser, the security review was manual, the demo sign-in is accepted in the spec, a 413 answers in plain text, tests are type-checked only in CI.",
+    "at": "2026-12-24T00:59:14.392Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:04:14.707Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the 413 fix is correct and tested, decision rules match the spec, review.md and security.md agree with the code; 162 tests and the build passed in this stage. Not blocking: demo sign-in (accepted in spec), 375 px layout not viewed, the only manager's own requests stay pending (open question).",
+    "at": "2026-12-24T01:04:37.110Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:32:54.733Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: decision rules and route checks match the spec, the new docs/api.md section matches the code, review.md and security.md hold; 162 tests and the build passed in this stage. Not blocking: demo sign-in (accepted in spec), 375 px layout not viewed in a browser.",
+    "at": "2026-12-24T01:33:22.259Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: no migration, dependency or configuration change; the deploy is a sandbox run behind the protected environment and reverting rolls it back. The recorded test result predates this stage; npm test (162) and build passed in this stage and the workflow records them again.",
+    "at": "2026-12-24T01:33:33.790Z"
+  }
+]

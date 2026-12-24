@@ -1,0 +1,101 @@
+{
+  "round": 2,
+  "codeSig": "80d009375df860dca9ca2bb31275b98ce11c57dc1be8d68f78d61cb7ae1896a4",
+  "at": "2026-12-24T01:37:54.822Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "d-1",
+      "severity": "decision",
+      "file": "db/migrations/002_day_part.sql",
+      "title": "Privacy: is it acceptable that everyone using the app sees which half of the day a person is off?",
+      "body": "What is stored: `day_part` (morning or afternoon) against a named person's leave request. Where: `leave_requests` in the SQLite database (`DATABASE_FILE`, default `data/leave.db`). How long: indefinitely; I found no delete or expiry in the code I read. Who can read it: anyone who can reach the app, through `GET /` and `GET /api/requests`, which require no sign-in (names and leave dates are already readable this way). The spec asks for the part to be shown on the list page, but does not discuss who should see it.\n\nOptions: (a) accept, as the same visibility as leave dates today; (b) restrict who sees the part of the day, which needs real sign-in and would be separate work.",
+      "status": "open",
+      "evidence": "`GET /` returned `&lt;td>&lt;span class=\"date\">2027-01-04&lt;/span>, morning&lt;/td>` beside the person's name; `GET /api/requests` returned `\"personName\":\"Asha Verma\",...,\"dayPart\":\"morning\"`, both with no credentials. src/web/app.ts:42 calls the act_as cookie \"a demo sign-in, not security\".",
+      "line": 2,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 8,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "785cffb5f1594dc9dbb2cd82c08bab3bbf45d4be5af9a61e6645cb172211d9d0",
+      "at": "2026-12-24T00:48:22.249Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "80d009375df860dca9ca2bb31275b98ce11c57dc1be8d68f78d61cb7ae1896a4",
+      "at": "2026-12-24T01:37:54.822Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "POST /api/requests morning (2027-01-04) and afternoon (2027-01-05) each answered 201 with that dayPart and days 0.5."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "GET /requests/new has label for=dayPart and the select; urlencoded POST /requests with morning and afternoon answered 303; GET /api/requests shows ids 5 and 6 with those parts, days 0.5."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "API without dayPart (days 5) and with null (days 2), and form with empty dayPart (303, days 2), are all listed with dayPart null."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "API (01-04 to 01-05) and form (01-18 to 01-19) half days answered 400 'Half a day needs the same first and last day'; neither is in GET /api/requests."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "API 'evening' and '' answered 400 'Part of the day must be morning or afternoon'; form 'evening' answered 400 with it; form empty value stored a whole day; no refused request is listed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "API half day on Saturday 2027-01-09 and form half day on Sunday 2027-01-10 answered 400 'The period has no working day'; nothing stored."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "GET / and screenshot review-e2e-1.png show '2027-01-04, morning' and '2027-01-05, afternoon' with 0.5 days."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "test/migrate.test.ts:121 upgrades a filled 001 database and asserts day_part NULL, dayPart null, days 5; migrate.test.ts (20 tests) passed in test-output.txt. Not tried on the running app."
+    },
+    {
+      "criterion": 9,
+      "verdict": "met",
+      "evidence": "Refused form POSTs returned 'afternoon' selected (different days) and 'morning' selected (weekend), with the typed dates kept."
+    }
+  ]
+}
