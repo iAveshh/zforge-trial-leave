@@ -729,7 +729,6 @@ describe('person page', () => {
     ['GET', '/people/'],
     ['GET', '/people/1/'],
     ['GET', '/people/1/x'],
-    ['POST', '/people/1'],
   ])('answers the plain 404 to %s %s', async (method, path) => {
     const response = await request(path, { method });
     expect(response.status).toBe(404);
@@ -1080,10 +1079,7 @@ describe('the rest', () => {
 
   it.each([
     ['GET', '/nothing'],
-    ['GET', '/requests'],
     ['GET', '//'],
-    ['POST', '/'],
-    ['DELETE', '/api/requests'],
   ])('answers 404 to %s %s', async (method, path) => {
     expect((await request(path, { method })).status).toBe(404);
   });
@@ -1093,12 +1089,10 @@ describe('the rest', () => {
     ['GET', '/api/'],
     ['GET', '/api/requests/'],
     ['GET', '/api/requests/1/x'],
-    ['DELETE', '/api/requests/1'],
     ['GET', '/api/nothing?x=1'],
     ['POST', '/api/nothing'],
     ['PUT', '/api/nothing'],
     ['DELETE', '/api/nothing'],
-    ['DELETE', '/api/requests'],
   ])('answers a JSON 404 to %s %s', async (method, path) => {
     const response = await request(path, { method });
     expect(response.status).toBe(404);
@@ -1119,7 +1113,6 @@ describe('the rest', () => {
     ['GET', '/apix'],
     ['GET', '/API/x'],
     ['GET', '//api/x'],
-    ['POST', '/'],
   ])('answers a plain-text 404 to %s %s', async (method, path) => {
     const response = await request(path, { method });
     expect(response.status).toBe(404);
@@ -1136,6 +1129,108 @@ describe('the rest', () => {
   it('reads a body of exactly 16 KB', async () => {
     const json = JSON.stringify({ personId: 1, ...week });
     expect((await postJson(json.padEnd(16 * 1024))).status).toBe(201);
+  });
+});
+
+describe('wrong method', () => {
+  const table: [string, string][] = [
+    ['/', 'GET'],
+    ['/?sort=name', 'GET'],
+    ['/calendar', 'GET'],
+    ['/requests/new', 'GET'],
+    ['/requests', 'POST'],
+    ['/act-as', 'POST'],
+    ['/export.csv', 'GET'],
+    ['/health', 'GET'],
+    ['/people/1', 'GET'],
+    ['/people/999', 'GET'],
+    ['/people/abc', 'GET'],
+    ['/requests/1/decision', 'POST'],
+    ['/requests//decision', 'POST'],
+    ['/api/people', 'GET'],
+    ['/api/requests', 'GET, POST'],
+    ['/api/requests?personId=1', 'GET, POST'],
+    ['/api/requests/1', 'GET'],
+    ['/api/requests/999', 'GET'],
+    ['/api/requests/abc', 'GET'],
+    ['/api/requests/1/decision', 'POST'],
+    ['/api/requests//decision', 'POST'],
+  ];
+
+  const expectBody = async (response: Response, path: string, message: string) => {
+    const api = path.startsWith('/api/');
+    expect(response.headers.get('content-type')).toBe(`${api ? 'application/json' : 'text/plain'}; charset=utf-8`);
+    expect(await response.text()).toBe(api ? JSON.stringify({ error: message }) : message);
+  };
+
+  it.each(table)('answers 405 on %s, allowing %s', async (path, allow) => {
+    for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
+      if (allow.split(', ').includes(method)) continue;
+      const response = await request(path, { method });
+      expect(response.status, method).toBe(405);
+      expect(response.headers.get('allow'), method).toBe(allow);
+      await expectBody(response, path, 'Method not allowed');
+    }
+  });
+
+  it.each(table)('keeps the 404 for HEAD and OPTIONS on %s', async (path) => {
+    for (const method of ['HEAD', 'OPTIONS']) {
+      const response = await request(path, { method });
+      expect(response.status, method).toBe(404);
+      expect(response.headers.get('allow'), method).toBeNull();
+    }
+  });
+
+  it.each([
+    '/nothing',
+    '/requests/',
+    '/requests/1',
+    '/people/',
+    '/people/1/',
+    '/health/',
+    '/api/nothing',
+    '/api/people/',
+    '/api/requests/',
+    '/api/requests/1/x',
+  ])('answers 404 without Allow on %s, whatever the method', async (path) => {
+    for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
+      const response = await request(path, { method });
+      expect(response.status, method).toBe(404);
+      expect(response.headers.get('allow'), method).toBeNull();
+      await expectBody(response, path, 'Not found');
+    }
+  });
+
+  it.each(['/people/999', '/api/requests/999', '/?personId=99'])('sends no Allow with the 404 of %s', async (path) => {
+    const response = await request(path);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('allow')).toBeNull();
+  });
+
+  it.each(['/requests', '/api/requests'])('answers 405 to a body over 16 KB on PUT %s', async (path) => {
+    const response = await request(path, { method: 'PUT', body: 'x'.repeat(16 * 1024 + 1) });
+    expect(response.status).toBe(405);
+  });
+
+  it('changes no data and sets no cookie', async () => {
+    const { id } = store.addRequest({ personId: 2, ...week });
+    const before = store.listRequests();
+    const json = { 'content-type': 'application/json' };
+    const attempts: [string, RequestInit][] = [
+      ['/act-as', { method: 'PUT', body: new URLSearchParams({ personId: '6' }) }],
+      ['/requests', { method: 'PUT', body: new URLSearchParams(tooLate) }],
+      ['/requests', { method: 'PATCH', body: new URLSearchParams(week) }],
+      ['/api/requests', { method: 'PUT', headers: json, body: JSON.stringify({ personId: 1, ...week }) }],
+      [`/api/requests/${id}`, { method: 'DELETE' }],
+      [`/api/requests/${id}/decision`, { method: 'PUT', headers: json, body: '{"decision":"approved","actorId":6}' }],
+      [`/requests/${id}/decision`, { method: 'PUT', headers: { cookie: 'act_as=6' }, body: new URLSearchParams({ decision: 'approved' }) }],
+    ];
+    for (const [path, init] of attempts) {
+      const response = await request(path, init);
+      expect(response.status, path).toBe(405);
+      expect(response.headers.get('set-cookie'), path).toBeNull();
+    }
+    expect(store.listRequests()).toEqual(before);
   });
 });
 
@@ -1187,7 +1282,7 @@ describe('request log', () => {
     await request('/health');
     await request('/health?from=monitor');
     await request('/health', { method: 'POST' });
-    expect((await logged(1)).map(what)).toEqual(['POST /health 404']);
+    expect((await logged(1)).map(what)).toEqual(['POST /health 405']);
   });
 
   it('keeps what was typed out of the log', async () => {
