@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import type { DatabaseSync } from 'node:sqlite';
+import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openDatabase } from '../src/db/open.js';
 import { LeaveStore } from '../src/db/store.js';
 import { createApp } from '../src/web/app.js';
 import { escapeHtml } from '../src/web/html.js';
 import { requestListPage } from '../src/web/views.js';
-import { migrations } from './helpers.js';
+import { migrations, newestMigration } from './helpers.js';
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
 
@@ -47,7 +47,7 @@ const tooLate = { startDate: '2029-01-04', endDate: '2029-01-05' };
 const tooLateMessage = 'Start date must be no later than 2029-01-03 (730 days after today)';
 
 // The header also links to the form, so look only inside <main>.
-const mainOf = (html: string) => /<main>([\s\S]*)<\/main>/.exec(html)?.[1] ?? '';
+const mainOf = (html: string) => /<main\b[^>]*>([\s\S]*)<\/main>/.exec(html)?.[1] ?? '';
 const taken = 'This person already has a request from 2027-01-04 to 2027-01-08 that shares a day with this one';
 
 const filterOptions = (html: string) => /<select id="filter-person" name="personId">(.*?)<\/select>/s.exec(html)?.[1];
@@ -111,7 +111,7 @@ describe('pages', () => {
     ).run(2, week.startDate, week.endDate, '2026-11-30T23:59:58Z');
     const html = await (await request('/')).text();
     expect(html).toContain('<th>Asked on</th></tr>');
-    expect(html).toContain('<td>pending</td>\n<td><span class="date">2026-11-30</span></td>\n</tr>');
+    expect(html).toContain('<td><span class="status status-pending">pending</span></td>\n<td><span class="date">2026-11-30</span></td>\n</tr>');
     expect(html).not.toContain('23:59');
   });
 
@@ -768,7 +768,6 @@ describe('person page', () => {
     ['GET', '/people/'],
     ['GET', '/people/1/'],
     ['GET', '/people/1/x'],
-    ['POST', '/people/1'],
   ])('answers the plain 404 to %s %s', async (method, path) => {
     const response = await request(path, { method });
     expect(response.status).toBe(404);
@@ -1114,15 +1113,33 @@ describe('the rest', () => {
   it('answers the health check', async () => {
     const response = await request('/health');
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ok: true, version });
+    // toEqual also fails on any further field, and on a number written as a string.
+    expect(await response.json()).toEqual({ ok: true, version, schema: newestMigration });
+  });
+
+  it('keeps the schema number it read when the app was created', async () => {
+    db.prepare("INSERT INTO schema_migrations (name, applied_at) VALUES ('999_later.sql', datetime('now'))").run();
+    expect(await (await request('/health')).json()).toEqual({ ok: true, version, schema: newestMigration });
+  });
+
+  it('is created on a database with no migration and answers schema 0', async () => {
+    const empty = new DatabaseSync(':memory:');
+    const app = createApp(new LeaveStore(empty), () => {});
+    await new Promise<void>((resolve) => app.listen(0, '127.0.0.1', resolve));
+    try {
+      const response = await fetch(`http://127.0.0.1:${(app.address() as AddressInfo).port}/health`);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ ok: true, version, schema: 0 });
+    } finally {
+      app.closeAllConnections();
+      await new Promise((resolve) => app.close(resolve));
+      empty.close();
+    }
   });
 
   it.each([
     ['GET', '/nothing'],
-    ['GET', '/requests'],
     ['GET', '//'],
-    ['POST', '/'],
-    ['DELETE', '/api/requests'],
   ])('answers 404 to %s %s', async (method, path) => {
     expect((await request(path, { method })).status).toBe(404);
   });
@@ -1132,12 +1149,10 @@ describe('the rest', () => {
     ['GET', '/api/'],
     ['GET', '/api/requests/'],
     ['GET', '/api/requests/1/x'],
-    ['DELETE', '/api/requests/1'],
     ['GET', '/api/nothing?x=1'],
     ['POST', '/api/nothing'],
     ['PUT', '/api/nothing'],
     ['DELETE', '/api/nothing'],
-    ['DELETE', '/api/requests'],
   ])('answers a JSON 404 to %s %s', async (method, path) => {
     const response = await request(path, { method });
     expect(response.status).toBe(404);
@@ -1158,7 +1173,6 @@ describe('the rest', () => {
     ['GET', '/apix'],
     ['GET', '/API/x'],
     ['GET', '//api/x'],
-    ['POST', '/'],
   ])('answers a plain-text 404 to %s %s', async (method, path) => {
     const response = await request(path, { method });
     expect(response.status).toBe(404);
@@ -1175,6 +1189,108 @@ describe('the rest', () => {
   it('reads a body of exactly 16 KB', async () => {
     const json = JSON.stringify({ personId: 1, ...week });
     expect((await postJson(json.padEnd(16 * 1024))).status).toBe(201);
+  });
+});
+
+describe('wrong method', () => {
+  const table: [string, string][] = [
+    ['/', 'GET'],
+    ['/?sort=name', 'GET'],
+    ['/calendar', 'GET'],
+    ['/requests/new', 'GET'],
+    ['/requests', 'POST'],
+    ['/act-as', 'POST'],
+    ['/export.csv', 'GET'],
+    ['/health', 'GET'],
+    ['/people/1', 'GET'],
+    ['/people/999', 'GET'],
+    ['/people/abc', 'GET'],
+    ['/requests/1/decision', 'POST'],
+    ['/requests//decision', 'POST'],
+    ['/api/people', 'GET'],
+    ['/api/requests', 'GET, POST'],
+    ['/api/requests?personId=1', 'GET, POST'],
+    ['/api/requests/1', 'GET'],
+    ['/api/requests/999', 'GET'],
+    ['/api/requests/abc', 'GET'],
+    ['/api/requests/1/decision', 'POST'],
+    ['/api/requests//decision', 'POST'],
+  ];
+
+  const expectBody = async (response: Response, path: string, message: string) => {
+    const api = path.startsWith('/api/');
+    expect(response.headers.get('content-type')).toBe(`${api ? 'application/json' : 'text/plain'}; charset=utf-8`);
+    expect(await response.text()).toBe(api ? JSON.stringify({ error: message }) : message);
+  };
+
+  it.each(table)('answers 405 on %s, allowing %s', async (path, allow) => {
+    for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
+      if (allow.split(', ').includes(method)) continue;
+      const response = await request(path, { method });
+      expect(response.status, method).toBe(405);
+      expect(response.headers.get('allow'), method).toBe(allow);
+      await expectBody(response, path, 'Method not allowed');
+    }
+  });
+
+  it.each(table)('keeps the 404 for HEAD and OPTIONS on %s', async (path) => {
+    for (const method of ['HEAD', 'OPTIONS']) {
+      const response = await request(path, { method });
+      expect(response.status, method).toBe(404);
+      expect(response.headers.get('allow'), method).toBeNull();
+    }
+  });
+
+  it.each([
+    '/nothing',
+    '/requests/',
+    '/requests/1',
+    '/people/',
+    '/people/1/',
+    '/health/',
+    '/api/nothing',
+    '/api/people/',
+    '/api/requests/',
+    '/api/requests/1/x',
+  ])('answers 404 without Allow on %s, whatever the method', async (path) => {
+    for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
+      const response = await request(path, { method });
+      expect(response.status, method).toBe(404);
+      expect(response.headers.get('allow'), method).toBeNull();
+      await expectBody(response, path, 'Not found');
+    }
+  });
+
+  it.each(['/people/999', '/api/requests/999', '/?personId=99'])('sends no Allow with the 404 of %s', async (path) => {
+    const response = await request(path);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('allow')).toBeNull();
+  });
+
+  it.each(['/requests', '/api/requests'])('answers 405 to a body over 16 KB on PUT %s', async (path) => {
+    const response = await request(path, { method: 'PUT', body: 'x'.repeat(16 * 1024 + 1) });
+    expect(response.status).toBe(405);
+  });
+
+  it('changes no data and sets no cookie', async () => {
+    const { id } = store.addRequest({ personId: 2, ...week });
+    const before = store.listRequests();
+    const json = { 'content-type': 'application/json' };
+    const attempts: [string, RequestInit][] = [
+      ['/act-as', { method: 'PUT', body: new URLSearchParams({ personId: '6' }) }],
+      ['/requests', { method: 'PUT', body: new URLSearchParams(tooLate) }],
+      ['/requests', { method: 'PATCH', body: new URLSearchParams(week) }],
+      ['/api/requests', { method: 'PUT', headers: json, body: JSON.stringify({ personId: 1, ...week }) }],
+      [`/api/requests/${id}`, { method: 'DELETE' }],
+      [`/api/requests/${id}/decision`, { method: 'PUT', headers: json, body: '{"decision":"approved","actorId":6}' }],
+      [`/requests/${id}/decision`, { method: 'PUT', headers: { cookie: 'act_as=6' }, body: new URLSearchParams({ decision: 'approved' }) }],
+    ];
+    for (const [path, init] of attempts) {
+      const response = await request(path, init);
+      expect(response.status, path).toBe(405);
+      expect(response.headers.get('set-cookie'), path).toBeNull();
+    }
+    expect(store.listRequests()).toEqual(before);
   });
 });
 
@@ -1226,7 +1342,7 @@ describe('request log', () => {
     await request('/health');
     await request('/health?from=monitor');
     await request('/health', { method: 'POST' });
-    expect((await logged(1)).map(what)).toEqual(['POST /health 404']);
+    expect((await logged(1)).map(what)).toEqual(['POST /health 405']);
   });
 
   it('keeps what was typed out of the log', async () => {
@@ -1343,7 +1459,7 @@ describe('page decisions', () => {
     const response = await answer(add(), { decision });
     expect(response.status).toBe(303);
     expect(response.headers.get('location')).toBe('/');
-    expect(await (await request('/')).text()).toContain(`<td>${decision}`);
+    expect(await (await request('/')).text()).toContain(`<td><span class="status status-${decision}">${decision}</span></td>`);
     expect(await (await request('/api/requests')).json()).toMatchObject([{ status: decision }]);
   });
 
@@ -1400,7 +1516,7 @@ describe('decision buttons', () => {
     store.addRequest({ personId: 2, ...week });
     const html = await list(1);
     expect(html).not.toContain('name="decision"');
-    expect(html).toContain('<td>pending</td>');
+    expect(html).toContain('<td><span class="status status-pending">pending</span></td>');
   });
 
   it('shows no button for an answered request', async () => {
@@ -1408,7 +1524,7 @@ describe('decision buttons', () => {
     store.answerRequest(id, 'approved', 6);
     const html = await list(6);
     expect(html).not.toContain('name="decision"');
-    expect(html).toContain('<td>approved</td>');
+    expect(html).toContain('<td><span class="status status-approved">approved</span></td>');
   });
 
   it('shows a manager no button for their own request', async () => {
@@ -1426,6 +1542,111 @@ describe('decision buttons', () => {
 
   it('lets the buttons wrap inside the table', async () => {
     expect(await list(6)).toContain('form.decide { display: flex; flex-wrap: wrap;');
+  });
+});
+
+describe('status labels', () => {
+  const label = (kind: string, word: string) => `<span class="status status-${kind}">${word}</span>`;
+  const setStatus = (id: number, status: string) =>
+    db.prepare('UPDATE leave_requests SET status = ? WHERE id = ?').run(status, id);
+
+  it.each(['pending', 'approved', 'declined'])('labels a %s request with its own class', async (status) => {
+    setStatus(store.addRequest({ personId: 2, ...week }).id, status);
+    expect(await listPage('/')).toContain(`<td>${label(status, status)}</td>`);
+  });
+
+  it.each([
+    ['cancelled', 'cancelled'],
+    ['constructor', 'constructor'],
+    ['Pending', 'Pending'],
+    ['"><script>', '&quot;&gt;&lt;script&gt;'],
+  ])('shows the unknown status %j, escaped, in the neutral label', async (status, shown) => {
+    setStatus(store.addRequest({ personId: 2, ...week }).id, status);
+    const html = await listPage('/');
+    expect(html).toContain(`<td>${label('unknown', shown)}</td>`);
+    expect(html).not.toContain('<script>');
+  });
+
+  it('keeps the buttons after the label in the same cell', async () => {
+    const { id } = store.addRequest({ personId: 2, ...week });
+    const html = await (await request('/', { headers: { cookie: 'act_as=6' } })).text();
+    expect(html).toContain(
+      `<td>${label('pending', 'pending')}\n<form class="decide" method="post" action="/requests/${id}/decision">`,
+    );
+    expect(html).toMatch(/>Approve<\/button><button [^>]*>Decline<\/button><\/form><\/td>/);
+  });
+
+  /** The text and background colour of each label, read from the served styles. */
+  const colours = async () => {
+    const html = await listPage('/');
+    return ['pending', 'approved', 'declined', 'unknown'].map((kind) => {
+      const rule = new RegExp(`\\.status-${kind} \\{ color: (#[0-9a-f]{6}); background: (#[0-9a-f]{6}); \\}`).exec(html);
+      expect(rule, kind).not.toBeNull();
+      return { kind, text: rule![1]!, background: rule![2]! };
+    });
+  };
+
+  /** WCAG relative luminance of a #rrggbb colour. */
+  const luminance = (colour: string) => {
+    const [red, green, blue] = [1, 3, 5].map((at) => {
+      const part = parseInt(colour.slice(at, at + 2), 16) / 255;
+      return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
+  };
+
+  it('gives each label its own text and background colour', async () => {
+    const all = await colours();
+    expect(new Set(all.map((colour) => colour.text)).size).toBe(4);
+    expect(new Set(all.map((colour) => colour.background)).size).toBe(4);
+  });
+
+  it('keeps every label at a contrast of at least 4.5 to 1', async () => {
+    for (const { kind, text, background } of await colours()) {
+      const [dark, light] = [luminance(text), luminance(background)].sort((a, b) => a - b);
+      expect((light! + 0.05) / (dark! + 0.05), kind).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('keeps a known label in one piece and lets an unknown one wrap', async () => {
+    const html = await listPage('/');
+    expect(html).toContain('.status { display: inline-block; padding: 0 0.3em; border-radius: 0.4em; overflow-wrap: anywhere; }');
+    expect(html).toContain('.status-pending, .status-approved, .status-declined { white-space: nowrap; }');
+  });
+});
+
+describe('skip link', () => {
+  const link = '<a class="skip" href="#content">Skip to content</a>';
+
+  it.each([
+    ['the list', () => request('/'), 200],
+    ['the filter error', () => request('/?personId=abc'), 400],
+    ['a page past the last', () => request('/?page=2'), 200],
+    ['the new request form', () => request('/requests/new'), 200],
+    ['the new request form with an error', () => postForm('/requests', { startDate: '2027-01-08', endDate: '2027-01-04' }), 400],
+    ['the calendar', () => request('/calendar'), 200],
+    ['the calendar error', () => request('/calendar?month=bad'), 400],
+    ['a person', () => request('/people/2'), 200],
+    ['person not found', () => request('/people/99'), 404],
+  ] as const)('is the first link of %s and leads to main', async (_name, load, status) => {
+    const response = await load();
+    expect(response.status).toBe(status);
+    const html = await response.text();
+    expect(/<a\b[^>]*>[^<]*<\/a>/.exec(html)?.[0]).toBe(link);
+    expect(html).toContain(`<body>\n${link}\n<header>`);
+    expect(html.match(/\sid="content"/g)).toHaveLength(1);
+    expect(html.match(/<main\b[^>]*>/g)).toEqual(['<main id="content" tabindex="-1">']);
+  });
+
+  it('is clipped out of view only while it does not have the focus', async () => {
+    const html = await (await request('/')).text();
+    expect(html).toContain(
+      '.skip:not(:focus) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }',
+    );
+    // No other .skip rule exists, so with the focus the link shows as an ordinary link.
+    expect(html.match(/\.skip\b/g)).toHaveLength(1);
+    // Either of these would take the link out of the tab order.
+    expect(html).not.toMatch(/display: *none|visibility: *hidden/);
   });
 });
 
@@ -1499,5 +1720,56 @@ describe('paging', () => {
     expect(html).not.toContain('No leave requests yet.');
     expect(html).not.toContain('<table>');
     expect(pageLinks(html)).toEqual([`Back to the last page ${lastPage}`]);
+  });
+});
+
+describe('favicon', () => {
+  it('serves an SVG icon at /favicon.svg', async () => {
+    const response = await request('/favicon.svg');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('image/svg+xml; charset=utf-8');
+    const svg = await response.text();
+    expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" [\s\S]*<\/svg>\n$/);
+    expect(svg).not.toMatch(/<script|<text|href|url\(/);
+  });
+
+  it('serves the icon without reading the database', async () => {
+    const listPeople = vi.spyOn(store, 'listPeople');
+    expect((await request('/favicon.svg', { headers: { cookie: 'act_as=2' } })).status).toBe(200);
+    expect(listPeople).not.toHaveBeenCalled();
+  });
+
+  it('redirects /favicon.ico to the SVG icon', async () => {
+    const listPeople = vi.spyOn(store, 'listPeople');
+    const response = await request('/favicon.ico', { headers: { cookie: 'act_as=2' } });
+    expect(response.status).toBe(303);
+    expect(response.headers.get('location')).toBe('/favicon.svg');
+    expect(listPeople).not.toHaveBeenCalled();
+  });
+
+  it('ends at the icon when the /favicon.ico redirect is followed', async () => {
+    const response = await fetch(`${base}/favicon.ico`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('image/svg+xml; charset=utf-8');
+  });
+
+  it('links the icon in the head of every HTML page, error pages included', async () => {
+    const responses = await Promise.all([
+      request('/'),
+      request('/?page=2'),
+      request('/?personId=abc'),
+      request('/?personId=999'),
+      request('/calendar'),
+      request('/calendar?month=abc'),
+      request('/requests/new'),
+      postForm('/requests', { startDate: '', endDate: '' }),
+      request('/people/1'),
+      request('/people/999'),
+    ]);
+    expect(responses.map((response) => response.status)).toEqual([200, 200, 400, 404, 200, 400, 200, 400, 200, 404]);
+    for (const response of responses) {
+      const head = /<head>([\s\S]*?)<\/head>/.exec(await response.text())?.[1];
+      expect(head).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml">');
+    }
   });
 });

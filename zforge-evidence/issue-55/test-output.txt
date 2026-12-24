@@ -1,0 +1,53 @@
+$ npm test
+
+> leave-planner@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/zforge-trial-leave/zforge-trial-leave[39m
+
+ [32m✓[39m test/calendar-page.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 277[2mms[22m[39m
+ [32m✓[39m test/store.test.ts [2m([22m[2m47 tests[22m[2m)[22m[32m 85[2mms[22m[39m
+ [32m✓[39m test/migrate.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 86[2mms[22m[39m
+ [32m✓[39m test/rules.test.ts [2m([22m[2m66 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m test/calendar.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m test/app.test.ts [2m([22m[2m282 tests[22m[2m)[22m[33m 1462[2mms[22m[39m
+ [32m✓[39m test/dates.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m test/csv.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m test/days.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m test/holidays.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/sort.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/server.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 6187[2mms[22m[39m
+   [32m✓[39m copied app [2m(4)[22m
+     [33m[2m✓[22m[39m shows the version of its own package.json from any working directory[33m 756[2mms[22m[39m
+     [33m[2m✓[22m[39m does not start when the version is undefined[33m 606[2mms[22m[39m
+     [33m[2m✓[22m[39m does not start when the version is ""[33m 532[2mms[22m[39m
+     [33m[2m✓[22m[39m does not start when the version is 1[33m 343[2mms[22m[39m
+   [32m✓[39m server [2m(2)[22m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGTERM[33m 478[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps requests over a stop with SIGINT[33m 469[2mms[22m[39m
+   [32m✓[39m sandbox deploy [2m(10)[22m
+     [33m[2m✓[22m[39m exits 0 when the app answers its health check[33m 549[2mms[22m[39m
+     [33m[2m✓[22m[39m copies no file left over from an earlier build[33m 569[2mms[22m[39m
+     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGTERM[33m 374[2mms[22m[39m
+     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGINT[33m 368[2mms[22m[39m
+     [33m[2m✓[22m[39m stops the server and removes the scratch folder on SIGHUP[33m 416[2mms[22m[39m
+     [33m[2m✓[22m[39m exits with an error when the app cannot start[33m 579[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m538 passed[39m[22m[90m (538)[39m
+[2m   Start at [22m 03:42:00
+[2m   Duration [22m 6.40s[2m (tests 94%, import 4%, transform 1%, worker 1%)[22m
+
+[2m    Isolate [22m [33m12 workers spawned[39m[2m · ~149ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~446ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+
+[exit 0]
+$ npm run build
+
+> leave-planner@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+[exit 0]
