@@ -141,6 +141,19 @@ describe('pages', () => {
     expect(store.listRequests()).toEqual([]);
   });
 
+  it.each(['morning', 'afternoon'])('lists half a day in the %s with its date once and 0.5 days', async (dayPart) => {
+    store.addRequest({ personId: 2, startDate: '2027-01-04', endDate: '2027-01-04', dayPart });
+    const html = await (await request('/')).text();
+    expect(html).toContain(`<td><span class="date">2027-01-04</span>, ${dayPart}</td>`);
+    expect(html).toContain('<td>0.5</td>');
+  });
+
+  it('lists whole days from the first to the last date', async () => {
+    store.addRequest({ personId: 2, ...week });
+    const html = await (await request('/')).text();
+    expect(html).toContain('<td><span class="date">2027-01-04</span> to <span class="date">2027-01-08</span></td>');
+  });
+
   it('remembers who to act as in a cookie', async () => {
     const response = await postForm('/act-as', { personId: '6' });
     expect(response.status).toBe(303);

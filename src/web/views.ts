@@ -1,12 +1,19 @@
 import type { LeaveRequest, Person } from '../db/store.js';
 import { escapeHtml, page } from './html.js';
 
+const date = (value: string) => `<span class="date">${escapeHtml(value)}</span>`;
+
+function period(request: LeaveRequest): string {
+  if (request.dayPart !== null) return `${date(request.startDate)}, ${escapeHtml(request.dayPart)}`;
+  return `${date(request.startDate)} to ${date(request.endDate)}`;
+}
+
 export function requestListPage(requests: LeaveRequest[], people: Person[], currentPersonId: number): string {
   const rows = requests
     .map(
       (request) => `<tr>
 <td>${escapeHtml(request.personName)}</td>
-<td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span></td>
+<td>${period(request)}</td>
 <td>${escapeHtml(request.days)}</td>
 <td>${escapeHtml(request.status)}</td>
 </tr>`,
