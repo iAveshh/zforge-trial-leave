@@ -1462,3 +1462,25 @@ describe('paging', () => {
     expect(pageLinks(html)).toEqual([`Back to the last page ${lastPage}`]);
   });
 });
+
+describe('a stored request longer than the limit', () => {
+  it('still shows everywhere', async () => {
+    const dates = { startDate: '2027-01-01', endDate: '2027-06-30' };
+    const { lastInsertRowid } = db
+      .prepare('INSERT INTO leave_requests (person_id, start_date, end_date) VALUES (2, ?, ?)')
+      .run(dates.startDate, dates.endDate);
+    const id = Number(lastInsertRowid);
+
+    for (const path of ['/', '/people/2']) {
+      const html = mainOf(await listPage(path));
+      expect(html).toContain('datetime="2027-01-01"');
+      expect(html).toContain('datetime="2027-06-30"');
+    }
+    expect(await listPage('/calendar?month=2027-05')).toContain('<li>Ben Okafor</li>');
+    expect(await listPage('/export.csv')).toContain('"Ben Okafor",2027-01-01,2027-06-30,');
+    expect(await (await request('/api/requests')).json()).toMatchObject([{ id, ...dates }]);
+    const one = await request(`/api/requests/${id}`);
+    expect(one.status).toBe(200);
+    expect(await one.json()).toMatchObject({ id, ...dates });
+  });
+});
