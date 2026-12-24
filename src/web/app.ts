@@ -5,6 +5,7 @@ import { checkPeriod, DecisionError, ValidationError } from '../leave/rules.js';
 import { isSortKey, sortRequests } from '../leave/sort.js';
 import { VERSION } from '../version.js';
 import { requestsCsv } from './csv.js';
+import { FAVICON_SVG } from './favicon.js';
 import {
   calendarErrorPage,
   calendarPage,
@@ -263,6 +264,9 @@ async function handle(store: LeaveStore, now: () => Date, req: IncomingMessage, 
       res.end(csv);
       return;
     }
+
+    case 'GET /favicon.svg':
+      return send(res, 200, 'image/svg+xml', FAVICON_SVG);
 
     case 'GET /health':
       return sendJson(res, 200, { ok: true, version: VERSION });

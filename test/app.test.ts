@@ -1462,3 +1462,20 @@ describe('paging', () => {
     expect(pageLinks(html)).toEqual([`Back to the last page ${lastPage}`]);
   });
 });
+
+describe('favicon', () => {
+  it('serves an SVG icon at /favicon.svg', async () => {
+    const response = await request('/favicon.svg');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('image/svg+xml; charset=utf-8');
+    const svg = await response.text();
+    expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" [\s\S]*<\/svg>\n$/);
+    expect(svg).not.toMatch(/<script|<text|href|url\(/);
+  });
+
+  it('serves the icon without reading the database', async () => {
+    const listPeople = vi.spyOn(store, 'listPeople');
+    expect((await request('/favicon.svg', { headers: { cookie: 'act_as=2' } })).status).toBe(200);
+    expect(listPeople).not.toHaveBeenCalled();
+  });
+});
