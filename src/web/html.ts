@@ -25,6 +25,10 @@ const STYLES = `
   th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.3rem; border-bottom: 1px solid #d9e0e6; }
   td:first-child { overflow-wrap: anywhere; }
   .date { white-space: nowrap; }
+  @media (max-width: 30rem) {
+    table { font-size: 0.875rem; }
+    th, td { padding-left: 0.2rem; padding-right: 0.2rem; }
+  }
 `;
 
 /** A whole page. The title and the people are escaped here; the body must already be safe HTML. */

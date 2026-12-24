@@ -48,6 +48,28 @@ describe('pages', () => {
     }
   });
 
+  it('shows the team of each request next to the name', async () => {
+    store.addRequest({ personId: 2, ...week });
+    store.addRequest({ personId: 4, ...week });
+    const html = await (await request('/')).text();
+    expect(html).toContain('<th>Name</th><th>Team</th><th>Dates</th>');
+    expect(html).toContain('<td>Ben Okafor</td>\n<td>Maple</td>');
+    expect(html).toContain('<td>Dmitri Sokolov</td>\n<td>Cedar</td>');
+  });
+
+  it('shows a team holding HTML as text', async () => {
+    db.prepare('UPDATE people SET team = ? WHERE id = 2').run('<script>alert(1)</script>');
+    store.addRequest({ personId: 2, ...week });
+    const html = await (await request('/')).text();
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('<td>&lt;script&gt;alert(1)&lt;/script&gt;</td>');
+  });
+
+  it('makes the table smaller on a narrow screen so five columns fit 375 px', async () => {
+    const html = await (await request('/')).text();
+    expect(html).toContain('@media (max-width: 30rem)');
+  });
+
   it('shows a form with a label on every field', async () => {
     const response = await request('/requests/new');
     expect(response.status).toBe(200);

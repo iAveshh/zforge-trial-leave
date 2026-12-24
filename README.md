@@ -1,6 +1,6 @@
 # Leave planner
 
-A small team leave planner: people ask for leave, everyone sees the list of requests. It serves HTML pages and a JSON API from one Node process and keeps its data in SQLite.
+A small team leave planner: people ask for leave, everyone sees the list of requests. Each person belongs to one team. It serves HTML pages and a JSON API from one Node process and keeps its data in SQLite.
 
 **The sign-in is a demo, not security.** The picker in the header sets who you act as, and anyone who can reach the server can act as anyone. The people in it are made up.
 
@@ -43,7 +43,7 @@ Set them as environment variables.
 | `GET /` | list of requests |
 | `GET /requests/new`, `POST /requests` | form for a new request |
 | `POST /act-as` | choose who you act as (form field `personId`) |
-| `GET /api/people` | the people |
+| `GET /api/people` | the people, each with their team |
 | `GET /api/requests?personId=` | requests, all or one person's |
 | `POST /api/requests` | add one: `{"personId": 1, "startDate": "2027-01-04", "endDate": "2027-01-08"}` |
 | `GET /health` | `{"ok": true}` |

@@ -2,10 +2,12 @@ import type { LeaveRequest, Person } from '../db/store.js';
 import { escapeHtml, page } from './html.js';
 
 export function requestListPage(requests: LeaveRequest[], people: Person[], currentPersonId: number): string {
+  const teams = new Map(people.map((person) => [person.id, person.team]));
   const rows = requests
     .map(
       (request) => `<tr>
 <td>${escapeHtml(request.personName)}</td>
+<td>${escapeHtml(teams.get(request.personId) ?? '')}</td>
 <td><span class="date">${escapeHtml(request.startDate)}</span> to <span class="date">${escapeHtml(request.endDate)}</span></td>
 <td>${escapeHtml(request.days)}</td>
 <td>${escapeHtml(request.status)}</td>
@@ -16,7 +18,7 @@ export function requestListPage(requests: LeaveRequest[], people: Person[], curr
     requests.length === 0
       ? '<p>No leave requests yet.</p>'
       : `<table>
-<thead><tr><th>Name</th><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
+<thead><tr><th>Name</th><th>Team</th><th>Dates</th><th>Days</th><th>Status</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>
