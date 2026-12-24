@@ -1,0 +1,72 @@
+{
+  "round": 1,
+  "codeSig": "421eefa1da8e922ea90414868e31add33a9c09e9849895a55d651d90f7722a9a",
+  "at": "2026-12-24T03:45:16.563Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-columns-on-phone",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Open question: keep six columns side by side on a phone instead of stacked blocks?",
+      "body": "The spec's open question: \"Would you rather keep six columns side by side on a phone, accepting smaller text and a fit that depends on the phone's font?\" (zforge-evidence/issue-85/spec.md). Options: (a) keep what is built: up to 480px wide each request is a block with labelled values at 1rem text, the header is a \"Sort by\" line, and the page is longer. Some screen readers may stop announcing it as a table there. (b) Keep six columns with tighter spacing and smaller text (about 11px): it stays a table, but the fit depends on the phone's font and the tests cannot measure it.",
+      "status": "open",
+      "evidence": "spec.md, Open questions. src/web/html.ts:59-60 sets `.requests` and its rows and cells to `display: block`.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "421eefa1da8e922ea90414868e31add33a9c09e9849895a55d651d90f7722a9a",
+      "at": "2026-12-24T03:45:16.563Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Judged from CSS, not viewed at 360px: html.ts:59-63 stacks every cell and wraps long text; only short dates, the 'you' mark and buttons (which wrap) stay unbroken. Served on GET / with the three requests."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "GET / as manager: each of 3 rows has 6 values, note 'Moving house' and Approve/Decline; html.ts:65-70 labels them in column order. Test 'shows each request as a labelled block on a phone'. Not viewed at 360px."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Judged from CSS, not viewed at 360px: no overflow or text-overflow rule (test 'makes the table fit a narrow screen without cutting text'); html.ts:32 keeps .date nowrap; dates are served in .date elements."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "html.ts:73 hides only headings 2, 5 and 6, so the Name, Dates and Days links remain; GET /?sort=name and /?sort=days as manager returned 200 with rows reordered and aria-sort set. Not viewed at 360px."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "All new rules are inside @​media (max-width: 30rem) (480px), html.ts:55-75, and the only markup change is a class. Screenshot of / at 1280px shows the six-column table; no rule differs between that and 900px for the table."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "All new rules are scoped to .requests; GET /people/2 serves a plain &lt;table> without the class (views.ts:144). Test 'keeps the plain table'. Screenshot review-e2e-2.png."
+    }
+  ]
+}
