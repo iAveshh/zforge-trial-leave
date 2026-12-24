@@ -100,7 +100,7 @@ export class LeaveStore {
   }
 
   /** `from` and `to` keep the requests that have at least one calendar day on that side of the date. */
-  listRequests(filter: { personId?: number; from?: string; to?: string } = {}): LeaveRequest[] {
+  listRequests(filter: { personId?: number; team?: string; from?: string; to?: string } = {}): LeaveRequest[] {
     const conditions: string[] = [];
     const values: (number | string)[] = [];
     const add = (condition: string, value: number | string | undefined) => {
@@ -109,6 +109,7 @@ export class LeaveStore {
       values.push(value);
     };
     add('r.person_id = ?', filter.personId);
+    add('p.team = ?', filter.team);
     add('r.end_date >= ?', filter.from);
     add('r.start_date <= ?', filter.to);
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';

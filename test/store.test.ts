@@ -103,6 +103,20 @@ describe('LeaveStore', () => {
     db.close();
   });
 
+  it('lists one team, alone or with one person', () => {
+    const store = newStore();
+    const later = store.addRequest({ personId: 2, startDate: '2027-03-01', endDate: '2027-03-02' });
+    const cedar = store.addRequest({ personId: 4, startDate: '2027-02-01', endDate: '2027-02-02' });
+    const first = store.addRequest({ personId: 1, startDate: '2027-02-01', endDate: '2027-02-02' });
+    const second = store.addRequest({ personId: 3, startDate: '2027-02-01', endDate: '2027-02-02' });
+    expect(store.listRequests({ team: 'Maple' })).toEqual([first, second, later]);
+    expect(store.listRequests({ team: 'Cedar' })).toEqual([cedar]);
+    expect(store.listRequests({ team: 'Maple', personId: 2 })).toEqual([later]);
+    expect(store.listRequests({ team: 'Maple', personId: 4 })).toEqual([]);
+    expect(store.listRequests({ team: '' })).toEqual([]);
+    expect(store.listRequests({ team: "' OR '1'='1" })).toEqual([]);
+  });
+
   it('lists the requests that have a day in the period', () => {
     const store = newStore();
     for (const [personId, startDate, endDate] of [

@@ -269,11 +269,14 @@ async function handle(
       return sendJson(res, 200, store.listPeople());
 
     case 'GET /api/requests': {
-      const wanted = new URLSearchParams(query).get('personId');
-      if (wanted === null) return sendJson(res, 200, store.listRequests());
+      // get() returns the first value when a field is given more than once.
+      const params = new URLSearchParams(query);
+      const wanted = params.get('personId');
+      const team = params.get('team') ?? undefined;
+      if (wanted === null) return sendJson(res, 200, store.listRequests({ team }));
       const personId = toId(wanted);
       if (Number.isNaN(personId)) return sendJson(res, 400, { error: 'personId must be a positive whole number' });
-      return sendJson(res, 200, store.listRequests({ personId }));
+      return sendJson(res, 200, store.listRequests({ personId, team }));
     }
 
     case 'POST /api/requests': {
