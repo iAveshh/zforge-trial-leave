@@ -11,5 +11,18 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE. Minor points applied: stated the rule for a half day on a later-added holiday (AC4 narrowed), widened AC2 to declined-only and other-year cases, added AC12 (order, escaped name link) and AC13 (400 page, no echo).",
     "at": "2026-12-24T04:04:06.534Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T04:13:52.923Z",
+    "advisorError": "no advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE of the revised spec. Non-blocking notes for the plan: bring main in first and add a cancel-then-report test; fix the clock for the New Year test. Spec left unchanged.",
+    "at": "2026-12-24T04:14:21.584Z"
   }
 ]
