@@ -178,6 +178,34 @@ describe('person page', () => {
     const json = (await (await request('/api/requests')).json()) as { startDate: string; endDate: string }[];
     expect(json.map((item) => `${item.startDate} ${item.endDate}`)).toEqual(oldestFirst);
   });
+
+  it.each(['99', 'abc', '0', '01', '1.5'])('answers a 404 page to /people/%s', async (segment) => {
+    const response = await request(`/people/${segment}`);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    const html = await response.text();
+    expect(html).toContain('<h1>Person not found</h1>');
+    expect(html).toContain('<a href="/">Back to the list</a>');
+    expect(html).toContain('Acting as');
+  });
+
+  it('does not repeat the requested path on the 404 page', async () => {
+    const html = await (await request('/people/nobody-here')).text();
+    expect(html).not.toContain('nobody-here');
+  });
+
+  it.each([
+    ['GET', '/people'],
+    ['GET', '/people/'],
+    ['GET', '/people/1/'],
+    ['GET', '/people/1/x'],
+    ['POST', '/people/1'],
+  ])('answers the plain 404 to %s %s', async (method, path) => {
+    const response = await request(path, { method });
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(await response.text()).toBe('Not found');
+  });
 });
 
 describe('API', () => {

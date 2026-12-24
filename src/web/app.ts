@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { LeaveStore } from '../db/store.js';
 import { ValidationError } from '../leave/rules.js';
-import { newRequestPage, personPage, requestListPage } from './views.js';
+import { newRequestPage, personNotFoundPage, personPage, requestListPage } from './views.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
 
@@ -110,10 +110,13 @@ async function handle(store: LeaveStore, req: IncomingMessage, res: ServerRespon
 
     default: {
       const segment = req.method === 'GET' ? /^\/people\/([^/]+)$/.exec(path)?.[1] : undefined;
-      const person = segment === undefined ? undefined : store.getPerson(toId(segment));
-      if (!person) return sendText(res, 404, 'Not found');
+      if (segment === undefined) return sendText(res, 404, 'Not found');
+      const person = store.getPerson(toId(segment));
+      const people = store.listPeople();
+      const actingAs = currentPersonId(req, store);
+      if (!person) return sendHtml(res, 404, personNotFoundPage(people, actingAs));
       const requests = store.listRequests({ personId: person.id });
-      return sendHtml(res, 200, personPage(person, requests, store.listPeople(), currentPersonId(req, store)));
+      return sendHtml(res, 200, personPage(person, requests, people, actingAs));
     }
   }
 }

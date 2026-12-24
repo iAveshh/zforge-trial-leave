@@ -53,6 +53,10 @@ ${rows}
   return page(person.name, `<p>Role: ${escapeHtml(person.role)}</p>\n${list}`, people, currentPersonId);
 }
 
+export function personNotFoundPage(people: Person[], currentPersonId: number): string {
+  return page('Person not found', '<p><a href="/">Back to the list</a></p>', people, currentPersonId);
+}
+
 export function newRequestPage(
   people: Person[],
   currentPersonId: number,
