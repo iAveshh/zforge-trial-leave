@@ -169,6 +169,12 @@ describe('marking my own requests', () => {
     expect(await dates('')).toEqual(order);
     expect(await dates('act_as=2')).toEqual(order);
   });
+
+  it('gives marked rows their own background and keeps "you" in one piece', async () => {
+    const html = await (await request('/')).text();
+    expect(html).toContain('tr.mine { background: #e8f1fb; }');
+    expect(html).toContain('.you { white-space: nowrap;');
+  });
 });
 
 describe('API', () => {
