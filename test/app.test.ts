@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -121,7 +122,37 @@ const htmlResponses: [string, () => Promise<Response>, number][] = [
   ['a rejected POST /requests', () => postForm('/requests', { startDate: '2027-01-08', endDate: '2027-01-04' }), 400],
 ];
 
+/** The policy as a map from each directive to its sources. */
+const directives = (policy: string) =>
+  new Map(
+    policy.split(';').map((part) => {
+      const [name = '', ...sources] = part.trim().split(/\s+/);
+      return [name, sources] as [string, string[]];
+    }),
+  );
+
 describe('security headers', () => {
+  it.each(htmlResponses)('allow only its own styles and no script on %s', async (_name, get) => {
+    const response = await get();
+    const header = response.headers.get('content-security-policy') ?? '';
+    const policy = directives(header);
+    expect(policy.get('default-src')).toEqual(["'none'"]);
+    expect([...policy.keys()].filter((name) => name.startsWith('script-src'))).toEqual([]);
+    expect(header).not.toContain("'unsafe-inline'");
+    expect(header).not.toContain("'unsafe-eval'");
+    expect(policy.get('form-action')).toEqual(["'self'"]);
+    expect(policy.get('frame-ancestors')).toEqual(["'none'"]);
+    expect(policy.get('base-uri')).toEqual(["'none'"]);
+
+    // The hash is worked out from the page as received, not from the constant in html.ts.
+    const html = await response.text();
+    expect(html.match(/<style/g)).toHaveLength(1);
+    const styles = /<style>([\s\S]*?)<\/style>/.exec(html)?.[1] ?? '';
+    expect(styles).not.toBe('');
+    const hash = createHash('sha256').update(styles, 'utf8').digest('base64');
+    expect(policy.get('style-src')).toEqual([`'sha256-${hash}'`]);
+  });
+
   it.each(htmlResponses)('are sent with %s', async (_name, get, status) => {
     const response = await get();
     expect(response.status).toBe(status);

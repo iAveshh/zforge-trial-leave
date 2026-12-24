@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { Person } from '../db/store.js';
 
 export function escapeHtml(value: string | number): string {
@@ -26,6 +27,9 @@ const STYLES = `
   td:first-child { overflow-wrap: anywhere; }
   .date { white-space: nowrap; }
 `;
+
+/** The policy source that allows the style element of a page, and no other style. */
+export const STYLES_SOURCE = `'sha256-${createHash('sha256').update(STYLES).digest('base64')}'`;
 
 /** A whole page. The title and the people are escaped here; the body must already be safe HTML. */
 export function page(title: string, body: string, people: Person[], currentPersonId: number): string {
