@@ -1,0 +1,71 @@
+{
+  "round": 1,
+  "codeSig": "2f692a49948c25fbe7989666113bb5f90691670bcebd8e91bd45d474c7d642b0",
+  "at": "2026-12-24T03:47:04.988Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 4,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "2f692a49948c25fbe7989666113bb5f90691670bcebd8e91bd45d474c7d642b0",
+      "at": "2026-12-24T03:47:04.988Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /api/requests?team=Maple: 200, ids 3 and 1 (persons 1 and 2) in startDate order, without Cedar's id 2. Test 'lists the requests of one team, by start date and then id' covers the id tie-break; 544/544 passed."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "app.ts:232 passes personId and team; store.ts:103-107 joins them with AND. Test 'combines team with personId' (personId=2 in Maple); 544/544 passed. Two query parameters cannot be sent with the review tool."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "store.ts:103-107 ANDs r.person_id and p.team. Test 'combines team with personId' expects 200 [] for Maple with personId=4; 544/544 passed. Two query parameters cannot be sent with the review tool."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "GET with team=Birch, team=, team=maple, team=%20Maple and team=Maple%20 each answered 200 []."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "GET ?personId=abc: 400 'personId must be a positive whole number'. With team too: app.ts:230-231 checks personId whatever team is; test 'refuses a malformed personId when team is given' passed in the 544/544 run."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "GET /api/requests: 200, all three requests in startDate order; GET ?personId=2: 200, only id 1. team is undefined when absent (app.ts:228), so store.ts:99 adds no condition."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "docs/api.md:84-95 and :129-133 describe team (exact match, empty value, repeats, not access control) with an example; README.md:50 lists personId and team."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "app.ts:228 uses URLSearchParams.get, which returns the first value. Test 'takes the first team when it is given twice' checks both orders; 544/544 passed. A two-parameter query cannot be sent with the review tool."
+    }
+  ]
+}

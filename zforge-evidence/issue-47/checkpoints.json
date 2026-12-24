@@ -1,0 +1,54 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:06:46.984Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: APPROVE. The path table and listed test changes match the router. Minor points: name tests for 404 without Allow, HEAD/OPTIONS unchanged, and no data change or cookie (added to the spec); place the 405 check before the 404 returns without affecting GET /people (for the plan).",
+    "at": "2026-12-24T02:07:17.291Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:14:32.361Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: routing, spec table, existing test changes, new tests and doc edits checked against the code; no commands run. No changes to the plan.",
+    "at": "2026-12-24T02:15:08.607Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:33:21.610Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: code matches the spec table, tests cover every acceptance criterion, security notes agree with the code; no /security-review tool scan ran. The reviewer read files and ran no commands.",
+    "at": "2026-12-24T03:33:40.114Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:33:49.470Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete and nothing about the deploy is risky or irreversible; no migration, dependency or configuration change, rollback is a revert. Limits: no /security-review tool scan and no manual check on a running server. The reviewer ran no commands.",
+    "at": "2026-12-24T03:34:08.113Z"
+  }
+]
