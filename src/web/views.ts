@@ -1,15 +1,23 @@
 import type { LeaveRequest, Person } from '../db/store.js';
 import { type CalendarDay, formatMonth, type Month, nextMonth, previousMonth } from '../leave/calendar.js';
-import { isWeekend } from '../leave/days.js';
+import { isIsoDate, isWeekend } from '../leave/days.js';
 import type { SortKey } from '../leave/sort.js';
 import { holidaysFrom } from '../leave/holidays.js';
 import { escapeHtml, page } from './html.js';
+import { formatDate } from './dates.js';
+
+/** A stored date for the reader, with the exact value kept. Anything else is shown as it is, escaped. */
+function dateHtml(value: string): string {
+  if (!isIsoDate(value)) return escapeHtml(value);
+  return `<time class="date" datetime="${escapeHtml(value)}">${escapeHtml(formatDate(value))}</time>`;
+}
 
 const date = (value: string) => `<span class="date">${escapeHtml(value)}</span>`;
 
-function period(request: LeaveRequest): string {
-  if (request.dayPart !== null) return `${date(request.startDate)}, ${escapeHtml(request.dayPart)}`;
-  return `${date(request.startDate)} to ${date(request.endDate)}`;
+/** The first and last day, or the one day when they are the same, with its half when it is half a day. */
+function period({ startDate, endDate, dayPart }: LeaveRequest): string {
+  if (dayPart !== null) return `${dateHtml(startDate)}, ${escapeHtml(dayPart)}`;
+  return startDate === endDate ? dateHtml(startDate) : `${dateHtml(startDate)} to ${dateHtml(endDate)}`;
 }
 
 export const PAGE_SIZE = 50;
