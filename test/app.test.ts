@@ -171,7 +171,7 @@ describe('the rest', () => {
     expect((await request(path, { method })).status).toBe(404);
   });
 
-  it.each(['/requests', '/act-as', '/api/requests', '/api/requests/1/decision'])('answers 413 to a body over 16 KB on %s', async (path) => {
+  it.each(['/requests', '/act-as', '/api/requests', '/api/requests/1/decision', '/requests/1/decision'])('answers 413 to a body over 16 KB on %s', async (path) => {
     const response = await request(path, { method: 'POST', body: 'x'.repeat(16 * 1024 + 1) });
     expect(response.status).toBe(413);
     expect(store.listRequests()).toEqual([]);
@@ -256,6 +256,53 @@ describe('API decisions', () => {
     const id = add();
     const body = new TextEncoder().encode(approve);
     expect((await request(`/api/requests/${id}/decision`, { method: 'POST', body })).status).toBe(415);
+  });
+});
+
+describe('page decisions', () => {
+  const add = (personId = 2) => store.addRequest({ personId, ...week }).id;
+  const answer = (id: number | string, fields: Record<string, string>, cookie = 'act_as=6') =>
+    postForm(`/requests/${id}/decision`, fields, cookie);
+
+  it.each(['approved', 'declined'])('sets %s and goes to the list', async (decision) => {
+    const response = await answer(add(), { decision });
+    expect(response.status).toBe(303);
+    expect(response.headers.get('location')).toBe('/');
+    expect(await (await request('/')).text()).toContain(`<td>${decision}`);
+    expect(await (await request('/api/requests')).json()).toMatchObject([{ status: decision }]);
+  });
+
+  it.each(['act_as=1', ''])('takes the actor from the cookie %j, not the form', async (cookie) => {
+    const response = await answer(add(), { decision: 'approved', actorId: '6', personId: '6' }, cookie);
+    expect(response.status).toBe(403);
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it.each([
+    ['a wrong decision', 2, { decision: 'maybe' }, 400],
+    ['no decision', 2, {} as Record<string, string>, 400],
+    ["the manager's own request", 6, { decision: 'approved' }, 403],
+  ])('refuses %s', async (_name, personId, fields, status) => {
+    const response = await answer(add(personId), fields);
+    expect(response.status).toBe(status);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(await response.text()).not.toBe('');
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it.each(['999', 'abc', '0'])('answers 404 to the id %j', async (id) => {
+    const response = await answer(id, { decision: 'approved' });
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+  });
+
+  it('answers 409 to a second answer and keeps the first', async () => {
+    const id = add();
+    await answer(id, { decision: 'approved' });
+    const response = await answer(id, { decision: 'declined' });
+    expect(response.status).toBe(409);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(store.listRequests()).toMatchObject([{ status: 'approved' }]);
   });
 });
 

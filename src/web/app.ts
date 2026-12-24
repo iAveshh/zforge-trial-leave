@@ -72,11 +72,27 @@ async function answerByApi(store: LeaveStore, req: IncomingMessage, res: ServerR
   }
 }
 
+/** The actor is the person acted as, never a form field. */
+async function answerByPage(store: LeaveStore, req: IncomingMessage, res: ServerResponse, idText: string): Promise<void> {
+  const form = await readForm(req);
+  const id = toId(idText);
+  if (Number.isNaN(id)) return sendText(res, 404, 'No such request');
+  try {
+    store.answerRequest(id, form.get('decision'), currentPersonId(req, store));
+  } catch (error) {
+    if (!(error instanceof DecisionError)) throw error;
+    return sendText(res, error.status, error.message);
+  }
+  return redirect(res, '/');
+}
+
 async function handle(store: LeaveStore, req: IncomingMessage, res: ServerResponse): Promise<void> {
   const [path = '', ...query] = (req.url ?? '').split('?');
 
   const apiDecision = /^\/api\/requests\/([^/]*)\/decision$/.exec(path);
   if (req.method === 'POST' && apiDecision) return answerByApi(store, req, res, apiDecision[1]!);
+  const pageDecision = /^\/requests\/([^/]*)\/decision$/.exec(path);
+  if (req.method === 'POST' && pageDecision) return answerByPage(store, req, res, pageDecision[1]!);
 
   switch (`${req.method} ${path}`) {
     case 'GET /':
