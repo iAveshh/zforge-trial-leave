@@ -15,6 +15,7 @@ const STYLES = `
   header, main { max-width: 40rem; margin: 0 auto; padding: 0.75rem; }
   header { border-bottom: 1px solid #d9e0e6; }
   h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.15rem; }
   a { color: #0b5cad; }
   nav { display: flex; gap: 1rem; }
   form.picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
@@ -25,6 +26,7 @@ const STYLES = `
   th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.3rem; border-bottom: 1px solid #d9e0e6; }
   td:first-child { overflow-wrap: anywhere; }
   .date { white-space: nowrap; }
+  .holidays li { overflow-wrap: anywhere; }
 `;
 
 /** A whole page. The title and the people are escaped here; the body must already be safe HTML. */

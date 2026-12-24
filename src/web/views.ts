@@ -1,5 +1,6 @@
 import type { LeaveRequest, Person } from '../db/store.js';
 import type { SortKey } from '../leave/sort.js';
+import { holidaysFrom } from '../leave/holidays.js';
 import { escapeHtml, page } from './html.js';
 
 export function requestListPage(
@@ -32,9 +33,18 @@ ${rows}
   return page('Leave requests', body, people, currentPersonId);
 }
 
+function comingHolidays(today: string): string {
+  const items = holidaysFrom(today)
+    .map((holiday) => `<li><span class="date">${escapeHtml(holiday.date)}</span> ${escapeHtml(holiday.name)}</li>`)
+    .join('\n');
+  const list = items ? `<ul class="holidays">\n${items}\n</ul>` : '<p>No coming holidays are listed.</p>';
+  return `<h2>Coming public holidays</h2>\n${list}`;
+}
+
 export function newRequestPage(
   people: Person[],
   currentPersonId: number,
+  today: string,
   form: { startDate: string; endDate: string; error?: string } = { startDate: '', endDate: '' },
 ): string {
   const name = people.find((person) => person.id === currentPersonId)?.name ?? '';
@@ -50,6 +60,7 @@ export function newRequestPage(
 <input type="date" id="endDate" name="endDate" value="${escapeHtml(form.endDate)}" required>
 </div>
 <button type="submit">Send request</button>
-</form>`;
+</form>
+${comingHolidays(today)}`;
   return page('New request', body, people, currentPersonId);
 }
