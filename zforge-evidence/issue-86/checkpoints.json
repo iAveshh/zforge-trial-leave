@@ -24,5 +24,31 @@
     "source": "reviewer-subagent",
     "summary": "APPROVE: plan covers all nine criteria, SQL and tests check out. Fixed the one note: the expected result of Task 1 now says the both-halves-stored cases also fail before the change.",
     "at": "2026-12-24T02:14:15.118Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:31:46.387Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: overlap query matches the design and cannot be masked by the other half; labels are escaped and tested; open items (CSV day part, order of halves) are outside the spec. Security review was manual only. The 557-test run is to be confirmed by the workflow rerun; the reviewer could not run git diff.",
+    "at": "2026-12-24T03:32:06.199Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:32:13.147Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: no migration, schema, dependency or configuration change; reverting the code rolls back and stored pairs stay valid rows. Security review was manual only. The 557-test run after bfb01f1 must be confirmed by the workflow rerun. Follow-up: CSV export does not name the half.",
+    "at": "2026-12-24T03:32:34.195Z"
   }
 ]
