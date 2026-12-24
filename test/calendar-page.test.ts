@@ -42,6 +42,13 @@ const daysIn = (html: string) =>
     }));
 
 describe('calendar page', () => {
+  const stylesOf = async (path: string) => /<style>([\s\S]*)<\/style>/.exec((await get(path)).html)![1]!;
+
+  it('uses the grid on paper at any width', async () => {
+    const styles = await stylesOf('/calendar?month=2027-01');
+    expect(styles).toContain('@media (min-width: 40rem), print {');
+  });
+
   it('shows the current month in UTC', async () => {
     const { status, type, html } = await get('/calendar');
     expect(status).toBe(200);
