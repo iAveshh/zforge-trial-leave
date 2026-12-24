@@ -1,0 +1,80 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:51:08.285Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: migration, existing tests, acceptance criteria and rollback are sound (checked by reading, not run). Applied two minor points to the spec: no sideways scroll at 375 px, and README API row mentions team. A whitespace-only team is accepted; left as is since nothing in the app writes people.",
+    "at": "2026-12-24T00:51:35.098Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T00:58:27.501Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the plan meets all six acceptance criteria and keeps tests and build green after each task. Minor, non-blocking: the 375 px test only checks the CSS rule is served; look at the list page at 375 px during verify if a browser is available. Plan unchanged.",
+    "at": "2026-12-24T00:59:00.459Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:09:18.090Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all six acceptance criteria are met and tested, the recorded run shows 112 of 112 tests and a clean build, the migration only adds a column and updates three rows, and there are no security findings. Not verified: the 375 px layout in a browser. Before merge, check that migration number 002 is still free on main.",
+    "at": "2026-12-24T01:09:32.585Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:13:21.591Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all six acceptance criteria are met and tested, 112 of 112 tests and the build pass on the current head, and no security defect was found. The team visibility decision f-1 is left open for a person. Not verified: the 375 px layout in a browser; no automated security scan.",
+    "at": "2026-12-24T01:13:50.176Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:36:21.240Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all six acceptance criteria are met and tested, 112 of 112 tests and the build pass after the docs/api.md fix, and there are no security findings. Not verified: the 375 px layout in a browser; no automated security scan.",
+    "at": "2026-12-24T01:36:44.774Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:36:46.797Z",
+    "advisorError": "No advisor tool is available in this harness run"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the evidence is complete once the workflow reruns tests on the current head. The migration only adds a column and updates three rows; a rollback must keep that file. Before merge, check that migration 002 is still free on main. The 375 px layout was not seen in a browser.",
+    "at": "2026-12-24T01:36:47.475Z"
+  }
+]

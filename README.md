@@ -1,6 +1,6 @@
 # Leave planner
 
-A small team leave planner: people ask for leave, everyone sees the list of requests, and managers answer them. It serves HTML pages and a JSON API from one Node process and keeps its data in SQLite.
+A small team leave planner: people ask for leave, everyone sees the list of requests, and managers answer them. Each person belongs to one team. It serves HTML pages and a JSON API from one Node process and keeps its data in SQLite.
 
 **The sign-in is a demo, not security.** The picker in the header sets who you act as, and anyone who can reach the server can act as anyone. The people in it are made up.
 
@@ -42,10 +42,11 @@ Set them as environment variables.
 |---|---|
 | `GET /?sort=&personId=&page=` | list of requests, 50 per page, all or one person's, ordered by `start` (the default), `name` or `days`, ascending; any other order gets 400 |
 | `GET /calendar?month=` | who is away, one month as `YYYY-MM`; without `month`, the current month in UTC |
+| `GET /people/<id>` | one person's name, role and requests, newest start date first |
 | `GET /requests/new`, `POST /requests` | form for a new request |
 | `POST /act-as` | choose who you act as (form field `personId`) |
 | `POST /requests/<id>/decision` | a manager approves or declines (form field `decision`; the actor is the person acted as) |
-| `GET /api/people` | the people |
+| `GET /api/people` | the people, each with their team |
 | `GET /api/requests?personId=` | requests, all or one person's |
 | `GET /api/requests/<id>` | one request; 404 if there is none, 400 if the id is not a positive whole number |
 | `GET /export.csv?from=&to=` | download requests as `leave.csv`; see below |
