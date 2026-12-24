@@ -50,6 +50,14 @@ ${kept}<label for="filter-person">Show requests of</label>
 </form>`;
 }
 
+/** The statuses with their own colour. Only these, and "unknown", ever reach the class attribute. */
+const KNOWN_STATUSES = ['pending', 'approved', 'declined'];
+
+function statusLabel(status: string): string {
+  const kind = KNOWN_STATUSES.includes(status) ? status : 'unknown';
+  return `<span class="status status-${kind}">${escapeHtml(status)}</span>`;
+}
+
 function decisionForm(request: LeaveRequest): string {
   const which = `${request.personName}, ${request.startDate} to ${request.endDate}`;
   const button = (value: string, label: string) =>
@@ -93,7 +101,7 @@ export function requestListPage(
 <td>${escapeHtml(teams.get(request.personId) ?? '')}</td>
 <td>${period(request)}${note}</td>
 <td>${escapeHtml(request.days)}</td>
-<td>${escapeHtml(request.status)}${canAnswer(request) ? decisionForm(request) : ''}</td>
+<td>${statusLabel(request.status)}${canAnswer(request) ? decisionForm(request) : ''}</td>
 <td><span class="date">${escapeHtml(request.createdAt.slice(0, 10))}</span></td>
 </tr>`;
     })
