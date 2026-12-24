@@ -1,10 +1,10 @@
-# End to end: issue-27, round 2
+# End to end, issue-27
 
-- AC1: pass. GET /api/people returned 200 with ids 1-3 in Maple and 4-6 in Cedar.
-- AC2: not exercisable over HTTP (needs a 001-only database). Checked by test/migrate.test.ts in the trusted test run.
-- AC3: not exercisable over HTTP (no route adds a person). Checked by test/store.test.ts in the trusted test run.
-- AC4: pass. GET /api/people returned id, name, role and team for all six people.
-- AC5: pass. Two POST /api/requests (201), then GET / showed the Team column after Name with the right team per row. review-e2e-1.png.
-- AC6: not exercisable over HTTP (no route sets a team). Checked by test/app.test.ts and the code.
+- AC1: pass. The app applied 001 and 002 on start (zforge-work/e2e/app.log). GET /api/people: 200, ids 1-3 Maple, 4-6 Cedar.
+- AC2: not exercised end to end (no HTTP way to upgrade a database). Checked from test/migrate.test.ts and the trusted test results.
+- AC3: not exercised end to end (no HTTP way to add a person). Checked from test/store.test.ts, the migration and the trusted test results.
+- AC4: pass. GET /api/people: 200, each of the six has id, name, role and team.
+- AC5: pass. Two POST /api/requests: 201 each. GET /: Team column after Name, Maple and Cedar on the matching rows (review-e2e-1.png).
+- AC6: not exercised end to end (no HTTP way to set a team). Checked from the code, test/app.test.ts and the trusted test results.
 
-The list page was not viewed at 375 px width: the screenshot is at desktop width.
+The 375 px width was not viewed; judged from the CSS.
