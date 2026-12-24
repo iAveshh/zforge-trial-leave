@@ -37,6 +37,23 @@ export function nextMonth({ year, month }: Month): Month | undefined {
   return year < 9999 ? { year: year + 1, month: 1 } : undefined;
 }
 
+export interface Absence {
+  personId: number;
+  personName: string;
+  startDate: string;
+  endDate: string;
+}
+
+/** The people away on a day, once each, in alphabetical order. Nobody at a weekend. Every status counts. */
+export function namesAway(day: Day, requests: Absence[]): string[] {
+  if (day.weekday === 0 || day.weekday === 6) return [];
+  const people = new Map<number, string>();
+  for (const request of requests) {
+    if (request.startDate <= day.date && day.date <= request.endDate) people.set(request.personId, request.personName);
+  }
+  return [...people.values()].sort((a, b) => a.localeCompare(b, 'en'));
+}
+
 export function daysOfMonth(month: Month): Day[] {
   const date = new Date(0);
   // Day 0 of the following month is the last day of this one. Unlike Date.UTC, this keeps years below 100.
