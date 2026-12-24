@@ -1,0 +1,54 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:03:35.016Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE, no spec change needed. Notes for the plan: filter cancelled out of the calendar and fix its comment; update list-page tests expecting a bare pending cell; add the cancel route to the route and error lists in docs/api.md; widen the DecisionError comment.",
+    "at": "2026-12-24T02:03:57.333Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:12:50.241Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer verdict CONCERNS with one point: the planned type import in src/web/app.ts would not compile inside an existing import type statement. Fixed by giving the full import line in Task 3. No other problem found by reading the code; tests and build were not run.",
+    "at": "2026-12-24T02:13:26.866Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:38:28.635Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the change meets the spec and has no open finding; the demo sign-in and missing CSRF token are accepted in the spec. The security review was a manual reading because the security-review skill was denied.",
+    "at": "2026-12-24T03:38:50.598Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T03:38:59.805Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the sandbox deploy uses a temporary database and there is no migration, so nothing is irreversible. Rollback is a revert; cancelled rows in a persistent database would then block dates and show on the calendar again.",
+    "at": "2026-12-24T03:39:00.406Z"
+  }
+]

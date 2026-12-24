@@ -1,0 +1,71 @@
+{
+  "round": 1,
+  "codeSig": "e9cd8ca642bad99fede40647017f2bff1224964ec8d126423ac35e7de280c0c1",
+  "at": "2026-12-24T03:35:57.443Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 7,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "e9cd8ca642bad99fede40647017f2bff1224964ec8d126423ac35e7de280c0c1",
+      "at": "2026-12-24T03:35:57.443Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Required: 405, Allow: GET, POST, JSON body. Live DELETE /api/requests returned 405, allow: GET, POST, application/json, {\"error\":\"Method not allowed\"} (src/web/app.ts:150)."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "All 13 rows of the Design table sent live with an unserved method: each 405 with exactly that row's Allow. KNOWN_PATHS (app.ts:139-153) matches the table; the table test at test/app.test.ts:1166 covers GET/POST/PUT/PATCH/DELETE."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Live 405s under /api/ had application/json; charset=utf-8 and {\"error\":\"Method not allowed\"}; others had text/plain; charset=utf-8 and Method not allowed (app.ts:162-165)."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Live DELETE /api/people/, POST /people/1/ and GET /nothing returned 404 with the old JSON or plain body and no Allow; test/app.test.ts:1184-1202 covers five methods on ten unknown paths."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Live HEAD /api/requests and HEAD / returned 404 without Allow. The tool cannot send OPTIONS: app.ts:160 excludes it, and the test at test/app.test.ts:1176 checks HEAD and OPTIONS on every table path; trusted run passed 584/584."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Live supported requests answered normally: GET /, /calendar, /requests/new, /people/2 pages; POST /act-as, /requests, /requests/2/decision 303; API GET, POST 201 and decision 200; export.csv and health 200; missing ids still 404."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Live wrong-method DELETE, PUT and PATCH on the request, both decision paths, /act-as and /requests returned 405 with no set-cookie; GET /api/requests afterwards showed the one request still pending and unchanged."
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "docs/api.md:15-16 and 22 and README.md:59 describe the 405 with Allow and the HEAD/OPTIONS 404; the \"there is no 405\" sentence is gone and a search found no other such statement."
+    }
+  ]
+}

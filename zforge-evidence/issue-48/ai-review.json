@@ -1,0 +1,61 @@
+{
+  "round": 1,
+  "codeSig": "2c08505d7ee756495d62ba9ef75ac02b48c5c788df4d6311e5468e45db354b41",
+  "at": "2026-12-24T03:46:28.718Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 3,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "2c08505d7ee756495d62ba9ef75ac02b48c5c788df4d6311e5468e45db354b41",
+      "at": "2026-12-24T03:46:28.718Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "GET /health on the running app: 200, \"schema\":4 as a JSON number; the highest file in db/migrations is 004_add_team.sql. app.ts:274, migrate.ts:33-36. 538 tests passed in test-output.txt."
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "GET /health body is exactly {\"ok\":true,\"version\":\"0.1.0\",\"schema\":4}; package.json version is 0.1.0. app.ts:274; test/app.test.ts 'answers the health check' compares the whole body."
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "migrate.ts:35 takes Math.max over all recorded names and ignores applied_at; test/store.test.ts 'is the highest recorded number, also when a lower one was applied later' expects 10. Trusted run: 538 passed."
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "migrate.ts:27-28 returns an empty set without the table, so Math.max(0) gives 0; tests 'is 0 without a schema_migrations table' and 'is created on a database with no migration and answers schema 0'; 538 passed."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "app.ts:296 reads schema once in createApp; app.ts:274 sends that value. test/app.test.ts 'keeps the schema number it read when the app was created' inserts 999_later.sql and expects 4; 538 passed."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "docs/api.md:307 and 320 and README.md:55 describe schema; their example matches the running app's answer to GET /health."
+    }
+  ]
+}

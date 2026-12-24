@@ -16,3 +16,8 @@ export const HOLIDAYS: readonly Holiday[] = [
 export function holidaysFrom(date: string): Holiday[] {
   return HOLIDAYS.filter((holiday) => holiday.date >= date);
 }
+
+/** The name of the holiday on an ISO date, if that date is one. */
+export function holidayName(date: string, holidays: readonly Holiday[] = HOLIDAYS): string | undefined {
+  return holidays.find((holiday) => holiday.date === date)?.name;
+}
