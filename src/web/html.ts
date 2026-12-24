@@ -52,6 +52,9 @@ const STYLES = `
   @media print {
     .months { display: none; }
     body:has(.calendar) header { display: none; }
+    main:has(.calendar), main:has(.calendar) + footer { max-width: none; padding: 0; }
+    main:has(.calendar) h1 { margin: 0 0 0.25rem; font-size: 1.2rem; }
+    .day { gap: 0; min-height: 3.5rem; padding: 0.2rem; font-size: 0.75rem; line-height: 1.2; break-inside: avoid; }
   }
   .holidays li { overflow-wrap: anywhere; }
   tr.mine { background: #e8f1fb; }

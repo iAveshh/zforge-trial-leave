@@ -62,6 +62,16 @@ describe('calendar page', () => {
     expect(screen).not.toContain(':has(');
   });
 
+  it('makes the printed month compact and as wide as the paper', async () => {
+    const styles = await stylesOf('/calendar?month=2027-01');
+    const print = printBlock.exec(styles)?.[0] ?? '';
+    expect(print).toContain('main:has(.calendar), main:has(.calendar) + footer { max-width: none; padding: 0; }');
+    expect(print).toContain('main:has(.calendar) h1 { margin: 0 0 0.25rem; font-size: 1.2rem; }');
+    expect(print).toContain(
+      '.day { gap: 0; min-height: 3.5rem; padding: 0.2rem; font-size: 0.75rem; line-height: 1.2; break-inside: avoid; }',
+    );
+  });
+
   it('leaves the header of other pages on paper', async () => {
     for (const path of ['/', '/requests/new', '/calendar?month=bad']) {
       expect((await get(path)).html).not.toContain('class="calendar"');
