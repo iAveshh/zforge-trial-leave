@@ -48,6 +48,16 @@ describe('pages', () => {
     }
   });
 
+  it('shows in the last column the UTC date each request was made, without the time', async () => {
+    db.prepare(
+      'INSERT INTO leave_requests (person_id, start_date, end_date, created_at) VALUES (?, ?, ?, ?)',
+    ).run(2, week.startDate, week.endDate, '2026-11-30T23:59:58Z');
+    const html = await (await request('/')).text();
+    expect(html).toContain('<th>Status</th><th>Asked on</th></tr>');
+    expect(html).toContain('<td>pending</td>\n<td><span class="date">2026-11-30</span></td>\n</tr>');
+    expect(html).not.toContain('23:59');
+  });
+
   it('shows a form with a label on every field', async () => {
     const response = await request('/requests/new');
     expect(response.status).toBe(200);
