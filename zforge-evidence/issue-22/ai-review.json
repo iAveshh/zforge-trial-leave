@@ -1,7 +1,7 @@
 {
-  "round": 1,
+  "round": 2,
   "codeSig": "3aa96a399deaeb59914eb62248e0214494a213b670ec62b701195b9ee3bbd01b",
-  "at": "2026-12-24T03:41:16.599Z",
+  "at": "2026-12-24T03:49:41.827Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -21,12 +21,25 @@
     "passed": 11,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
       "codeSig": "3aa96a399deaeb59914eb62248e0214494a213b670ec62b701195b9ee3bbd01b",
       "at": "2026-12-24T03:41:16.599Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "3aa96a399deaeb59914eb62248e0214494a213b670ec62b701195b9ee3bbd01b",
+      "at": "2026-12-24T03:49:41.827Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -41,27 +54,27 @@
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "views.ts:95 requires pending and own. GET / as 2 had one form (request 2), none on approved 3, declined 4 or others' 1 and 5; as 6 only request 5; without cookie only request 1. Screenshot 2: no button on cancelled rows."
+      "evidence": "views.ts:95 requires pending and own. GET / as 2: forms for pending 1 and 2 only, none on approved 3, declined 4 or others'; as 6: only 6; no cookie: only 5. review-e2e-1.png: none on cancelled rows."
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "POST /requests/2/cancel as 2 returned 303 with location /; GET /api/requests/2 and screenshot 2 of / then showed it listed as cancelled."
+      "evidence": "POST /requests/2/cancel as 2 returned 303 with location /; GET /api/requests and review-e2e-1.png of / then showed request 2 listed as cancelled."
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "POST /api/requests/1/cancel with actorId 1 returned 200 with the request object, status cancelled; GET /api/requests/1 returned the same object."
+      "evidence": "POST /api/requests/1/cancel with actorId 2 (owner) returned 200 with the request object, status cancelled; GET /api/requests/1 returned the same."
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Manager 6 on Ben's pending request 2: POST /api/requests/2/cancel 403 and POST /requests/2/cancel 403; the request was still pending in GET /api/requests."
+      "evidence": "Manager 6 on Ben's pending request 1: POST /api/requests/1/cancel 403 and POST /requests/1/cancel 403; GET /api/requests/1 still showed pending."
     },
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "Approved 3 and declined 4 got 409 on both routes and kept their status; already cancelled 1 got 409 on the JSON route and 2 got 409 on the page route."
+      "evidence": "Approved 3 and declined 4 got 409 on both routes; cancelled 1 got 409 on the JSON route and cancelled 2 got 409 on the page route; GET /api/requests showed statuses unchanged."
     },
     {
       "criterion": 6,
@@ -71,27 +84,27 @@
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "On request 2: text/plain got 415; {\"actorId\":\"2\"}, [], {} and truncated JSON each got 400; it stayed pending afterwards."
+      "evidence": "On request 1: text/plain got 415; {\"actorId\":\"2\"}, [] and truncated JSON got 400; it stayed pending. Missing content type and {} are covered by passing tests in test/app.test.ts 'API cancellation'."
     },
     {
       "criterion": 8,
       "verdict": "met",
-      "evidence": "POST /api/requests/1/decision by 6 returned 409 and POST /requests/2/decision (form) by 6 returned 409; request 2 and the export still showed cancelled."
+      "evidence": "POST /api/requests/1/decision by 6 and the form POST /requests/2/decision by 6 both returned 409; both requests still showed cancelled in GET /api/requests."
     },
     {
       "criterion": 9,
       "verdict": "met",
-      "evidence": "After cancelling request 2, POST /api/requests for the same person and days returned 201 (id 6). The proviso is covered by the passing test 'still refuses days that another request holds beside a cancelled one' (590 of 590 passed)."
+      "evidence": "After cancelling request 2, POST /api/requests for the same person and day returned 201 (id 7); repeating it returned 400 because pending request 7 holds the day. 590 of 590 tests passed."
     },
     {
       "criterion": 10,
       "verdict": "met",
-      "evidence": "GET /calendar?month=2027-01 after cancelling requests 1 and 2 showed no names on 4, 5, 11 and 12 Jan, while pending, approved and declined requests still showed."
+      "evidence": "GET /calendar?month=2027-01 after cancelling requests 1 and 2 showed no names on 4 and 11 Jan, while pending, approved and declined requests still showed."
     },
     {
       "criterion": 11,
       "verdict": "met",
-      "evidence": "README.md lines 44, 49, 59 and 67 and docs/api.md (status values, error table, overlap cause, new cancel section) describe the routes, the status and the overlap rule; the statuses and messages seen in the app match."
+      "evidence": "README.md lines 44, 49, 56, 59 and 67 and docs/api.md (status values, error table, overlap cause, new cancel section) describe the routes, the status and the overlap rule; statuses and messages match the app."
     }
   ]
 }
