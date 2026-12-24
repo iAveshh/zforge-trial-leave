@@ -1,0 +1,15 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T02:03:36.901Z",
+    "advisorError": "No advisor tool is available in this harness"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, all applied: the unknown label may wrap so a long value cannot widen the table; every existing bare-word status assertion is to be updated; AC5 now states the buttons follow the label in the same cell.",
+    "at": "2026-12-24T02:04:03.387Z"
+  }
+]
