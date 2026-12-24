@@ -39,16 +39,29 @@
     "at": "2026-12-24T01:08:55.997Z"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "summary": "",
+    "at": "2026-12-24T01:33:54.367Z",
+    "advisorError": "No advisor tool is available in this run"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all nine criteria are covered, 123 of 123 tests and the build pass after the merge of main, inputs are escaped or bound. Non-blocking limits: 375px wrap not checked in a browser; security-review skill, simplify and dependency audit not run; the page shows leave to anyone who can reach the server, as the list and API already do.",
+    "at": "2026-12-24T01:34:21.872Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "summary": "",
-    "at": "2026-12-24T01:09:03.138Z",
+    "at": "2026-12-24T01:34:25.256Z",
     "advisorError": "No advisor tool is available in this run"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence is sufficient, nothing irreversible; no migration or SQL change, rollback is reverting the pull request. The sandbox deploy only checks /health, so the new page rests on the tests.",
-    "at": "2026-12-24T01:09:03.870Z"
+    "summary": "APPROVE: evidence is sufficient, nothing irreversible; no migration, schema change or new dependency, rollback is reverting the pull request. The sandbox deploy only checks /health, so the new page rests on the tests.",
+    "at": "2026-12-24T01:34:25.796Z"
   }
 ]

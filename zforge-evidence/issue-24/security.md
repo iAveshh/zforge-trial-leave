@@ -1,6 +1,6 @@
 # Security review of issue-24
 
-Scan performed: a manual review of the diff against origin/main. The `/security-review` skill was not permitted in this run, and no automated scanner or dependency audit was run.
+Scan performed: a manual review of the diff against origin/main, repeated after main was merged into the branch. The `/security-review` skill was not permitted in this run, and no automated scanner or dependency audit was run.
 
 ## Examined
 

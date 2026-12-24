@@ -14,7 +14,7 @@ No page showed one person's leave; the list mixes everyone's requests.
 
 ## How verified
 
-`npm test` passed (123 of 123) and `npm run build` passed. The diff was reviewed by reading it and with `/code-review low`, which returned no findings. A manual security review found no issue.
+`npm test` passed (123 of 123) and `npm run build` passed, both after main was merged into the branch. The diff was reviewed by reading it and with `/code-review low`, which returned no findings. A manual security review found no issue.
 
 - AC1: test/app.test.ts "shows the name, the role and only that person's requests, newest start date first" - passed
 - AC2: test/app.test.ts "shows the name, the role and only that person's requests, newest start date first" - passed
@@ -26,7 +26,7 @@ No page showed one person's leave; the list mixes everyone's requests.
 - AC8: test/app.test.ts "leaves the order of the list and the API as it was" - passed
 - AC9: test/app.test.ts "answers the plain 404 to %s %s" - passed
 
-Not verified: the layout on a 375 pixel screen was not checked in a browser (the test only checks the style rule). The `/security-review` and `/simplify` skills and a dependency audit were not run.
+Not verified: this review did not check the layout on a 375 pixel screen in a browser (the test only checks the style rule). The `/security-review` and `/simplify` skills and a dependency audit were not run.
 
 ## Risk and rollback
 
