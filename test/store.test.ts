@@ -319,3 +319,57 @@ describe('LeaveStore.answerRequest', () => {
     expect(store.listRequests()).toMatchObject([{ status: 'declined' }]);
   });
 });
+
+describe('LeaveStore.cancelRequest', () => {
+  const week = { startDate: '2027-01-04', endDate: '2027-01-08' };
+  const setup = (personId = 2) => {
+    const store = newStore();
+    return { store, id: store.addRequest({ personId, ...week }).id };
+  };
+  const refusal = (action: () => unknown) => {
+    try {
+      action();
+    } catch (error) {
+      if (error instanceof DecisionError) return [error.status, error.message];
+      throw error;
+    }
+    return undefined;
+  };
+
+  it.each([2, 6])('lets person %d cancel their own pending request', (personId) => {
+    const { store, id } = setup(personId);
+    expect(store.cancelRequest(id, personId)).toMatchObject({ id, status: 'cancelled' });
+    expect(store.listRequests()).toMatchObject([{ id, status: 'cancelled' }]);
+  });
+
+  it.each([undefined, '2', 0, 1.5])('refuses the actor %j with 400', (actorId) => {
+    const { store, id } = setup();
+    expect(refusal(() => store.cancelRequest(id, actorId))).toEqual([400, 'actorId must be a positive whole number']);
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it('refuses an unknown request with 404', () => {
+    expect(refusal(() => newStore().cancelRequest(999, 2))).toEqual([404, 'No such request']);
+  });
+
+  it.each([1, 6, 99])("refuses actor %d on another person's request with 403", (actorId) => {
+    const { store, id } = setup();
+    expect(refusal(() => store.cancelRequest(id, actorId))).toEqual([403, 'You can only cancel your own request']);
+    expect(store.listRequests()).toMatchObject([{ status: 'pending' }]);
+  });
+
+  it.each(['approved', 'declined', 'cancelled'])('refuses a request that is %s with 409', (status) => {
+    const { store, id } = setup();
+    if (status === 'cancelled') store.cancelRequest(id, 2);
+    else store.answerRequest(id, status, 6);
+    expect(refusal(() => store.cancelRequest(id, 2))).toEqual([409, 'Only a pending request can be cancelled']);
+    expect(store.listRequests()).toMatchObject([{ status }]);
+  });
+
+  it('refuses an answer to a cancelled request with 409', () => {
+    const { store, id } = setup();
+    store.cancelRequest(id, 2);
+    expect(refusal(() => store.answerRequest(id, 'approved', 6))).toEqual([409, 'The request is already answered']);
+    expect(store.listRequests()).toMatchObject([{ status: 'cancelled' }]);
+  });
+});

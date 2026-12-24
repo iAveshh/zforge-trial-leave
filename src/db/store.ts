@@ -141,4 +141,19 @@ export class LeaveStore {
     if (Number(changes) === 0) throw new DecisionError(409, 'The request is already answered');
     return toRequest(find.get(requestId)!);
   }
+
+  /** Cancels a person's own pending request. All the rules for cancelling are here. */
+  cancelRequest(requestId: number, actorId: unknown): LeaveRequest {
+    if (typeof actorId !== 'number' || !Number.isSafeInteger(actorId) || actorId < 1) {
+      throw new DecisionError(400, 'actorId must be a positive whole number');
+    }
+    const found = this.getRequest(requestId);
+    if (!found) throw new DecisionError(404, 'No such request');
+    if (found.personId !== actorId) throw new DecisionError(403, 'You can only cancel your own request');
+    const { changes } = this.db
+      .prepare("UPDATE leave_requests SET status = 'cancelled' WHERE id = ? AND status = 'pending'")
+      .run(requestId);
+    if (Number(changes) === 0) throw new DecisionError(409, 'Only a pending request can be cancelled');
+    return this.getRequest(requestId)!;
+  }
 }
