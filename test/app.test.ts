@@ -59,6 +59,18 @@ describe('pages', () => {
     }
   });
 
+  it('titles the new request page', async () => {
+    const response = await request('/requests/new');
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('<title>New request - Leave planner</title>');
+  });
+
+  it('keeps the title when the form is shown again with an error', async () => {
+    const response = await postForm('/requests', { startDate: '2027-01-08', endDate: '2027-01-04' });
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain('<title>New request - Leave planner</title>');
+  });
+
   it('saves the form for the person acted as, then goes to the list', async () => {
     const response = await postForm('/requests', week, 'other=1; act_as=3');
     expect(response.status).toBe(303);
